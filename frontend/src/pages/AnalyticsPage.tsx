@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, BarChart3, CheckCircle2, Info, Zap } from 'lucide-react';
 import { apiFetch } from '../api/client';
+import { VisualAnalyticsPanel } from '../components/analytics/VisualAnalyticsPanel';
 import { ClayBadge } from '../components/ui/ClayBadge';
+import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
 import { ProgressRing } from '../components/ui/ProgressRing';
 import type { AnalyticsOverview } from '../types';
 
 export function AnalyticsPage() {
+  const [tab, setTab] = useState<'OVERVIEW' | 'VISUAL'>('OVERVIEW');
   const [data, setData] = useState<AnalyticsOverview | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -23,12 +26,27 @@ export function AnalyticsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div>
-        <h1 style={{ fontSize: 26, fontWeight: 800 }}>Personal Preparation Analytics</h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
-          Real performance diagnostics computed from your recorded study sessions, attempts, and goals.
-        </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <h1 style={{ fontSize: 26, fontWeight: 800 }}>Personal Preparation Analytics</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
+            Real performance diagnostics, heatmaps, and trends computed from your stored activity.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <ClayButton variant={tab === 'OVERVIEW' ? 'primary' : 'ghost'} onClick={() => setTab('OVERVIEW')}>
+            Health & Diagnostics
+          </ClayButton>
+          <ClayButton variant={tab === 'VISUAL' ? 'primary' : 'ghost'} onClick={() => setTab('VISUAL')}>
+            Visual Heatmaps & Trends
+          </ClayButton>
+        </div>
       </div>
+
+      {tab === 'VISUAL' ? (
+        <VisualAnalyticsPanel />
+      ) : (
+        <>
 
       {/* Health Score + Documented Formula */}
       <ClayCard>
@@ -198,6 +216,8 @@ export function AnalyticsPage() {
           </table>
         </div>
       </ClayCard>
+        </>
+      )}
     </div>
   );
 }

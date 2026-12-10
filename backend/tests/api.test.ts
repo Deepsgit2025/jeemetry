@@ -172,4 +172,98 @@ test('full student workflow: register, onboard, challenge, goals, focus, analyti
   assert.equal(analyticsA.status, 200);
   assert.equal(analyticsA.data.totals.questionsAttempted, 2);
   assert.equal(analyticsA.data.totals.accuracyPct, 100);
+
+  // Custom Category + Recurring Custom Task + Duplicate Reward Prevention
+  const catRes = await api<{ id: string }>(
+    '/api/tasks/categories',
+    { method: 'POST', body: JSON.stringify({ name: 'Coding & Algorithms', color: '#9BD7B4' }) },
+    tokenA,
+  );
+  assert.equal(catRes.status, 201);
+
+  const taskRes = await api<{ id: string }>(
+    '/api/tasks',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'Solve 50 Physics Numericals',
+        categoryId: catRes.data.id,
+        subjectLabel: 'Physics',
+        priority: 'HIGH',
+        dueDate: today,
+        recurrence: 'DAILY',
+        estimatedMinutes: 60,
+        checklist: [
+          { text: 'Part A', done: false },
+          { text: 'Part B', done: false },
+        ],
+      }),
+    },
+    tokenA,
+  );
+  assert.equal(taskRes.status, 201);
+
+  // Complete task -> grants reward once, spawns next daily instance, unlocks FIRST_STEP badge
+  const completeTask = await api<{
+    status: string;
+    reward: { xpDelta: number; unlockedAchievements: Array<{ code: string }> } | null;
+    spawnedNextTaskId: string | null;
+  }>(
+    `/api/tasks/${taskRes.data.id}`,
+    { method: 'PATCH', body: JSON.stringify({ status: 'COMPLETED' }) },
+    tokenA,
+  );
+  assert.equal(completeTask.status, 200);
+  assert.equal(completeTask.data.status, 'COMPLETED');
+  assert.equal(completeTask.data.reward?.xpDelta, 40);
+  assert.ok(completeTask.data.spawnedNextTaskId);
+  assert.ok(completeTask.data.reward?.unlockedAchievements.some((a) => a.code === 'FIRST_STEP'));
+
+  // Toggle incomplete and re-complete -> must NOT grant duplicate reward
+  await api(`/api/tasks/${taskRes.data.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'TODO' }) }, tokenA);
+  const reComplete = await api<{ reward: unknown }>(
+    `/api/tasks/${taskRes.data.id}`,
+    { method: 'PATCH', body: JSON.stringify({ status: 'COMPLETED' }) },
+    tokenA,
+  );
+  assert.equal(reComplete.data.reward, null);
+
+  // Challenge syncs automatically with completed task
+  const chCreate = await api<{ id: string }>(
+    '/api/challenges',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'Complete 1 Custom Task',
+        metricType: 'TASKS',
+        targetValue: 1,
+        durationDays: 7,
+        xpReward: 100,
+        coinsReward: 25,
+      }),
+    },
+    tokenA,
+  );
+  assert.equal(chCreate.status, 201);
+
+  const chList = await api<{ challenges: Array<{ id: string; status: string; currentValue: number }> }>(
+    '/api/challenges',
+    {},
+    tokenA,
+  );
+  assert.equal(chList.status, 200);
+  const synced = chList.data.challenges.find((c) => c.id === chCreate.data.id);
+  assert.equal(synced?.status, 'COMPLETED');
+  assert.equal(synced?.currentValue, 1);
+
+  // Visual Analytics returns real heatmap + range series
+  const visual = await api<{ heatmap: unknown[]; series: unknown[]; streaks: { currentStreak: number } }>(
+    '/api/analytics/visual?range=WEEKLY',
+    {},
+    tokenA,
+  );
+  assert.equal(visual.status, 200);
+  assert.equal(visual.data.heatmap.length, 365);
+  assert.equal(visual.data.series.length, 7);
+  assert.ok(visual.data.streaks.currentStreak >= 1);
 });

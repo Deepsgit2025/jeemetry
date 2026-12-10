@@ -222,6 +222,60 @@ export function initSchema(): void {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS custom_categories (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      color TEXT NOT NULL DEFAULT '#A995E8',
+      created_at TEXT NOT NULL,
+      UNIQUE(user_id, name)
+    );
+
+    CREATE TABLE IF NOT EXISTS tasks (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      category_id TEXT REFERENCES custom_categories(id) ON DELETE SET NULL,
+      subject_label TEXT NOT NULL DEFAULT 'General',
+      topic_label TEXT NOT NULL DEFAULT '',
+      priority TEXT NOT NULL DEFAULT 'MEDIUM',
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      start_date TEXT NOT NULL,
+      due_date TEXT NOT NULL,
+      recurrence TEXT NOT NULL DEFAULT 'NONE',
+      estimated_minutes INTEGER NOT NULL DEFAULT 30,
+      actual_minutes INTEGER NOT NULL DEFAULT 0,
+      checklist_json TEXT NOT NULL DEFAULT '[]',
+      progress_pct INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'TODO',
+      notes TEXT NOT NULL DEFAULT '',
+      reward_granted INTEGER NOT NULL DEFAULT 0,
+      completed_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS challenges (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      metric_type TEXT NOT NULL,
+      target_value INTEGER NOT NULL,
+      current_value INTEGER NOT NULL DEFAULT 0,
+      duration_days INTEGER NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date TEXT NOT NULL,
+      xp_reward INTEGER NOT NULL DEFAULT 100,
+      coins_reward INTEGER NOT NULL DEFAULT 30,
+      status TEXT NOT NULL DEFAULT 'ACTIVE',
+      is_predefined INTEGER NOT NULL DEFAULT 0,
+      reward_granted INTEGER NOT NULL DEFAULT 0,
+      completed_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_chapters_subject ON chapters(subject_id);
     CREATE INDEX IF NOT EXISTS idx_topics_chapter ON topics(chapter_id);
     CREATE INDEX IF NOT EXISTS idx_questions_topic ON questions(topic_id);
@@ -229,5 +283,20 @@ export function initSchema(): void {
     CREATE INDEX IF NOT EXISTS idx_goals_user ON goals(user_id, due_date);
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON study_sessions(user_id, started_at);
     CREATE INDEX IF NOT EXISTS idx_rewards_user ON reward_events(user_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_tasks_user_due ON tasks(user_id, due_date, status);
+    CREATE INDEX IF NOT EXISTS idx_challenges_user ON challenges(user_id, status);
   `);
+
+  // Safe idempotent column migrations for existing databases
+  const safeAlter = (sql: string) => {
+    try {
+      db.exec(sql);
+    } catch {
+      // Column already exists
+    }
+  };
+  safeAlter(`ALTER TABLE profiles ADD COLUMN longest_streak INTEGER NOT NULL DEFAULT 0`);
+  safeAlter(`ALTER TABLE profiles ADD COLUMN profile_theme TEXT NOT NULL DEFAULT 'VIOLET'`);
+  safeAlter(`ALTER TABLE achievements ADD COLUMN rarity TEXT NOT NULL DEFAULT 'COMMON'`);
+  safeAlter(`ALTER TABLE achievements ADD COLUMN unlock_condition TEXT NOT NULL DEFAULT ''`);
 }

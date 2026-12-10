@@ -207,3 +207,123 @@ export interface AnalyticsOverview {
   }>;
   recommendations: string[];
 }
+
+export interface CustomCategory {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface CustomTask {
+  id: string;
+  title: string;
+  description: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  categoryColor: string | null;
+  subjectLabel: string;
+  topicLabel: string;
+  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  sortOrder: number;
+  startDate: string;
+  dueDate: string;
+  recurrence: 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
+  estimatedMinutes: number;
+  actualMinutes: number;
+  checklist: Array<{ text: string; done: boolean }>;
+  progressPct: number;
+  status: 'TODO' | 'IN_PROGRESS' | 'COMPLETED';
+  notes: string;
+  rewardGranted: boolean;
+  completedAt: string | null;
+}
+
+export interface TaskDashboardSummary {
+  total: number;
+  todayCount: number;
+  overdueCount: number;
+  upcomingCount: number;
+  completedCount: number;
+  weeklyCompletionRate: number;
+  categoryProgress: Array<{
+    name: string;
+    color: string;
+    total: number;
+    completed: number;
+  }>;
+}
+
+export interface Challenge {
+  id: string;
+  title: string;
+  description: string;
+  metricType: 'TASKS' | 'TOPICS' | 'CHAPTERS' | 'QUESTIONS' | 'FOCUS_HOURS' | 'STREAK' | 'REVISION';
+  targetValue: number;
+  currentValue: number;
+  durationDays: number;
+  startDate: string;
+  endDate: string;
+  xpReward: number;
+  coinsReward: number;
+  status: 'ACTIVE' | 'COMPLETED' | 'EXPIRED';
+  isPredefined: boolean;
+  completedAt: string | null;
+}
+
+export interface ChallengeTemplate {
+  key: string;
+  title: string;
+  description: string;
+  metricType: Challenge['metricType'];
+  targetValue: number;
+  durationDays: number;
+  xpReward: number;
+  coinsReward: number;
+}
+
+export interface VisualAnalytics {
+  range: 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+  series: Array<{
+    label: string;
+    date?: string;
+    tasksCompleted: number;
+    focusMinutes: number;
+    questionsAttempted: number;
+  }>;
+  heatmap: Array<{
+    date: string;
+    tasksCompleted: number;
+    focusMinutes: number;
+    questionsAttempted: number;
+    score: number;
+  }>;
+  monthlyCalendar: Array<{
+    date: string;
+    tasksCompleted: number;
+    focusMinutes: number;
+    questionsAttempted: number;
+    score: number;
+  }>;
+  categoryStats: Array<{
+    name: string;
+    color: string;
+    total: number;
+    completed: number;
+  }>;
+  subjectFocus: Array<{
+    name: string;
+    code: string;
+    minutes: number;
+  }>;
+  goalSuccess: {
+    total: number;
+    completed: number;
+    missed: number;
+    ratePct: number;
+  };
+  streaks: {
+    currentStreak: number;
+    longestStreak: number;
+    activeDaysLast30: number;
+  };
+}

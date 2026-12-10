@@ -10,7 +10,9 @@ import {
   FileQuestion,
   HelpCircle,
   LayoutDashboard,
+  ListTodo,
   Settings,
+  Trophy,
   User,
 } from 'lucide-react';
 import { BRAND } from '../../config/brand';
@@ -18,12 +20,14 @@ import { useAuth } from '../../context/AuthContext';
 
 const DESKTOP_NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/tasks', label: 'Tasks', icon: ListTodo },
   { to: '/syllabus', label: 'Syllabus', icon: BookOpen },
   { to: '/pyq', label: 'PYQ Engine', icon: FileQuestion },
   { to: '/goals', label: 'Goal Planner', icon: CheckSquare },
+  { to: '/challenges', label: 'Challenges', icon: Trophy },
   { to: '/focus', label: 'Focus Timer', icon: Clock },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/rewards', label: 'Rewards', icon: Award },
+  { to: '/rewards', label: 'Rewards & Badges', icon: Award },
 ];
 
 const SECONDARY_NAV = [
@@ -35,9 +39,9 @@ const SECONDARY_NAV = [
 
 const MOBILE_NAV = [
   { to: '/', label: 'Home', icon: LayoutDashboard },
+  { to: '/tasks', label: 'Tasks', icon: ListTodo },
   { to: '/syllabus', label: 'Syllabus', icon: BookOpen },
-  { to: '/pyq', label: 'PYQs', icon: FileQuestion },
-  { to: '/focus', label: 'Focus', icon: Clock },
+  { to: '/challenges', label: 'Challenges', icon: Trophy },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 

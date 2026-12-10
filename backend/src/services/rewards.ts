@@ -68,8 +68,10 @@ export function touchStudyStreak(userId: string): number {
   const now = new Date().toISOString();
 
   db.prepare(
-    'UPDATE profiles SET streak_days = ?, last_study_date = ?, updated_at = ? WHERE user_id = ?',
-  ).run(nextStreak, today, now, userId);
+    `UPDATE profiles
+     SET streak_days = ?, longest_streak = MAX(longest_streak, ?), last_study_date = ?, updated_at = ?
+     WHERE user_id = ?`,
+  ).run(nextStreak, nextStreak, today, now, userId);
 
   return nextStreak;
 }
@@ -126,14 +128,49 @@ export function evaluateAchievements(userId: string): RewardResult['unlockedAchi
       .get(userId) as { cnt: number }
   ).cnt;
 
+  const completedTasks = (
+    db
+      .prepare(`SELECT COUNT(*) as cnt FROM tasks WHERE user_id = ? AND status = 'COMPLETED'`)
+      .get(userId) as { cnt: number }
+  ).cnt;
+
+  const focusSessionsCount = (
+    db
+      .prepare(`SELECT COUNT(*) as cnt FROM study_sessions WHERE user_id = ?`)
+      .get(userId) as { cnt: number }
+  ).cnt;
+
+  const weeklyGoalsCompleted = (
+    db
+      .prepare(
+        `SELECT COUNT(*) as cnt FROM goals WHERE user_id = ? AND period = 'WEEKLY' AND status = 'COMPLETED'`,
+      )
+      .get(userId) as { cnt: number }
+  ).cnt;
+
+  const challengePassCount = (
+    db
+      .prepare(
+        `SELECT COUNT(*) as cnt FROM reward_events WHERE user_id = ? AND event_type = 'TOPIC_CHALLENGE_PASS'`,
+      )
+      .get(userId) as { cnt: number }
+  ).cnt;
+
   const conditions: Record<string, boolean> = {
+    FIRST_STEP: completedTasks >= 1,
     FIRST_TOPIC_MASTERED: masteredCount >= 1,
     STREAK_3: (profile?.streak_days ?? 0) >= 3,
     STREAK_7: (profile?.streak_days ?? 0) >= 7,
     FOCUS_5_HOURS: focusSeconds >= 5 * 3600,
+    FOCUS_MASTER: focusSessionsCount >= 20,
     PYQ_SOLVER_25: attemptCount >= 25,
+    QUESTION_PRO: attemptCount >= 500,
+    PERFECTIONIST: challengePassCount >= 1,
     GOALS_5: completedGoals >= 5,
+    WEEKLY_CHAMPION: weeklyGoalsCompleted >= 3,
     CHAPTER_MASTER: chapterMastered >= 1,
+    CHAPTER_MASTER_10: masteredCount >= 10,
+    CUSTOM_LEGEND: completedTasks >= 50,
   };
 
   const allAchievements = db

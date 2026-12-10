@@ -254,3 +254,169 @@ analyticsRouter.get('/overview', (req: AuthenticatedRequest, res) => {
     recommendations,
   });
 });
+
+analyticsRouter.get('/visual', (req: AuthenticatedRequest, res) => {
+  const db = getDb();
+  const userId = req.userId!;
+  const range = String(req.query.range || 'MONTHLY').toUpperCase();
+  const daysBack = range === 'WEEKLY' ? 7 : range === 'YEARLY' ? 365 : 30;
+
+  const todayDate = new Date();
+  const cutoffIso = new Date(Date.now() - 365 * 86400_000).toISOString().slice(0, 10);
+
+  // Aggregate real daily activity over the last 365 days for GitHub-style heatmap + range charts
+  const taskRows = db
+    .prepare(
+      `SELECT substr(COALESCE(completed_at, updated_at), 1, 10) as day, COUNT(*) as cnt
+       FROM tasks
+       WHERE user_id = ? AND status = 'COMPLETED'
+         AND substr(COALESCE(completed_at, updated_at), 1, 10) >= ?
+       GROUP BY day`,
+    )
+    .all(userId, cutoffIso) as Array<{ day: string; cnt: number }>;
+
+  const focusRows = db
+    .prepare(
+      `SELECT substr(started_at, 1, 10) as day, COALESCE(SUM(duration_seconds), 0) as sec
+       FROM study_sessions
+       WHERE user_id = ? AND substr(started_at, 1, 10) >= ?
+       GROUP BY day`,
+    )
+    .all(userId, cutoffIso) as Array<{ day: string; sec: number }>;
+
+  const attemptRows = db
+    .prepare(
+      `SELECT substr(created_at, 1, 10) as day, COUNT(*) as cnt
+       FROM question_attempts
+       WHERE user_id = ? AND substr(created_at, 1, 10) >= ?
+       GROUP BY day`,
+    )
+    .all(userId, cutoffIso) as Array<{ day: string; cnt: number }>;
+
+  const taskMap = new Map(taskRows.map((r) => [r.day, r.cnt]));
+  const focusMap = new Map(focusRows.map((r) => [r.day, Math.round(r.sec / 60)]));
+  const attemptMap = new Map(attemptRows.map((r) => [r.day, r.cnt]));
+
+  // 365-day contribution heatmap
+  const heatmap: Array<{
+    date: string;
+    tasksCompleted: number;
+    focusMinutes: number;
+    questionsAttempted: number;
+    score: number;
+  }> = [];
+
+  for (let i = 364; i >= 0; i--) {
+    const d = new Date(todayDate.getTime() - i * 86400_000).toISOString().slice(0, 10);
+    const t = taskMap.get(d) ?? 0;
+    const f = focusMap.get(d) ?? 0;
+    const q = attemptMap.get(d) ?? 0;
+    const score = t * 2 + Math.floor(f / 20) + Math.floor(q / 3);
+    heatmap.push({
+      date: d,
+      tasksCompleted: t,
+      focusMinutes: f,
+      questionsAttempted: q,
+      score,
+    });
+  }
+
+  // Range series (7d / 30d / 12-month buckets for yearly)
+  const series =
+    range === 'YEARLY'
+      ? (() => {
+          const buckets = new Map<
+            string,
+            { label: string; tasksCompleted: number; focusMinutes: number; questionsAttempted: number }
+          >();
+          for (const h of heatmap) {
+            const monthKey = h.date.slice(0, 7);
+            const cur = buckets.get(monthKey) ?? {
+              label: monthKey,
+              tasksCompleted: 0,
+              focusMinutes: 0,
+              questionsAttempted: 0,
+            };
+            cur.tasksCompleted += h.tasksCompleted;
+            cur.focusMinutes += h.focusMinutes;
+            cur.questionsAttempted += h.questionsAttempted;
+            buckets.set(monthKey, cur);
+          }
+          return Array.from(buckets.values());
+        })()
+      : heatmap.slice(-daysBack).map((h) => ({
+          label: h.date.slice(5),
+          date: h.date,
+          tasksCompleted: h.tasksCompleted,
+          focusMinutes: h.focusMinutes,
+          questionsAttempted: h.questionsAttempted,
+        }));
+
+  // Category-wise task progress
+  const categoryStats = db
+    .prepare(
+      `SELECT COALESCE(c.name, t.subject_label, 'General') as name,
+              COALESCE(c.color, '#A995E8') as color,
+              COUNT(*) as total,
+              SUM(CASE WHEN t.status = 'COMPLETED' THEN 1 ELSE 0 END) as completed
+       FROM tasks t
+       LEFT JOIN custom_categories c ON c.id = t.category_id
+       WHERE t.user_id = ?
+       GROUP BY name`,
+    )
+    .all(userId) as Array<{ name: string; color: string; total: number; completed: number }>;
+
+  // Subject-wise focus distribution
+  const subjectFocus = db
+    .prepare(
+      `SELECT s.name, s.code, COALESCE(SUM(ss.duration_seconds), 0) as duration_seconds
+       FROM subjects s
+       LEFT JOIN study_sessions ss ON ss.subject_id = s.id AND ss.user_id = ?
+       GROUP BY s.id
+       ORDER BY s.sort_order`,
+    )
+    .all(userId) as Array<{ name: string; code: string; duration_seconds: number }>;
+
+  // Goal success rate
+  const goalRow = db
+    .prepare(
+      `SELECT COUNT(*) as total,
+              SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) as completed,
+              SUM(CASE WHEN status = 'MISSED' THEN 1 ELSE 0 END) as missed
+       FROM goals WHERE user_id = ?`,
+    )
+    .get(userId) as { total: number; completed: number | null; missed: number | null };
+
+  // Current month calendar cells
+  const monthPrefix = todayDate.toISOString().slice(0, 7);
+  const monthlyCalendar = heatmap.filter((h) => h.date.startsWith(monthPrefix));
+
+  const profile = db
+    .prepare('SELECT streak_days, longest_streak FROM profiles WHERE user_id = ?')
+    .get(userId) as { streak_days: number; longest_streak: number } | undefined;
+
+  res.json({
+    range,
+    series,
+    heatmap,
+    monthlyCalendar,
+    categoryStats,
+    subjectFocus: subjectFocus.map((s) => ({
+      name: s.name,
+      code: s.code,
+      minutes: Math.round(s.duration_seconds / 60),
+    })),
+    goalSuccess: {
+      total: goalRow.total,
+      completed: Number(goalRow.completed ?? 0),
+      missed: Number(goalRow.missed ?? 0),
+      ratePct:
+        goalRow.total > 0 ? Math.round((Number(goalRow.completed ?? 0) / goalRow.total) * 100) : 0,
+    },
+    streaks: {
+      currentStreak: profile?.streak_days ?? 0,
+      longestStreak: profile?.longest_streak ?? 0,
+      activeDaysLast30: heatmap.slice(-30).filter((h) => h.score > 0).length,
+    },
+  });
+});
