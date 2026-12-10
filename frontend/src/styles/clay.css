@@ -1,0 +1,290 @@
+:root {
+  --bg-primary: #101013;
+  --bg-secondary: #17171C;
+  --bg-card: #202026;
+  --bg-card-hover: #25252D;
+  --bg-inset: #141419;
+
+  --text-primary: #F5F3F7;
+  --text-secondary: #A6A3AE;
+  --text-muted: #75727E;
+
+  --accent-violet: #A995E8;
+  --accent-gold: #E6C77B;
+  --accent-mint: #9BD7B4;
+  --accent-coral: #E58C8A;
+
+  --border-subtle: rgba(255, 255, 255, 0.055);
+  --border-highlight: rgba(255, 255, 255, 0.09);
+
+  /* Black Claymorphism Shadows */
+  --clay-shadow:
+    10px 12px 24px rgba(0, 0, 0, 0.58),
+    -4px -4px 14px rgba(255, 255, 255, 0.025),
+    inset 1px 1.5px 2px rgba(255, 255, 255, 0.065),
+    inset -2px -3px 6px rgba(0, 0, 0, 0.48);
+
+  --clay-shadow-sm:
+    6px 8px 16px rgba(0, 0, 0, 0.52),
+    -2px -2px 10px rgba(255, 255, 255, 0.02),
+    inset 1px 1px 1.5px rgba(255, 255, 255, 0.06),
+    inset -1px -2px 4px rgba(0, 0, 0, 0.45);
+
+  --clay-inset:
+    inset 4px 5px 10px rgba(0, 0, 0, 0.65),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.03);
+
+  --clay-btn-shadow:
+    5px 6px 14px rgba(0, 0, 0, 0.52),
+    inset 1px 1.5px 2px rgba(255, 255, 255, 0.24),
+    inset -2px -3px 6px rgba(0, 0, 0, 0.32);
+
+  --radius-xl: 26px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  margin: 0;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+p {
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clay Surface Classes */
+.clay-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--clay-shadow);
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.clay-card-interactive:hover {
+  background: var(--bg-card-hover);
+  transform: translateY(-1px);
+}
+
+.clay-card-interactive:active {
+  transform: translateY(1px) scale(0.995);
+}
+
+.clay-surface-secondary {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--clay-shadow-sm);
+}
+
+.clay-inset {
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  box-shadow: var(--clay-inset);
+}
+
+/* Tactile Clay Buttons */
+.clay-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 11px 18px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+  box-shadow: var(--clay-btn-shadow);
+}
+
+.clay-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+}
+
+.clay-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.clay-btn-primary {
+  background: var(--accent-violet);
+  color: #121118;
+}
+
+.clay-btn-gold {
+  background: var(--accent-gold);
+  color: #16140D;
+}
+
+.clay-btn-mint {
+  background: var(--accent-mint);
+  color: #0D1711;
+}
+
+.clay-btn-ghost {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-highlight);
+  box-shadow: var(--clay-shadow-sm);
+}
+
+/* Inputs */
+.clay-input,
+.clay-select,
+.clay-textarea {
+  width: 100%;
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  font-size: 14px;
+  box-shadow: var(--clay-inset);
+  outline: none;
+  transition: border-color 160ms ease;
+}
+
+.clay-input:focus,
+.clay-select:focus,
+.clay-textarea:focus {
+  border-color: var(--accent-violet);
+}
+
+.clay-input::placeholder,
+.clay-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+/* Progress Bar */
+.clay-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  box-shadow: var(--clay-inset);
+  overflow: hidden;
+}
+
+.clay-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+/* Layout Shell */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  background: var(--bg-primary);
+}
+
+.sidebar-nav {
+  width: 248px;
+  flex-shrink: 0;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-subtle);
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px 40px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .sidebar-nav {
+    display: none;
+  }
+
+  .main-content {
+    padding: 16px 16px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-highlight);
+    border-radius: 22px;
+    box-shadow: var(--clay-shadow);
+    padding: 8px 6px;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 60;
+  }
+}
+
+/* Subtle Reward Celebration Animation */
+@keyframes clay-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-reward-pop {
+  animation: clay-pop-in 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

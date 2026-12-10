@@ -1,0 +1,11 @@
+{
+  "internalName": "JEE Tracker",
+  "shortName": "JEE Tracker",
+  "tagline": "Precision preparation for JEE Main & Advanced",
+  "supportEmail": "support@jeetracker.example.com",
+  "websiteUrl": "https://jeetracker.example.com",
+  "currency": "INR",
+  "priceInr": 99,
+  "maxDevicesPerAccount": 2,
+  "androidApplicationId": "com.jeetracker.app"
+}

@@ -1,0 +1,233 @@
+import { getDb } from './client.js';
+
+export function initSchema(): void {
+  const db = getDb();
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT,
+      google_sub TEXT UNIQUE,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS profiles (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      full_name TEXT NOT NULL,
+      exam_track TEXT NOT NULL DEFAULT 'JEE_MAIN_ADVANCED',
+      target_year INTEGER NOT NULL DEFAULT 2027,
+      prep_level TEXT NOT NULL DEFAULT 'INTERMEDIATE',
+      daily_hours REAL NOT NULL DEFAULT 6,
+      target_score_or_percentile TEXT NOT NULL DEFAULT '99+ percentile',
+      xp INTEGER NOT NULL DEFAULT 0,
+      coins INTEGER NOT NULL DEFAULT 0,
+      streak_days INTEGER NOT NULL DEFAULT 0,
+      last_study_date TEXT,
+      onboarding_completed INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      refresh_token_hash TEXT NOT NULL,
+      device_id TEXT NOT NULL,
+      device_name TEXT NOT NULL,
+      revoked_at TEXT,
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS password_resets (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      used_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS subjects (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      exam_scope TEXT NOT NULL DEFAULT 'BOTH',
+      sort_order INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS chapters (
+      id TEXT PRIMARY KEY,
+      subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      exam_scope TEXT NOT NULL DEFAULT 'BOTH',
+      weightage_tag TEXT NOT NULL DEFAULT 'CORE',
+      sort_order INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS topics (
+      id TEXT PRIMARY KEY,
+      chapter_id TEXT NOT NULL REFERENCES chapters(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      exam_scope TEXT NOT NULL DEFAULT 'BOTH',
+      subtopics_json TEXT NOT NULL DEFAULT '[]',
+      checklist_json TEXT NOT NULL DEFAULT '[]',
+      sort_order INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS user_topic_progress (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      topic_id TEXT NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'NOT_STARTED',
+      completion_pct INTEGER NOT NULL DEFAULT 0,
+      checklist_done_json TEXT NOT NULL DEFAULT '[]',
+      questions_attempted INTEGER NOT NULL DEFAULT 0,
+      correct_answers INTEGER NOT NULL DEFAULT 0,
+      time_spent_seconds INTEGER NOT NULL DEFAULT 0,
+      last_studied_at TEXT,
+      challenge_unlocked_at TEXT,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, topic_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS questions (
+      id TEXT PRIMARY KEY,
+      topic_id TEXT NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+      exam_type TEXT NOT NULL,
+      exam_year INTEGER,
+      source_label TEXT NOT NULL,
+      difficulty TEXT NOT NULL,
+      question_type TEXT NOT NULL,
+      prompt TEXT NOT NULL,
+      options_json TEXT NOT NULL DEFAULT '[]',
+      correct_answer TEXT NOT NULL,
+      explanation TEXT NOT NULL,
+      is_verified_pyq INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS question_attempts (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      question_id TEXT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+      topic_id TEXT NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+      context TEXT NOT NULL DEFAULT 'PRACTICE',
+      student_answer TEXT NOT NULL,
+      correct_answer TEXT NOT NULL,
+      is_correct INTEGER NOT NULL,
+      time_taken_seconds INTEGER NOT NULL,
+      attempt_number INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS bookmarked_questions (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      question_id TEXT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, question_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS goals (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      period TEXT NOT NULL,
+      metric_type TEXT NOT NULL,
+      target_value INTEGER NOT NULL,
+      current_value INTEGER NOT NULL DEFAULT 0,
+      topic_id TEXT REFERENCES topics(id) ON DELETE SET NULL,
+      chapter_id TEXT REFERENCES chapters(id) ON DELETE SET NULL,
+      subject_id TEXT REFERENCES subjects(id) ON DELETE SET NULL,
+      due_date TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'ACTIVE',
+      completed_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS study_sessions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+      chapter_id TEXT REFERENCES chapters(id) ON DELETE SET NULL,
+      topic_id TEXT REFERENCES topics(id) ON DELETE SET NULL,
+      started_at TEXT NOT NULL,
+      ended_at TEXT NOT NULL,
+      duration_seconds INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS reward_events (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      event_type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      xp_delta INTEGER NOT NULL DEFAULT 0,
+      coins_delta INTEGER NOT NULL DEFAULT 0,
+      metadata_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS achievements (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      category TEXT NOT NULL,
+      icon TEXT NOT NULL,
+      xp_reward INTEGER NOT NULL DEFAULT 0,
+      coins_reward INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS user_achievements (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      achievement_id TEXT NOT NULL REFERENCES achievements(id) ON DELETE CASCADE,
+      unlocked_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, achievement_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS purchase_entitlements (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      plan_code TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      order_id TEXT,
+      payment_id TEXT,
+      amount_inr INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      purchased_at TEXT NOT NULL,
+      verified_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS device_registrations (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      device_id TEXT NOT NULL,
+      device_name TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      last_seen_at TEXT NOT NULL,
+      revoked_at TEXT,
+      created_at TEXT NOT NULL,
+      UNIQUE(user_id, device_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS notifications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'INFO',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_chapters_subject ON chapters(subject_id);
+    CREATE INDEX IF NOT EXISTS idx_topics_chapter ON topics(chapter_id);
+    CREATE INDEX IF NOT EXISTS idx_questions_topic ON questions(topic_id);
+    CREATE INDEX IF NOT EXISTS idx_attempts_user_topic ON question_attempts(user_id, topic_id);
+    CREATE INDEX IF NOT EXISTS idx_goals_user ON goals(user_id, due_date);
+    CREATE INDEX IF NOT EXISTS idx_sessions_user ON study_sessions(user_id, started_at);
+    CREATE INDEX IF NOT EXISTS idx_rewards_user ON reward_events(user_id, created_at);
+  `);
+}

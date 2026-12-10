@@ -1,0 +1,46 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = resolve(__dirname, '..', '..', '..');
+
+dotenv.config({ path: resolve(rootDir, '.env') });
+
+interface BrandConfig {
+  internalName: string;
+  shortName: string;
+  tagline: string;
+  supportEmail: string;
+  websiteUrl: string;
+  currency: string;
+  priceInr: number;
+  maxDevicesPerAccount: number;
+  androidApplicationId: string;
+}
+
+const brandJson = JSON.parse(
+  readFileSync(resolve(rootDir, 'config', 'brand.json'), 'utf8'),
+) as BrandConfig;
+
+export const env = {
+  port: Number(process.env.PORT ?? 4000),
+  nodeEnv: process.env.NODE_ENV ?? 'development',
+  jwtSecret: process.env.JWT_SECRET ?? 'dev-only-change-in-production-secret-key-2026',
+  jwtRefreshSecret:
+    process.env.JWT_REFRESH_SECRET ?? 'dev-only-change-in-production-refresh-key-2026',
+  databasePath: resolve(rootDir, 'backend', process.env.DATABASE_PATH ?? 'data/jeetracker.db'),
+  googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
+  razorpayKeyId: process.env.RAZORPAY_KEY_ID ?? '',
+  razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET ?? '',
+  razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET ?? '',
+  brand: {
+    ...brandJson,
+    internalName: process.env.APP_NAME || brandJson.internalName,
+    priceInr: Number(process.env.LICENSE_PRICE_INR ?? brandJson.priceInr),
+    maxDevicesPerAccount: Number(
+      process.env.MAX_DEVICES_PER_ACCOUNT ?? brandJson.maxDevicesPerAccount,
+    ),
+  },
+};

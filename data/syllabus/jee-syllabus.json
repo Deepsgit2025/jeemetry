@@ -1,0 +1,462 @@
+{
+  "version": "2026.1",
+  "source": "NTA JEE Main & IIT JEE Advanced Official Syllabus Structure",
+  "subjects": [
+    {
+      "id": "phy",
+      "code": "PHY",
+      "name": "Physics",
+      "examScope": "BOTH",
+      "sortOrder": 1,
+      "chapters": [
+        {
+          "id": "phy-kinematics",
+          "name": "Kinematics",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 1,
+          "topics": [
+            {
+              "id": "phy-kin-1d",
+              "name": "Motion in a Straight Line",
+              "examScope": "BOTH",
+              "subtopics": ["Position, displacement & velocity", "Uniformly accelerated motion", "Motion under gravity", "Position-time & velocity-time graphs"],
+              "checklist": ["Read NCERT & core theory notes", "Derive equations of motion", "Solve 15 graphical & relative motion problems", "Review common sign-convention traps"]
+            },
+            {
+              "id": "phy-kin-2d",
+              "name": "Projectile & Relative Motion",
+              "examScope": "BOTH",
+              "subtopics": ["Projectile on horizontal plane", "Projectile on inclined plane", "Relative velocity in 2D", "River-boat & rain-man problems"],
+              "checklist": ["Understand orthogonal decomposition", "Practice inclined plane projectile formulas", "Solve 15 river-boat & wind problems"]
+            }
+          ]
+        },
+        {
+          "id": "phy-nlm",
+          "name": "Laws of Motion & Friction",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 2,
+          "topics": [
+            {
+              "id": "phy-nlm-fbd",
+              "name": "Newton's Laws & Constraint Motion",
+              "examScope": "BOTH",
+              "subtopics": ["Free body diagrams", "Pulley-string constraints", "Wedge constraints", "Pseudo forces in non-inertial frames"],
+              "checklist": ["Master FBD isolation", "Practice string & wedge constraints", "Solve 20 multi-body acceleration problems"]
+            },
+            {
+              "id": "phy-nlm-friction",
+              "name": "Friction & Circular Dynamics",
+              "examScope": "BOTH",
+              "subtopics": ["Static & kinetic friction", "Angle of repose", "Two-block friction systems", "Banking of roads & conical pendulum"],
+              "checklist": ["Check limiting friction before assuming motion", "Solve 12 two-block friction problems", "Revise centripetal vs centrifugal force"]
+            }
+          ]
+        },
+        {
+          "id": "phy-wep",
+          "name": "Work, Energy & Power",
+          "examScope": "BOTH",
+          "weightageTag": "CORE",
+          "sortOrder": 3,
+          "topics": [
+            {
+              "id": "phy-wep-theorem",
+              "name": "Work-Energy Theorem & Conservation",
+              "examScope": "BOTH",
+              "subtopics": ["Work by variable force", "Potential energy & equilibrium", "Conservative vs non-conservative forces", "Vertical circular motion"],
+              "checklist": ["Practice line integrals for variable forces", "Solve vertical circle tension/velocity problems", "Review stable & unstable equilibrium"]
+            }
+          ]
+        },
+        {
+          "id": "phy-rotational",
+          "name": "Rotational Motion",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 4,
+          "topics": [
+            {
+              "id": "phy-rot-moi",
+              "name": "Moment of Inertia & Torque",
+              "examScope": "BOTH",
+              "subtopics": ["Parallel & perpendicular axis theorems", "Torque & angular acceleration", "Equilibrium of rigid bodies"],
+              "checklist": ["Memorize standard MOI formulas", "Practice composite body MOI", "Solve 15 toppling & equilibrium problems"]
+            },
+            {
+              "id": "phy-rot-rolling",
+              "name": "Angular Momentum & Rolling",
+              "examScope": "BOTH",
+              "subtopics": ["Conservation of angular momentum", "Pure rolling on incline", "Instantaneous axis of rotation"],
+              "checklist": ["Master v = omega*R rolling condition", "Solve angular impulse & collision problems", "Revise rolling energy split"]
+            }
+          ]
+        },
+        {
+          "id": "phy-electrostatics",
+          "name": "Electrostatics",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 5,
+          "topics": [
+            {
+              "id": "phy-elec-gauss",
+              "name": "Coulomb's Law, Field & Gauss's Law",
+              "examScope": "BOTH",
+              "subtopics": ["Electric field of continuous distributions", "Electric flux", "Gauss's law applications", "Dipole in uniform field"],
+              "checklist": ["Revise symmetry arguments for Gauss's law", "Practice cavity & shell field problems", "Solve 15 continuous charge integration problems"]
+            },
+            {
+              "id": "phy-elec-potential",
+              "name": "Electric Potential & Capacitors",
+              "examScope": "BOTH",
+              "subtopics": ["Potential & equipotential surfaces", "Electrostatic potential energy", "Dielectrics in capacitors", "RC circuits"],
+              "checklist": ["Master charge conservation in capacitor networks", "Practice dielectric slab insertion cases", "Solve 15 RC transient problems"]
+            }
+          ]
+        },
+        {
+          "id": "phy-current",
+          "name": "Current Electricity",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 6,
+          "topics": [
+            {
+              "id": "phy-cur-circuits",
+              "name": "Kirchhoff's Laws, Bridges & Instruments",
+              "examScope": "BOTH",
+              "subtopics": ["Drift velocity & Ohm's law", "Wheatstone bridge & symmetry", "Meter bridge & potentiometer", "Ammeter & voltmeter conversion"],
+              "checklist": ["Practice nodal analysis & symmetry reduction", "Solve potentiometer error & balancing problems", "Revise maximum power transfer theorem"]
+            }
+          ]
+        },
+        {
+          "id": "phy-optics",
+          "name": "Ray & Wave Optics",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 7,
+          "topics": [
+            {
+              "id": "phy-opt-ray",
+              "name": "Reflection, Refraction & Lenses",
+              "examScope": "BOTH",
+              "subtopics": ["Spherical mirrors", "Total internal reflection", "Prism deviation & dispersion", "Thin lenses & silvering"],
+              "checklist": ["Master Cartesian sign convention", "Solve prism minimum deviation problems", "Practice lens-mirror combinations"]
+            },
+            {
+              "id": "phy-opt-wave",
+              "name": "Interference & Diffraction",
+              "examScope": "BOTH",
+              "subtopics": ["Young's double slit experiment", "Thin film interference", "Single slit diffraction", "Resolving power"],
+              "checklist": ["Practice path difference with slab insertion", "Solve fringe width & intensity ratio problems", "Revise Rayleigh criterion"]
+            }
+          ]
+        },
+        {
+          "id": "phy-modern",
+          "name": "Modern Physics",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 8,
+          "topics": [
+            {
+              "id": "phy-mod-photo",
+              "name": "Photoelectric Effect, Bohr Model & Nuclear",
+              "examScope": "BOTH",
+              "subtopics": ["Einstein's photoelectric equation", "de Broglie wavelength", "Hydrogen spectrum & Bohr transitions", "Radioactive decay & binding energy"],
+              "checklist": ["Memorize hc = 1240 eV-nm shortcut", "Practice Q-value & binding energy problems", "Solve 15 decay law & activity problems"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "che",
+      "code": "CHE",
+      "name": "Chemistry",
+      "examScope": "BOTH",
+      "sortOrder": 2,
+      "chapters": [
+        {
+          "id": "che-atomic",
+          "name": "Atomic Structure & Mole Concept",
+          "examScope": "BOTH",
+          "weightageTag": "CORE",
+          "sortOrder": 1,
+          "topics": [
+            {
+              "id": "che-atom-quantum",
+              "name": "Quantum Numbers & Orbitals",
+              "examScope": "BOTH",
+              "subtopics": ["Stoichiometry & limiting reagent", "Quantum numbers (n, l, m, s)", "Radial & angular nodes", "Electronic configuration"],
+              "checklist": ["Practice radial probability distribution graphs", "Verify all exception configurations (Cr, Cu)", "Solve 15 mole & titration problems"]
+            }
+          ]
+        },
+        {
+          "id": "che-bonding",
+          "name": "Chemical Bonding",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 2,
+          "topics": [
+            {
+              "id": "che-bond-vsepr",
+              "name": "VSEPR, Hybridisation & MOT",
+              "examScope": "BOTH",
+              "subtopics": ["VSEPR geometries & lone pairs", "Hybridisation & Bent's rule", "Molecular Orbital Theory", "Hydrogen bonding & dipole moment"],
+              "checklist": ["Draw MOT diagrams up to O2/F2", "Practice bond angle comparison rules", "Revise back-bonding & bridge bonds"]
+            }
+          ]
+        },
+        {
+          "id": "che-thermo",
+          "name": "Chemical Thermodynamics & Equilibrium",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 3,
+          "topics": [
+            {
+              "id": "che-thermo-laws",
+              "name": "First & Second Law, Gibbs Energy",
+              "examScope": "BOTH",
+              "subtopics": ["Enthalpy & Hess's law", "Entropy calculations", "Gibbs free energy & spontaneity", "Kp, Kc & Le Chatelier's principle"],
+              "checklist": ["Practice isothermal vs adiabatic work signs", "Solve 15 Hess's law & bond enthalpy problems", "Master degree of dissociation (alpha) relations"]
+            },
+            {
+              "id": "che-ionic-eq",
+              "name": "Ionic Equilibrium",
+              "examScope": "BOTH",
+              "subtopics": ["pH of weak acids & polyprotic acids", "Buffer solutions", "Salt hydrolysis", "Solubility product (Ksp)"],
+              "checklist": ["Memorize all 4 salt hydrolysis pH formulas", "Practice Henderson-Hasselbalch buffer problems", "Solve common-ion Ksp precipitation problems"]
+            }
+          ]
+        },
+        {
+          "id": "che-electro",
+          "name": "Electrochemistry & Kinetics",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 4,
+          "topics": [
+            {
+              "id": "che-elec-nernst",
+              "name": "Nernst Equation & Conductance",
+              "examScope": "BOTH",
+              "subtopics": ["Standard electrode potential", "Nernst equation & concentration cells", "Faraday's laws of electrolysis", "Kohlrausch's law"],
+              "checklist": ["Practice Ecell vs Keq conversions", "Solve molar conductivity dilution problems", "Master 0.0591/n shortcut at 298K"]
+            },
+            {
+              "id": "che-kin-orders",
+              "name": "Rate Laws & Arrhenius Equation",
+              "examScope": "BOTH",
+              "subtopics": ["Zero & first-order kinetics", "Half-life & integrated rate laws", "Parallel & sequential reactions", "Arrhenius activation energy"],
+              "checklist": ["Practice pressure/titration-based first order", "Solve Arrhenius slope & two-temperature problems", "Revise collision theory"]
+            }
+          ]
+        },
+        {
+          "id": "che-goc",
+          "name": "General Organic Chemistry (GOC)",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 5,
+          "topics": [
+            {
+              "id": "che-goc-effects",
+              "name": "Electronic Effects, Acidity & Isomerism",
+              "examScope": "BOTH",
+              "subtopics": ["Inductive, resonance & hyperconjugation", "Aromaticity (Huckel's rule)", "Acid-base strength comparison", "Geometrical & optical isomerism"],
+              "checklist": ["Practice carbocation & carbanion stability", "Master R/S & E/Z configuration rules", "Solve ortho-effect & SIR acidity questions"]
+            }
+          ]
+        },
+        {
+          "id": "che-carbonyl",
+          "name": "Hydrocarbons, Carbonyls & Amines",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 6,
+          "topics": [
+            {
+              "id": "che-org-reactions",
+              "name": "SN1/SN2/E1/E2 & Named Reactions",
+              "examScope": "BOTH",
+              "subtopics": ["SN1, SN2, E1, E2 stereochemistry", "Aldol & Cannizzaro reactions", "Grignard reagent reactions", "Diazonium salts & Hofmann bromamide"],
+              "checklist": ["Practice reagent-based product prediction", "Revise stereochemical inversion vs retention", "Solve multi-step organic synthesis chains"]
+            }
+          ]
+        },
+        {
+          "id": "che-coord",
+          "name": "Coordination Compounds",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 7,
+          "topics": [
+            {
+              "id": "che-coord-cft",
+              "name": "IUPAC, CFT & Isomerism",
+              "examScope": "BOTH",
+              "subtopics": ["Werner's theory & IUPAC naming", "Valence Bond Theory & inner/outer orbital", "Crystal Field Splitting (octahedral & tetrahedral)", "Structural & stereoisomerism in complexes"],
+              "checklist": ["Memorize spectrochemical series", "Practice CFSE & magnetic moment calculations", "Count optical isomers for [M(AA)2B2] etc."]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mat",
+      "code": "MAT",
+      "name": "Mathematics",
+      "examScope": "BOTH",
+      "sortOrder": 3,
+      "chapters": [
+        {
+          "id": "mat-quad",
+          "name": "Quadratic Equations & Complex Numbers",
+          "examScope": "BOTH",
+          "weightageTag": "CORE",
+          "sortOrder": 1,
+          "topics": [
+            {
+              "id": "mat-quad-roots",
+              "name": "Location of Roots & Theory of Equations",
+              "examScope": "BOTH",
+              "subtopics": ["Nature of roots & discriminant", "Symmetric functions of roots", "Location of roots conditions", "Newton's identity"],
+              "checklist": ["Practice all 6 location-of-roots cases", "Solve common-root problems", "Revise cubic/quartic Vieta relations"]
+            },
+            {
+              "id": "mat-complex-argand",
+              "name": "Argand Plane, De Moivre & Cube Roots",
+              "examScope": "BOTH",
+              "subtopics": ["Modulus & argument properties", "Triangle inequality", "Rotation theorem (Coni method)", "nth roots of unity"],
+              "checklist": ["Practice locus problems on Argand plane", "Master omega (cube root of unity) identities", "Solve 15 rotation & geometry problems"]
+            }
+          ]
+        },
+        {
+          "id": "mat-pnc",
+          "name": "Permutations, Combinations & Probability",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 2,
+          "topics": [
+            {
+              "id": "mat-pnc-counting",
+              "name": "Counting Principles, Multinomial & Bayes",
+              "examScope": "BOTH",
+              "subtopics": ["Circular permutations & identical objects", "Beggar's method (stars & bars)", "Conditional probability & Bayes' theorem", "Binomial & Bernoulli trials"],
+              "checklist": ["Practice gap & tie methods", "Solve integral-solution multinomial problems", "Master Bayes' theorem tree diagrams"]
+            }
+          ]
+        },
+        {
+          "id": "mat-matrices",
+          "name": "Matrices & Determinants",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 3,
+          "topics": [
+            {
+              "id": "mat-mat-systems",
+              "name": "Adjoint, Inverse & Linear Systems",
+              "examScope": "BOTH",
+              "subtopics": ["Properties of determinants", "Adjoint & inverse identities", "Cayley-Hamilton theorem", "Cramer's rule & consistency"],
+              "checklist": ["Memorize |adj(A)| = |A|^(n-1) family", "Practice symmetric & skew-symmetric properties", "Solve system consistency parameter problems"]
+            }
+          ]
+        },
+        {
+          "id": "mat-calc-diff",
+          "name": "Differential Calculus",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 4,
+          "topics": [
+            {
+              "id": "mat-calc-limits",
+              "name": "Limits, Continuity & Differentiability",
+              "examScope": "BOTH",
+              "subtopics": ["Standard & 1^infinity limits", "L'Hopital vs Taylor series", "Continuity at piecewise points", "Differentiability & functional equations"],
+              "checklist": ["Master Taylor expansions for sin, cos, e^x, ln(1+x)", "Practice non-differentiability via |f(x)|", "Solve 15 functional equation problems"]
+            },
+            {
+              "id": "mat-calc-aod",
+              "name": "Applications of Derivatives",
+              "examScope": "BOTH",
+              "subtopics": ["Tangents & normals", "Monotonicity & critical points", "Global/local maxima & minima", "Rolle's & Lagrange Mean Value Theorems"],
+              "checklist": ["Practice monotonicity sign charts", "Solve optimization geometry problems", "Master LMVT & Rolle's root-counting"]
+            }
+          ]
+        },
+        {
+          "id": "mat-calc-int",
+          "name": "Integral Calculus & Differential Equations",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 5,
+          "topics": [
+            {
+              "id": "mat-int-definite",
+              "name": "Definite Integration & King's Property",
+              "examScope": "BOTH",
+              "subtopics": ["King's & Queen's properties", "Leibniz differentiation under integral", "Limit of a sum", "Area bounded by curves"],
+              "checklist": ["Practice King's property f(a+b-x) substitutions", "Solve Newton-Leibniz functional integrals", "Sketch & integrate multi-curve areas"]
+            },
+            {
+              "id": "mat-de-first",
+              "name": "First-Order Differential Equations",
+              "examScope": "BOTH",
+              "subtopics": ["Variable separable & homogeneous", "Linear differential equations (IF)", "Bernoulli & exact forms"],
+              "checklist": ["Master integrating factor e^(integral P dx)", "Practice orthogonal trajectories", "Solve 15 exact differential inspection problems"]
+            }
+          ]
+        },
+        {
+          "id": "mat-coord",
+          "name": "Coordinate Geometry & Conic Sections",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 6,
+          "topics": [
+            {
+              "id": "mat-coord-circles",
+              "name": "Straight Lines & Circles",
+              "examScope": "BOTH",
+              "subtopics": ["Family of lines & angle bisectors", "Tangent & chord of contact", "Orthogonal circles & radical axis"],
+              "checklist": ["Practice parametric line form", "Master S1 = T^2 & T = 0 equations", "Solve radical axis & coaxial circle problems"]
+            },
+            {
+              "id": "mat-coord-conics",
+              "name": "Parabola, Ellipse & Hyperbola",
+              "examScope": "BOTH",
+              "subtopics": ["Parametric coordinates & focal chords", "Tangents & normals in slope form", "Director circle & asymptotes"],
+              "checklist": ["Memorize focal chord t1*t2 = -1", "Practice tangent condition c^2 = a^2 m^2 + b^2", "Revise reflection properties of conics"]
+            }
+          ]
+        },
+        {
+          "id": "mat-vectors",
+          "name": "Vectors & 3D Geometry",
+          "examScope": "BOTH",
+          "weightageTag": "HIGH",
+          "sortOrder": 7,
+          "topics": [
+            {
+              "id": "mat-vec-3d",
+              "name": "Scalar/Vector Triple Product & Lines/Planes",
+              "examScope": "BOTH",
+              "subtopics": ["Dot & cross products", "Scalar & vector triple products", "Shortest distance between skew lines", "Image of point in a line/plane"],
+              "checklist": ["Master a x (b x c) expansion", "Practice skew-line shortest distance formula", "Solve foot of perpendicular & image problems"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

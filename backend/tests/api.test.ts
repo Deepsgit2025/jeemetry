@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+
+const tempDir = mkdtempSync(join(tmpdir(), 'jee-tracker-test-'));
+process.env.DATABASE_PATH = join(tempDir, 'test.db');
+process.env.NODE_ENV = 'test';
+
+const { app } = await import('../dist/server.js');
+const { closeDb } = await import('../dist/db/client.js');
+
+let server: Server;
+let baseUrl: string;
+
+before(async () => {
+  server = createServer(app);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const addr = server.address();
+  if (!addr || typeof addr === 'string') throw new Error('Invalid test server address');
+  baseUrl = `http://127.0.0.1:${addr.port}`;
+});
+
+after(() => {
+  server.close();
+  closeDb();
+  rmSync(tempDir, { recursive: true, force: true });
+});
+
+async function api<T>(path: string, options: RequestInit = {}, token?: string): Promise<{ status: number; data: T }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${baseUrl}${path}`, { ...options, headers });
+  const data = (await res.json()) as T;
+  return { status: res.status, data };
+}
+
+test('health endpoint returns seeded syllabus and question counts', async () => {
+  const res = await api<{ ok: boolean; counts: { subjects: number; chapters: number; topics: number; questions: number } }>(
+    '/api/health',
+  );
+  assert.equal(res.status, 200);
+  assert.equal(res.data.ok, true);
+  assert.equal(res.data.counts.subjects, 3);
+  assert.ok(res.data.counts.chapters >= 20);
+  assert.ok(res.data.counts.topics >= 30);
+  assert.ok(res.data.counts.questions >= 90);
+});
+
+test('full student workflow: register, onboard, challenge, goals, focus, analytics, isolation', async () => {
+  const regA = await api<{ accessToken: string; user: { id: string } }>('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: 'studentA@example.com',
+      password: 'Password123!',
+      fullName: 'Aarav Sharma',
+    }),
+  });
+  assert.equal(regA.status, 201);
+  const tokenA = regA.data.accessToken;
+
+  const regB = await api<{ accessToken: string }>('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: 'studentB@example.com',
+      password: 'Password123!',
+      fullName: 'Diya Patel',
+    }),
+  });
+  assert.equal(regB.status, 201);
+  const tokenB = regB.data.accessToken;
+
+  // Onboarding
+  const onboard = await api<{ profile: { onboardingCompleted: boolean } }>(
+    '/api/auth/onboarding',
+    {
+      method: 'PATCH',
+      body: JSON.stringify({
+        fullName: 'Aarav Sharma',
+        examTrack: 'JEE_MAIN_ADVANCED',
+        targetYear: 2027,
+        prepLevel: 'INTERMEDIATE',
+        dailyHours: 6,
+        targetScoreOrPercentile: '99.5 percentile',
+      }),
+    },
+    tokenA,
+  );
+  assert.equal(onboard.status, 200);
+  assert.equal(onboard.data.profile.onboardingCompleted, true);
+
+  // Start 2-question challenge on phy-kin-1d
+  const startChallenge = await api<{ questions: Array<{ id: string }> }>(
+    '/api/syllabus/topics/phy-kin-1d/challenge/start',
+    { method: 'POST', body: JSON.stringify({ excludeQuestionIds: [] }) },
+    tokenA,
+  );
+  assert.equal(startChallenge.status, 200);
+  assert.equal(startChallenge.data.questions.length, 2);
+
+  // Submit correct answers for the known starter questions in phy-kin-1d
+  const answerMap: Record<string, string> = {
+    'q-phy-kin-1d-1': '18',
+    'q-phy-kin-1d-2': '48 km/h',
+    'q-phy-kin-1d-3': '0',
+  };
+  const submitChallenge = await api<{ passed: boolean; reward: { xpDelta: number; coinsDelta: number } | null }>(
+    '/api/syllabus/topics/phy-kin-1d/challenge/submit',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        answers: startChallenge.data.questions.map((q) => ({
+          questionId: q.id,
+          studentAnswer: answerMap[q.id],
+          timeTakenSeconds: 30,
+        })),
+      }),
+    },
+    tokenA,
+  );
+  assert.equal(submitChallenge.status, 200);
+  assert.equal(submitChallenge.data.passed, true);
+  assert.ok((submitChallenge.data.reward?.xpDelta ?? 0) >= 60);
+
+  // Create & complete a goal for Student A
+  const today = new Date().toISOString().slice(0, 10);
+  const createGoal = await api<{ id: string }>(
+    '/api/goals',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        title: 'Master Kinematics 1D',
+        period: 'DAILY',
+        metricType: 'TOPICS',
+        targetValue: 1,
+        subjectId: 'phy',
+        topicId: 'phy-kin-1d',
+        dueDate: today,
+      }),
+    },
+    tokenA,
+  );
+  assert.equal(createGoal.status, 201);
+
+  const completeGoal = await api<{ status: string; reward: { xpDelta: number } | null }>(
+    `/api/goals/${createGoal.data.id}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ currentValue: 1, status: 'COMPLETED' }),
+    },
+    tokenA,
+  );
+  assert.equal(completeGoal.status, 200);
+  assert.equal(completeGoal.data.status, 'COMPLETED');
+  assert.ok((completeGoal.data.reward?.xpDelta ?? 0) > 0);
+
+  // Student B must not see Student A's goals
+  const goalsB = await api<{ goals: unknown[] }>('/api/goals', {}, tokenB);
+  assert.equal(goalsB.status, 200);
+  assert.equal(goalsB.data.goals.length, 0);
+
+  // Analytics reflects Student A's real progress
+  const analyticsA = await api<{ totals: { questionsAttempted: number; accuracyPct: number } }>(
+    '/api/analytics/overview',
+    {},
+    tokenA,
+  );
+  assert.equal(analyticsA.status, 200);
+  assert.equal(analyticsA.data.totals.questionsAttempted, 2);
+  assert.equal(analyticsA.data.totals.accuracyPct, 100);
+});
