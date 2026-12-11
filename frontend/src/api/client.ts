@@ -115,9 +115,17 @@ export async function apiFetch<T>(
     }
   }
 
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new ApiError(
+      res.status || 502,
+      'Backend API is not reachable at this URL. Set VITE_API_URL to your deployed backend server or use http://localhost:5175/.',
+    );
+  }
+
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new ApiError(res.status, (data as { error?: string }).error || 'Request failed');
+    throw new ApiError(res.status, (data as { error?: string }).error || `Request failed (${res.status})`);
   }
   return data as T;
 }
