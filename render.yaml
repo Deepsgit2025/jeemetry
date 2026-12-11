@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: jeemetry-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ADMIN_SECRET_KEY
+        value: jeetracker-admin-2026
+      - key: APP_NAME
+        value: JEE Tracker
+      - key: LICENSE_PRICE_INR
+        value: 99
+      - key: UPI_ID
+        value: 9644570828@fam
+      - key: MAX_DEVICES_PER_ACCOUNT
+        value: 2
