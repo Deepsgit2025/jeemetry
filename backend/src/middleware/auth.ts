@@ -6,6 +6,18 @@ export interface AuthenticatedRequest extends Request {
   userId?: string;
   sessionId?: string;
   userEmail?: string;
+  isPremium?: boolean;
+}
+
+export function isUserPremium(userId: string): boolean {
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT 1 FROM purchase_entitlements
+       WHERE user_id = ? AND status = 'ACTIVE' LIMIT 1`,
+    )
+    .get(userId);
+  return Boolean(row);
 }
 
 export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
@@ -33,8 +45,20 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
     req.userId = payload.sub;
     req.sessionId = payload.sessionId;
     req.userEmail = payload.email;
+    req.isPremium = isUserPremium(payload.sub);
     next();
   } catch {
     res.status(401).json({ error: 'Invalid or expired token' });
   }
+}
+
+export function requirePremium(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+  if (!req.userId || !isUserPremium(req.userId)) {
+    res.status(403).json({
+      error: 'This feature requires a ₹99 Pro license. Upgrade in Settings & License.',
+      code: 'PREMIUM_REQUIRED',
+    });
+    return;
+  }
+  next();
 }

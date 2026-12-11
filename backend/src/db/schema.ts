@@ -299,4 +299,7 @@ export function initSchema(): void {
   safeAlter(`ALTER TABLE profiles ADD COLUMN profile_theme TEXT NOT NULL DEFAULT 'VIOLET'`);
   safeAlter(`ALTER TABLE achievements ADD COLUMN rarity TEXT NOT NULL DEFAULT 'COMMON'`);
   safeAlter(`ALTER TABLE achievements ADD COLUMN unlock_condition TEXT NOT NULL DEFAULT ''`);
+  safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN utr_number TEXT`);
+  safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN payer_upi TEXT`);
+  safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN admin_note TEXT`);
 }

@@ -6,6 +6,7 @@
   "websiteUrl": "https://jeetracker.example.com",
   "currency": "INR",
   "priceInr": 99,
+  "upiId": "9644570828@fam",
   "maxDevicesPerAccount": 2,
   "androidApplicationId": "com.jeetracker.app"
 }

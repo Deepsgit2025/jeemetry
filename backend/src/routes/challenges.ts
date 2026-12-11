@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/client.js';
-import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { requireAuth, requirePremium, type AuthenticatedRequest } from '../middleware/auth.js';
 import { grantReward } from '../services/rewards.js';
 
 export const challengesRouter = Router();
@@ -207,7 +207,7 @@ const createChallengeSchema = z.object({
   isPredefined: z.boolean().optional().default(false),
 });
 
-challengesRouter.post('/', (req: AuthenticatedRequest, res) => {
+challengesRouter.post('/', requirePremium, (req: AuthenticatedRequest, res) => {
   const parsed = createChallengeSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid challenge data' });

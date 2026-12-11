@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { AppShell } from './components/layout/AppShell';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { AdminVaultPage } from './pages/AdminVaultPage';
 import { AuthPage } from './pages/AuthPage';
 import { ChallengesPage } from './pages/ChallengesPage';
 import { ChapterDetailPage } from './pages/ChapterDetailPage';
@@ -45,6 +46,23 @@ function AndroidBackHandler() {
 
 function AppRoutes() {
   const { user, profile, loading } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        navigate('/__admin-vault');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [navigate]);
+
+  if (location.pathname === '/__admin-vault') {
+    return <AdminVaultPage />;
+  }
 
   if (loading) {
     return (

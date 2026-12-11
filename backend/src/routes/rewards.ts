@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/client.js';
-import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { requireAuth, requirePremium, type AuthenticatedRequest } from '../middleware/auth.js';
 import { evaluateAchievements } from '../services/rewards.js';
 
 export const rewardsRouter = Router();
@@ -125,7 +125,7 @@ rewardsRouter.get('/', (req: AuthenticatedRequest, res) => {
   });
 });
 
-rewardsRouter.patch('/theme', (req: AuthenticatedRequest, res) => {
+rewardsRouter.patch('/theme', requirePremium, (req: AuthenticatedRequest, res) => {
   const schema = z.object({ theme: z.enum(['VIOLET', 'MINT', 'GOLD', 'AURORA']) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {

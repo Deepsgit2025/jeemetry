@@ -93,7 +93,53 @@ test('full student workflow: register, onboard, challenge, goals, focus, analyti
   assert.equal(onboard.status, 200);
   assert.equal(onboard.data.profile.onboardingCompleted, true);
 
-  // Start 2-question challenge on phy-kin-1d
+  // Free user should be gated from Pro features (e.g. Visual Analytics & Challenges)
+  const freeVisual = await api<{ code: string }>('/api/analytics/visual', {}, tokenA);
+  assert.equal(freeVisual.status, 403);
+  assert.equal(freeVisual.data.code, 'PREMIUM_REQUIRED');
+
+  // Verify UPI ID 9644570828@fam in licensing status and submit UTR
+  const licStatus = await api<{ isPremium: boolean; upiId: string; upiPayUri: string }>(
+    '/api/licensing/status',
+    {},
+    tokenA,
+  );
+  assert.equal(licStatus.status, 200);
+  assert.equal(licStatus.data.isPremium, false);
+  assert.equal(licStatus.data.upiId, '9644570828@fam');
+  assert.ok(licStatus.data.upiPayUri.includes('9644570828%40fam'));
+
+  const upiSub = await api<{ id: string; status: string }>(
+    '/api/licensing/upi-submit',
+    {
+      method: 'POST',
+      body: JSON.stringify({ utrNumber: '434599887766', payerUpi: 'aarav@okaxis' }),
+    },
+    tokenA,
+  );
+  assert.equal(upiSub.status, 201);
+  assert.equal(upiSub.data.status, 'PENDING');
+
+  // Secret Admin Panel: wrong key rejected, valid key approves payment -> unlocks Pro
+  const badAdmin = await fetch(`${baseUrl}/api/admin/overview`, {
+    headers: { 'x-admin-key': 'wrong-key' },
+  });
+  assert.equal(badAdmin.status, 401);
+
+  const approveRes = await fetch(`${baseUrl}/api/admin/payments/${upiSub.data.id}/approve`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-admin-key': 'jeetracker-admin-2026',
+    },
+    body: JSON.stringify({ note: 'Verified in FamPay' }),
+  });
+  assert.equal(approveRes.status, 200);
+
+  const licAfter = await api<{ isPremium: boolean }>('/api/licensing/status', {}, tokenA);
+  assert.equal(licAfter.data.isPremium, true);
+
+  // Start 2-question challenge on phy-kin-1d (now Pro!)
   const startChallenge = await api<{ questions: Array<{ id: string }> }>(
     '/api/syllabus/topics/phy-kin-1d/challenge/start',
     { method: 'POST', body: JSON.stringify({ excludeQuestionIds: [] }) },

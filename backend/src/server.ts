@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { getDb } from './db/client.js';
 import { initSchema } from './db/schema.js';
 import { seedDatabase } from './db/seed.js';
+import { adminRouter } from './routes/admin.js';
 import { analyticsRouter } from './routes/analytics.js';
 import { authRouter } from './routes/auth.js';
 import { challengesRouter } from './routes/challenges.js';
@@ -61,6 +62,7 @@ app.use('/api/focus', focusRouter);
 app.use('/api/rewards', rewardsRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/licensing', licensingRouter);
+app.use('/api/admin', adminRouter);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('[api-error]', err);

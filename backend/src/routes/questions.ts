@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/client.js';
-import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { requireAuth, requirePremium, type AuthenticatedRequest } from '../middleware/auth.js';
 import { evaluateAchievements, touchStudyStreak } from '../services/rewards.js';
 
 export const questionsRouter = Router();
@@ -76,6 +76,7 @@ questionsRouter.get('/', (req: AuthenticatedRequest, res) => {
     params.push(q, q, q);
   }
 
+  const limit = req.isPremium ? 150 : 10;
   const rows = db
     .prepare(
       `SELECT q.*, t.name as topic_name, c.id as chapter_id, c.name as chapter_name,
@@ -88,9 +89,9 @@ questionsRouter.get('/', (req: AuthenticatedRequest, res) => {
        LEFT JOIN bookmarked_questions bq ON bq.question_id = q.id AND bq.user_id = ?
        WHERE ${where.join(' AND ')}
        ORDER BY q.is_verified_pyq DESC, q.exam_year DESC, q.id ASC
-       LIMIT 150`,
+       LIMIT ?`,
     )
-    .all(...params) as Array<Record<string, unknown>>;
+    .all(...params, limit) as Array<Record<string, unknown>>;
 
   res.json({
     questions: rows.map((r) => ({
@@ -288,7 +289,7 @@ function parseCsvLine(line: string): string[] {
   return out;
 }
 
-questionsRouter.post('/import', (req: AuthenticatedRequest, res) => {
+questionsRouter.post('/import', requirePremium, (req: AuthenticatedRequest, res) => {
   const { format, data } = req.body as { format?: 'JSON' | 'CSV'; data?: unknown };
   if (!format || !data) {
     res.status(400).json({ error: 'format (JSON or CSV) and data are required' });

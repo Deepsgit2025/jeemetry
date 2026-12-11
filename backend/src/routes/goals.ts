@@ -105,6 +105,20 @@ goalsRouter.post('/', (req: AuthenticatedRequest, res) => {
   }
 
   const db = getDb();
+  if (!req.isPremium) {
+    const activeCount = (
+      db
+        .prepare(`SELECT COUNT(*) as cnt FROM goals WHERE user_id = ? AND status = 'ACTIVE'`)
+        .get(req.userId!) as { cnt: number }
+    ).cnt;
+    if (activeCount >= 2) {
+      res.status(403).json({
+        error: 'Free tier allows up to 2 active goals. Upgrade to Pro (₹99) for unlimited goals.',
+        code: 'PREMIUM_REQUIRED',
+      });
+      return;
+    }
+  }
   const id = randomUUID();
   const now = new Date().toISOString();
   const d = parsed.data;

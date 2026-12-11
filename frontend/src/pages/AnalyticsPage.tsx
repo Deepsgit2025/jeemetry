@@ -6,10 +6,13 @@ import { VisualAnalyticsPanel } from '../components/analytics/VisualAnalyticsPan
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
+import { ProGate } from '../components/ui/ProGate';
 import { ProgressRing } from '../components/ui/ProgressRing';
+import { useAuth } from '../context/AuthContext';
 import type { AnalyticsOverview } from '../types';
 
 export function AnalyticsPage() {
+  const { isPremium } = useAuth();
   const [tab, setTab] = useState<'OVERVIEW' | 'VISUAL'>('OVERVIEW');
   const [data, setData] = useState<AnalyticsOverview | null>(null);
   const [loading, setLoading] = useState(true);
@@ -44,7 +47,14 @@ export function AnalyticsPage() {
       </div>
 
       {tab === 'VISUAL' ? (
-        <VisualAnalyticsPanel />
+        isPremium ? (
+          <VisualAnalyticsPanel />
+        ) : (
+          <ProGate
+            title="Visual Heatmaps & Trends (Pro)"
+            description="Unlock the 365-day contribution heatmap, weekly/monthly/yearly focus graphs, and streak calendar for ₹99."
+          />
+        )
       ) : (
         <>
 

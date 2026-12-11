@@ -1,14 +1,38 @@
-import { useCallback, useEffect, useState } from 'react';
-import { CreditCard, Laptop, RefreshCw, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  CheckCircle2,
+  Clock,
+  Copy,
+  ExternalLink,
+  Laptop,
+  QrCode,
+  RefreshCw,
+  ShieldCheck,
+  Smartphone,
+  Trash2,
+} from 'lucide-react';
+import QRCode from 'qrcode';
 import { apiFetch, getOrCreateDeviceId } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
+import { useAuth } from '../context/AuthContext';
 
 interface LicensingStatus {
   isPremium: boolean;
   priceInr: number;
   currency: string;
+  upiId: string;
+  upiPayUri: string;
+  pendingRequest: {
+    id: string;
+    utr_number: string;
+    payer_upi: string;
+    amount_inr: number;
+    status: string;
+    purchased_at: string;
+  } | null;
   maxDevices: number;
   activeDeviceCount: number;
   paymentGatewayConfigured: boolean;
@@ -22,32 +46,52 @@ interface LicensingStatus {
 }
 
 export function SettingsPage() {
+  const navigate = useNavigate();
+  const { refreshMe } = useAuth();
   const [status, setStatus] = useState<LicensingStatus | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [utrNumber, setUtrNumber] = useState('');
+  const [payerUpi, setPayerUpi] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [secretTapCount, setSecretTapCount] = useState(0);
 
   const load = useCallback(async () => {
     const res = await apiFetch<LicensingStatus>('/licensing/status');
     setStatus(res);
+    if (res.upiPayUri) {
+      const dataUrl = await QRCode.toDataURL(res.upiPayUri, {
+        width: 200,
+        margin: 1,
+        color: { dark: '#101013', light: '#F5F3F7' },
+      });
+      setQrDataUrl(dataUrl);
+    }
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const handlePurchase = async () => {
+  const handleUpiSubmit = async (e: FormEvent) => {
+    e.preventDefault();
     setMessage('');
     setError('');
+    setSubmitting(true);
     try {
-      const order = await apiFetch<{ orderId: string; amount: number; keyId: string }>(
-        '/licensing/create-order',
-        { method: 'POST' },
-      );
-      setMessage(
-        `Order ${order.orderId} created (${order.amount / 100} INR). Complete payment in Razorpay checkout.`,
-      );
+      const res = await apiFetch<{ message: string }>('/licensing/upi-submit', {
+        method: 'POST',
+        body: JSON.stringify({ utrNumber, payerUpi }),
+      });
+      setMessage(res.message);
+      setUtrNumber('');
+      setPayerUpi('');
+      await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to start purchase');
+      setError(err instanceof Error ? err.message : 'Unable to submit UTR');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -60,11 +104,18 @@ export function SettingsPage() {
         method: 'POST',
         body: JSON.stringify({ deviceId: dev.deviceId }),
       });
-      setMessage('Purchase entitlement verified and restored on this device.');
+      setMessage('Pro entitlement verified and restored on this device.');
+      await refreshMe();
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No active purchase found');
+      setError(err instanceof Error ? err.message : 'No active purchase found yet');
     }
+  };
+
+  const copyUpi = async () => {
+    if (!status?.upiId) return;
+    await navigator.clipboard.writeText(status.upiId);
+    setMessage(`Copied UPI ID: ${status.upiId}`);
   };
 
   const revokeDevice = async (deviceId: string) => {
@@ -72,16 +123,25 @@ export function SettingsPage() {
     await load();
   };
 
+  const handleVersionTap = () => {
+    const next = secretTapCount + 1;
+    setSecretTapCount(next);
+    if (next >= 5) {
+      setSecretTapCount(0);
+      navigate('/__admin-vault');
+    }
+  };
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 760 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 780 }}>
       <div>
         <h1 style={{ fontSize: 26, fontWeight: 800 }}>Settings & Licensing</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
-          Account-bound ₹{status?.priceInr ?? 99} Pro entitlement and registered device security.
+          Upgrade via Direct UPI (₹{status?.priceInr ?? 99}) and manage your registered devices.
         </p>
       </div>
 
-      {/* License Card */}
+      {/* License Status Card */}
       <ClayCard>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
@@ -90,7 +150,7 @@ export function SettingsPage() {
               <h2 style={{ fontSize: 18, fontWeight: 700 }}>Account License Status</h2>
             </div>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
-              Entitlements are tied to your verified student account, never to a raw APK file.
+              Free tier includes 1st chapter per subject, 10 starter PYQs, 3 tasks, and 2 goals.
             </p>
           </div>
           <ClayBadge tone={status?.isPremium ? 'gold' : 'neutral'}>
@@ -98,22 +158,121 @@ export function SettingsPage() {
           </ClayBadge>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
-          {!status?.isPremium && (
-            <ClayButton variant="gold" onClick={() => void handlePurchase()}>
-              <CreditCard size={16} /> Upgrade to Pro (₹{status?.priceInr ?? 99})
+        {status?.isPremium ? (
+          <div className="clay-inset" style={{ marginTop: 16, padding: 14, display: 'flex', alignItems: 'center', gap: 10, color: 'var(--accent-mint)' }}>
+            <CheckCircle2 size={18} />
+            <span style={{ fontSize: 14, fontWeight: 600 }}>
+              All JEE chapters, PYQ engine, visual heatmaps, challenges, and unlimited tasks are unlocked.
+            </span>
+          </div>
+        ) : status?.pendingRequest ? (
+          <div className="clay-inset" style={{ marginTop: 16, padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Clock size={18} color="var(--accent-gold)" />
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--accent-gold)' }}>
+                  Payment Verification Pending
+                </div>
+                <div className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                  UTR: {status.pendingRequest.utr_number} &middot; ₹{status.pendingRequest.amount_inr}
+                </div>
+              </div>
+            </div>
+            <ClayButton variant="ghost" onClick={() => void handleRestore()}>
+              <RefreshCw size={15} /> Check Status
             </ClayButton>
-          )}
+          </div>
+        ) : (
+          /* Direct UPI Payment Gateway */
+          <div className="clay-inset" style={{ marginTop: 16, padding: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <QrCode size={18} color="var(--accent-gold)" />
+              <span style={{ fontWeight: 700, fontSize: 15 }}>
+                Pay ₹{status?.priceInr ?? 99} via UPI to Unlock Pro
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 18, alignItems: 'center' }}>
+              <div style={{ textAlign: 'center' }}>
+                {qrDataUrl && (
+                  <img
+                    src={qrDataUrl}
+                    alt="UPI Payment QR Code"
+                    style={{
+                      width: 176,
+                      height: 176,
+                      borderRadius: 16,
+                      padding: 8,
+                      background: '#F5F3F7',
+                    }}
+                  />
+                )}
+                <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent-gold)' }}>
+                    {status?.upiId}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void copyUpi()}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: 'var(--text-secondary)',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      fontSize: 12,
+                    }}
+                  >
+                    <Copy size={13} /> Copy
+                  </button>
+                </div>
+                {status?.upiPayUri && (
+                  <a
+                    href={status.upiPayUri}
+                    style={{ display: 'inline-block', marginTop: 10, textDecoration: 'none' }}
+                  >
+                    <ClayButton type="button" variant="gold">
+                      <ExternalLink size={15} /> Pay ₹{status.priceInr} in UPI App
+                    </ClayButton>
+                  </a>
+                )}
+              </div>
+
+              <form onSubmit={handleUpiSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                  After paying ₹{status?.priceInr ?? 99} to <strong>{status?.upiId}</strong>, enter your 12-digit UTR / Transaction ID below:
+                </div>
+                <input
+                  className="clay-input mono"
+                  required
+                  minLength={8}
+                  maxLength={30}
+                  placeholder="UTR / UPI Ref No. (e.g. 434512890123)"
+                  value={utrNumber}
+                  onChange={(e) => setUtrNumber(e.target.value)}
+                />
+                <input
+                  className="clay-input"
+                  placeholder="Your UPI ID (optional, e.g. name@okaxis)"
+                  value={payerUpi}
+                  onChange={(e) => setPayerUpi(e.target.value)}
+                />
+                <ClayButton type="submit" variant="mint" disabled={submitting}>
+                  {submitting ? 'Submitting...' : 'Submit Payment for Verification'}
+                </ClayButton>
+              </form>
+            </div>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
           <ClayButton variant="ghost" onClick={() => void handleRestore()}>
             <RefreshCw size={15} /> Restore Purchase
           </ClayButton>
         </div>
 
-        {!status?.paymentGatewayConfigured && (
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 12 }}>
-            Payment gateway status: Configure <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> on the backend to accept live ₹99 UPI/card payments.
-          </div>
-        )}
         {message && <div style={{ color: 'var(--accent-mint)', fontSize: 13, marginTop: 10 }}>{message}</div>}
         {error && <div style={{ color: 'var(--accent-coral)', fontSize: 13, marginTop: 10 }}>{error}</div>}
       </ClayCard>
@@ -159,6 +318,13 @@ export function SettingsPage() {
           ))}
         </div>
       </ClayCard>
+
+      <div
+        onClick={handleVersionTap}
+        style={{ textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', cursor: 'default', userSelect: 'none', paddingTop: 6 }}
+      >
+        JEE Tracker v1.0.0
+      </div>
     </div>
   );
 }

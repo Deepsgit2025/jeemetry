@@ -57,6 +57,7 @@ export interface Chapter {
   name: string;
   examScope: string;
   weightageTag: string;
+  isLocked?: boolean;
   completionPct: number;
   masteredTopics: number;
   totalTopics: number;

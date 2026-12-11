@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Lock, Search } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
@@ -145,7 +145,7 @@ export function SyllabusPage() {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Link
-                      to={`/syllabus/chapter/${ch.id}`}
+                      to={ch.isLocked ? '/settings' : `/syllabus/chapter/${ch.id}`}
                       style={{ color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 700, fontSize: 17 }}
                     >
                       {ch.name}
@@ -153,14 +153,19 @@ export function SyllabusPage() {
                     <ClayBadge tone={ch.weightageTag === 'HIGH' ? 'gold' : 'neutral'}>
                       {ch.weightageTag}
                     </ClayBadge>
+                    {ch.isLocked && (
+                      <ClayBadge tone="gold">
+                        <Lock size={11} /> PRO
+                      </ClayBadge>
+                    )}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 3 }}>
                     {ch.masteredTopics}/{ch.totalTopics} topics mastered &middot; {ch.completionPct}% complete
                   </div>
                 </div>
-                <Link to={`/syllabus/chapter/${ch.id}`} style={{ textDecoration: 'none' }}>
+                <Link to={ch.isLocked ? '/settings' : `/syllabus/chapter/${ch.id}`} style={{ textDecoration: 'none' }}>
                   <ClayButton variant="ghost" style={{ padding: '7px 12px', fontSize: 13 }}>
-                    Chapter View <ChevronRight size={15} />
+                    {ch.isLocked ? 'Unlock Pro' : 'Chapter View'} <ChevronRight size={15} />
                   </ClayButton>
                 </Link>
               </div>

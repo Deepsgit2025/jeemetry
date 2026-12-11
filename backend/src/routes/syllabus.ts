@@ -123,6 +123,7 @@ syllabusRouter.get('/', (req: AuthenticatedRequest, res) => {
       name: ch.name,
       examScope: ch.exam_scope,
       weightageTag: ch.weightage_tag,
+      isLocked: !req.isPremium && ch.sort_order > 1,
       completionPct: avgPct,
       masteredTopics: masteredCount,
       totalTopics: chTopics.length,
@@ -293,6 +294,19 @@ syllabusRouter.post('/topics/:topicId/challenge/start', (req: AuthenticatedReque
   const db = getDb();
   const userId = req.userId!;
   const topicId = String(req.params.topicId);
+  const chapterMeta = db
+    .prepare(
+      `SELECT c.sort_order FROM topics t JOIN chapters c ON c.id = t.chapter_id WHERE t.id = ?`,
+    )
+    .get(topicId) as { sort_order: number } | undefined;
+
+  if (!req.isPremium && chapterMeta && chapterMeta.sort_order > 1) {
+    res.status(403).json({
+      error: 'Unlock Pro (₹99) to access verification challenges for all chapters.',
+      code: 'PREMIUM_REQUIRED',
+    });
+    return;
+  }
   const excludeIds = Array.isArray(req.body?.excludeQuestionIds)
     ? (req.body.excludeQuestionIds as string[])
     : [];

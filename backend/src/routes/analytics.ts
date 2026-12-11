@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getDb } from '../db/client.js';
-import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { requireAuth, requirePremium, type AuthenticatedRequest } from '../middleware/auth.js';
 
 export const analyticsRouter = Router();
 analyticsRouter.use(requireAuth);
@@ -255,7 +255,7 @@ analyticsRouter.get('/overview', (req: AuthenticatedRequest, res) => {
   });
 });
 
-analyticsRouter.get('/visual', (req: AuthenticatedRequest, res) => {
+analyticsRouter.get('/visual', requirePremium, (req: AuthenticatedRequest, res) => {
   const db = getDb();
   const userId = req.userId!;
   const range = String(req.query.range || 'MONTHLY').toUpperCase();

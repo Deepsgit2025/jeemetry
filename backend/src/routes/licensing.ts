@@ -14,8 +14,16 @@ licensingRouter.get('/status', (req: AuthenticatedRequest, res) => {
 
   const entitlement = db
     .prepare(
-      `SELECT id, plan_code, provider, order_id, payment_id, amount_inr, status, purchased_at, verified_at
+      `SELECT id, plan_code, provider, order_id, payment_id, utr_number, amount_inr, status, purchased_at, verified_at
        FROM purchase_entitlements WHERE user_id = ? AND status = 'ACTIVE'
+       ORDER BY purchased_at DESC LIMIT 1`,
+    )
+    .get(userId) as Record<string, unknown> | undefined;
+
+  const pendingRequest = db
+    .prepare(
+      `SELECT id, utr_number, payer_upi, amount_inr, status, purchased_at, admin_note
+       FROM purchase_entitlements WHERE user_id = ? AND status = 'PENDING'
        ORDER BY purchased_at DESC LIMIT 1`,
     )
     .get(userId) as Record<string, unknown> | undefined;
@@ -28,15 +36,86 @@ licensingRouter.get('/status', (req: AuthenticatedRequest, res) => {
     )
     .all(userId);
 
+  const upiId = env.brand.upiId;
+  const note = `JEEPro-${userId.slice(0, 8)}`;
+  const upiPayUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(
+    env.brand.internalName,
+  )}&am=${env.brand.priceInr}&cu=INR&tn=${encodeURIComponent(note)}`;
+
   res.json({
     isPremium: Boolean(entitlement),
     entitlement: entitlement ?? null,
+    pendingRequest: pendingRequest ?? null,
     priceInr: env.brand.priceInr,
     currency: env.brand.currency,
+    upiId,
+    upiPayUri,
     maxDevices: env.brand.maxDevicesPerAccount,
     activeDeviceCount: devices.length,
     devices,
     paymentGatewayConfigured: Boolean(env.razorpayKeyId && env.razorpayKeySecret),
+  });
+});
+
+licensingRouter.post('/upi-submit', (req: AuthenticatedRequest, res) => {
+  const schema = z.object({
+    utrNumber: z
+      .string()
+      .trim()
+      .min(8, 'Enter a valid 8 to 30 character UPI UTR / Transaction ID')
+      .max(30),
+    payerUpi: z.string().trim().max(80).optional().default(''),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid UTR number' });
+    return;
+  }
+
+  const db = getDb();
+  const userId = req.userId!;
+  const utr = parsed.data.utrNumber.toUpperCase();
+
+  const alreadyActive = db
+    .prepare(`SELECT id FROM purchase_entitlements WHERE user_id = ? AND status = 'ACTIVE'`)
+    .get(userId);
+  if (alreadyActive) {
+    res.status(409).json({ error: 'Your account already has an active Pro license.' });
+    return;
+  }
+
+  const duplicateUtr = db
+    .prepare(`SELECT id FROM purchase_entitlements WHERE utr_number = ? AND status IN ('PENDING', 'ACTIVE')`)
+    .get(utr);
+  if (duplicateUtr) {
+    res.status(409).json({ error: 'This UTR / Transaction ID has already been submitted.' });
+    return;
+  }
+
+  const id = randomUUID();
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO purchase_entitlements (
+       id, user_id, plan_code, provider, order_id, payment_id, utr_number, payer_upi,
+       amount_inr, status, purchased_at
+     ) VALUES (?, ?, 'PRO_LIFETIME', 'UPI_DIRECT', ?, ?, ?, ?, ?, 'PENDING', ?)`,
+  ).run(
+    id,
+    userId,
+    `UPI-${Date.now()}`,
+    utr,
+    utr,
+    parsed.data.payerUpi,
+    env.brand.priceInr,
+    now,
+  );
+
+  res.status(201).json({
+    id,
+    status: 'PENDING',
+    utrNumber: utr,
+    message:
+      'UPI payment reference submitted. Your Pro license will activate as soon as the admin verifies the ₹99 transfer.',
   });
 });
 

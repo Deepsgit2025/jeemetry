@@ -203,6 +203,20 @@ tasksRouter.post('/', (req: AuthenticatedRequest, res) => {
   }
 
   const db = getDb();
+  if (!req.isPremium) {
+    const activeCount = (
+      db
+        .prepare(`SELECT COUNT(*) as cnt FROM tasks WHERE user_id = ? AND status != 'COMPLETED'`)
+        .get(req.userId!) as { cnt: number }
+    ).cnt;
+    if (activeCount >= 3) {
+      res.status(403).json({
+        error: 'Free tier allows up to 3 active custom tasks. Upgrade to Pro (₹99) for unlimited tasks.',
+        code: 'PREMIUM_REQUIRED',
+      });
+      return;
+    }
+  }
   const d = parsed.data;
   const id = randomUUID();
   const now = new Date().toISOString();
