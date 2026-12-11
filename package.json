@@ -2,17 +2,13 @@
   "name": "jee-tracker-monorepo",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
   "description": "Premium JEE Main & Advanced preparation tracker with Black Claymorphism UI, SQLite backend, and Capacitor Android APK support.",
   "scripts": {
-    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "install:all": "npm --prefix backend install --no-audit --no-fund && npm --prefix frontend install --include=optional --no-audit --no-fund",
     "dev": "node scripts/dev.mjs",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
-    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "build": "npm --prefix backend install --no-audit --no-fund && npm --prefix frontend install --include=optional --no-audit --no-fund && npm --prefix backend run build && npm --prefix frontend run build",
     "test": "npm --prefix backend test && npm --prefix frontend test",
     "android:sync": "npm --prefix frontend run build && npx --prefix frontend cap sync android",
     "android:build:debug": "npm --prefix frontend run build && npx --prefix frontend cap sync android && cmd /c \"cd frontend\\android && gradlew.bat assembleDebug\""
