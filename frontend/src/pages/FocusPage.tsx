@@ -23,7 +23,7 @@ function formatHms(sec: number): string {
 }
 
 export function FocusPage() {
-  const { profile, showReward } = useAuth();
+  const { isPremium, profile, showReward } = useAuth();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [summary, setSummary] = useState<FocusSummary | null>(null);
 
@@ -39,13 +39,19 @@ export function FocusPage() {
   const lastTickRef = useRef<number>(Date.now());
 
   const loadData = useCallback(async () => {
-    const [sRes, fRes] = await Promise.all([
-      apiFetch<{ subjects: Subject[] }>('/syllabus'),
-      apiFetch<FocusSummary>('/focus/summary'),
-    ]);
-    setSubjects(sRes.subjects);
+    const fRes = await apiFetch<FocusSummary>('/focus/summary');
     setSummary(fRes);
-  }, []);
+    if (isPremium) {
+      const sRes = await apiFetch<{ subjects: Subject[] }>('/syllabus');
+      setSubjects(sRes.subjects);
+    } else {
+      setSubjects([
+        { id: 'phy', code: 'PHY', name: 'Physics', examScope: 'BOTH', completionPct: 0, masteredTopics: 0, totalTopics: 0, chapters: [] },
+        { id: 'che', code: 'CHE', name: 'Chemistry', examScope: 'BOTH', completionPct: 0, masteredTopics: 0, totalTopics: 0, chapters: [] },
+        { id: 'mat', code: 'MAT', name: 'Mathematics', examScope: 'BOTH', completionPct: 0, masteredTopics: 0, totalTopics: 0, chapters: [] },
+      ]);
+    }
+  }, [isPremium]);
 
   useEffect(() => {
     void loadData();

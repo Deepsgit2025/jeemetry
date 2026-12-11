@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  BookOpen,
   Calendar,
   CheckCircle2,
   ChevronDown,
@@ -18,7 +20,7 @@ import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
 import { useAuth } from '../context/AuthContext';
-import type { CustomCategory, CustomTask, RewardGrant, TaskDashboardSummary } from '../types';
+import type { CustomCategory, CustomTask, RewardGrant, Subject, TaskDashboardSummary } from '../types';
 
 type TaskFilter = 'ALL' | 'TODAY' | 'WEEK' | 'UPCOMING' | 'COMPLETED' | 'OVERDUE';
 
@@ -36,10 +38,11 @@ function addDaysIso(dateStr: string, days: number): string {
 }
 
 export function TasksPage() {
-  const { showReward } = useAuth();
+  const { isPremium, showReward } = useAuth();
   const [tasks, setTasks] = useState<CustomTask[]>([]);
   const [summary, setSummary] = useState<TaskDashboardSummary | null>(null);
   const [categories, setCategories] = useState<CustomCategory[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [filter, setFilter] = useState<TaskFilter>('ALL');
@@ -47,12 +50,16 @@ export function TasksPage() {
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [taskError, setTaskError] = useState('');
 
   // Quick & Detailed Creation State
   const [showAdvancedForm, setShowAdvancedForm] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [jeeSubjectId, setJeeSubjectId] = useState('');
+  const [jeeChapterId, setJeeChapterId] = useState('');
+  const [jeeTopicId, setJeeTopicId] = useState('');
   const [subjectLabel, setSubjectLabel] = useState('General');
   const [topicLabel, setTopicLabel] = useState('');
   const [priority, setPriority] = useState<CustomTask['priority']>('MEDIUM');
@@ -77,10 +84,14 @@ export function TasksPage() {
       setTasks(tRes.tasks);
       setSummary(tRes.summary);
       setCategories(cRes.categories);
+      if (isPremium) {
+        const sRes = await apiFetch<{ subjects: Subject[] }>('/syllabus');
+        setSubjects(sRes.subjects);
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isPremium]);
 
   useEffect(() => {
     void load();
@@ -89,30 +100,39 @@ export function TasksPage() {
   const handleCreateTask = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    await apiFetch('/tasks', {
-      method: 'POST',
-      body: JSON.stringify({
-        title: title.trim(),
-        description,
-        categoryId: categoryId || null,
-        subjectLabel,
-        topicLabel,
-        priority,
-        startDate: dueDate,
-        dueDate,
-        recurrence,
-        estimatedMinutes: Number(estimatedMinutes),
-        checklist: checklistItems,
-        notes,
-      }),
-    });
-    setTitle('');
-    setDescription('');
-    setTopicLabel('');
-    setNotes('');
-    setChecklistItems([]);
-    setShowAdvancedForm(false);
-    await load();
+    setTaskError('');
+    try {
+      await apiFetch('/tasks', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: title.trim(),
+          description,
+          categoryId: categoryId || null,
+          jeeTopicId: isPremium && jeeTopicId ? jeeTopicId : null,
+          subjectLabel,
+          topicLabel,
+          priority,
+          startDate: dueDate,
+          dueDate,
+          recurrence,
+          estimatedMinutes: Number(estimatedMinutes),
+          checklist: checklistItems,
+          notes,
+        }),
+      });
+      setTitle('');
+      setDescription('');
+      setTopicLabel('');
+      setJeeSubjectId('');
+      setJeeChapterId('');
+      setJeeTopicId('');
+      setNotes('');
+      setChecklistItems([]);
+      setShowAdvancedForm(false);
+      await load();
+    } catch (err) {
+      setTaskError(err instanceof Error ? err.message : 'Unable to create task');
+    }
   };
 
   const handleCreateCategory = async (e: FormEvent) => {
@@ -308,6 +328,73 @@ export function TasksPage() {
 
           {showAdvancedForm && (
             <div className="clay-inset" style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 10 }}>
+              {isPremium ? (
+                <>
+                  <select
+                    className="clay-select"
+                    value={jeeSubjectId}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setJeeSubjectId(val);
+                      setJeeChapterId('');
+                      setJeeTopicId('');
+                      const sub = subjects.find((s) => s.id === val);
+                      if (sub) setSubjectLabel(sub.name);
+                    }}
+                  >
+                    <option value="">JEE Subject (Optional)</option>
+                    {subjects.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                  <select
+                    className="clay-select"
+                    disabled={!jeeSubjectId}
+                    value={jeeChapterId}
+                    onChange={(e) => {
+                      setJeeChapterId(e.target.value);
+                      setJeeTopicId('');
+                    }}
+                  >
+                    <option value="">JEE Chapter (Optional)</option>
+                    {(subjects.find((s) => s.id === jeeSubjectId)?.chapters ?? []).map((ch) => (
+                      <option key={ch.id} value={ch.id}>{ch.name}</option>
+                    ))}
+                  </select>
+                  <select
+                    className="clay-select"
+                    disabled={!jeeChapterId}
+                    value={jeeTopicId}
+                    onChange={(e) => {
+                      const tid = e.target.value;
+                      setJeeTopicId(tid);
+                      const ch = subjects
+                        .find((s) => s.id === jeeSubjectId)
+                        ?.chapters.find((c) => c.id === jeeChapterId);
+                      const top = ch?.topics.find((t) => t.id === tid);
+                      if (top) setTopicLabel(top.name);
+                    }}
+                  >
+                    <option value="">Specific JEE Topic (Optional)</option>
+                    {(
+                      subjects
+                        .find((s) => s.id === jeeSubjectId)
+                        ?.chapters.find((c) => c.id === jeeChapterId)?.topics ?? []
+                    ).map((t) => (
+                      <option key={t.id} value={t.id}>{t.name}</option>
+                    ))}
+                  </select>
+                </>
+              ) : (
+                <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--accent-gold)' }}>
+                  Free Tier: Up to 3 active basic tasks.{' '}
+                  <Link to="/settings" style={{ color: 'var(--accent-violet)' }}>
+                    Unlock Pro (₹99)
+                  </Link>{' '}
+                  to link tasks directly to specific JEE Syllabus topics.
+                </div>
+              )}
+
               <input
                 className="clay-input"
                 placeholder="Subject / Area (e.g. Physics, Coding)"
@@ -390,6 +477,12 @@ export function TasksPage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
+            </div>
+          )}
+          {taskError && (
+            <div style={{ fontSize: 13, color: 'var(--accent-coral)' }}>
+              {taskError}{' '}
+              <Link to="/settings" style={{ color: 'var(--accent-gold)' }}>Upgrade to Pro (₹99)</Link>
             </div>
           )}
         </form>
@@ -490,7 +583,15 @@ export function TasksPage() {
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6, alignItems: 'center' }}>
                       <ClayBadge tone={PRIORITY_TONE[t.priority]}>{t.priority}</ClayBadge>
                       <ClayBadge tone="neutral">{t.categoryName || t.subjectLabel}</ClayBadge>
-                      {t.topicLabel && <ClayBadge tone="violet">{t.topicLabel}</ClayBadge>}
+                      {t.jeeTopicId && t.jeeTopicName ? (
+                        <Link to={`/syllabus/topic/${t.jeeTopicId}`} style={{ textDecoration: 'none' }}>
+                          <ClayBadge tone="gold">
+                            <BookOpen size={11} /> {t.jeeSubjectName}: {t.jeeTopicName}
+                          </ClayBadge>
+                        </Link>
+                      ) : (
+                        t.topicLabel && <ClayBadge tone="violet">{t.topicLabel}</ClayBadge>
+                      )}
                       {t.recurrence !== 'NONE' && (
                         <ClayBadge tone="mint">
                           <Repeat size={11} /> {t.recurrence}

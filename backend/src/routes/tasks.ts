@@ -17,6 +17,7 @@ const taskCreateSchema = z.object({
   title: z.string().min(1).max(160),
   description: z.string().max(1000).optional().default(''),
   categoryId: z.string().nullable().optional(),
+  jeeTopicId: z.string().nullable().optional(),
   subjectLabel: z.string().max(60).optional().default('General'),
   topicLabel: z.string().max(80).optional().default(''),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional().default('MEDIUM'),
@@ -118,9 +119,13 @@ tasksRouter.get('/', (req: AuthenticatedRequest, res) => {
 
   const rows = db
     .prepare(
-      `SELECT t.*, c.name as category_name, c.color as category_color
+      `SELECT t.*, c.name as category_name, c.color as category_color,
+              jt.name as jee_topic_name, jc.name as jee_chapter_name, js.name as jee_subject_name
        FROM tasks t
        LEFT JOIN custom_categories c ON c.id = t.category_id
+       LEFT JOIN topics jt ON jt.id = t.jee_topic_id
+       LEFT JOIN chapters jc ON jc.id = jt.chapter_id
+       LEFT JOIN subjects js ON js.id = jc.subject_id
        WHERE t.user_id = ?
        ORDER BY
          CASE t.status WHEN 'COMPLETED' THEN 1 ELSE 0 END ASC,
@@ -137,6 +142,10 @@ tasksRouter.get('/', (req: AuthenticatedRequest, res) => {
     categoryId: r.category_id,
     categoryName: r.category_name ?? null,
     categoryColor: r.category_color ?? null,
+    jeeTopicId: r.jee_topic_id ?? null,
+    jeeTopicName: r.jee_topic_name ?? null,
+    jeeChapterName: r.jee_chapter_name ?? null,
+    jeeSubjectName: r.jee_subject_name ?? null,
     subjectLabel: r.subject_label,
     topicLabel: r.topic_label,
     priority: r.priority,
@@ -218,6 +227,14 @@ tasksRouter.post('/', (req: AuthenticatedRequest, res) => {
     }
   }
   const d = parsed.data;
+  if (d.jeeTopicId && !req.isPremium) {
+    res.status(403).json({
+      error: 'Linking tasks to specific JEE Syllabus topics is a Pro feature (₹99).',
+      code: 'PREMIUM_REQUIRED',
+    });
+    return;
+  }
+
   const id = randomUUID();
   const now = new Date().toISOString();
   const startDate = d.startDate ?? d.dueDate;
@@ -227,16 +244,17 @@ tasksRouter.post('/', (req: AuthenticatedRequest, res) => {
 
   db.prepare(
     `INSERT INTO tasks (
-       id, user_id, title, description, category_id, subject_label, topic_label,
+       id, user_id, title, description, category_id, jee_topic_id, subject_label, topic_label,
        priority, sort_order, start_date, due_date, recurrence, estimated_minutes,
        actual_minutes, checklist_json, progress_pct, status, notes, created_at, updated_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 0, ?, ?, 'TODO', ?, ?, ?)`,
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 0, ?, ?, 'TODO', ?, ?, ?)`,
   ).run(
     id,
     req.userId!,
     d.title.trim(),
     d.description.trim(),
     d.categoryId ?? null,
+    d.jeeTopicId ?? null,
     d.subjectLabel.trim() || 'General',
     d.topicLabel.trim(),
     d.priority,
@@ -347,6 +365,16 @@ tasksRouter.patch('/:id', (req: AuthenticatedRequest, res) => {
 
   if (!wasCompleted && nowCompleted) {
     touchStudyStreak(userId);
+
+    if (existing.jee_topic_id) {
+      db.prepare(
+        `INSERT INTO user_topic_progress (user_id, topic_id, status, completion_pct, last_studied_at, updated_at)
+         VALUES (?, ?, 'LEARNING', 15, ?, ?)
+         ON CONFLICT(user_id, topic_id) DO UPDATE SET
+           last_studied_at = excluded.last_studied_at,
+           updated_at = excluded.updated_at`,
+      ).run(userId, String(existing.jee_topic_id), now, now);
+    }
 
     // Grant reward only once per task instance to prevent duplicate farming
     if (!alreadyRewarded) {

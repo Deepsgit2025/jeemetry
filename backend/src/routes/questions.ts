@@ -7,6 +7,7 @@ import { evaluateAchievements, touchStudyStreak } from '../services/rewards.js';
 
 export const questionsRouter = Router();
 questionsRouter.use(requireAuth);
+questionsRouter.use(requirePremium);
 
 function normalizeAnswer(val: string): string {
   return val.trim().toLowerCase().replace(/\s+/g, ' ');

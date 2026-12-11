@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/client.js';
-import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { requireAuth, requirePremium, type AuthenticatedRequest } from '../middleware/auth.js';
 import { grantReward, touchStudyStreak } from '../services/rewards.js';
 
 export const goalsRouter = Router();
 goalsRouter.use(requireAuth);
+goalsRouter.use(requirePremium);
 
 const goalCreateSchema = z.object({
   title: z.string().min(2).max(120),

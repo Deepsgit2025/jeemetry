@@ -302,4 +302,5 @@ export function initSchema(): void {
   safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN utr_number TEXT`);
   safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN payer_upi TEXT`);
   safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN admin_note TEXT`);
+  safeAlter(`ALTER TABLE tasks ADD COLUMN jee_topic_id TEXT REFERENCES topics(id) ON DELETE SET NULL`);
 }

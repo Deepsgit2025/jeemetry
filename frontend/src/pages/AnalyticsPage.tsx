@@ -18,10 +18,23 @@ export function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!isPremium) {
+      setLoading(false);
+      return;
+    }
     apiFetch<AnalyticsOverview>('/analytics/overview')
       .then(setData)
       .finally(() => setLoading(false));
-  }, []);
+  }, [isPremium]);
+
+  if (!isPremium) {
+    return (
+      <ProGate
+        title="Personal Preparation Analytics & Heatmaps (Pro)"
+        description="Unlock your Preparation Health Score, 365-day contribution heatmap, weakest chapters, and study recommendations for ₹99."
+      />
+    );
+  }
 
   if (loading || !data) {
     return <div style={{ padding: '40px 0', color: 'var(--text-secondary)' }}>Computing analytics...</div>;

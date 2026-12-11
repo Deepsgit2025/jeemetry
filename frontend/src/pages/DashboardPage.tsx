@@ -20,30 +20,41 @@ import { useAuth } from '../context/AuthContext';
 import type { AnalyticsOverview, Goal, Subject } from '../types';
 
 export function DashboardPage() {
-  const { profile } = useAuth();
+  const { isPremium, profile } = useAuth();
   const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [goalSummary, setGoalSummary] = useState({ weeklyCompletionRate: 0 });
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [todayFocusSec, setTodayFocusSec] = useState(0);
+  const [totalFocusSec, setTotalFocusSec] = useState(0);
+  const [freeTasksCount, setFreeTasksCount] = useState({ todayCount: 0, completedCount: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     async function load() {
       try {
-        const [aRes, gRes, sRes, fRes] = await Promise.all([
-          apiFetch<AnalyticsOverview>('/analytics/overview'),
-          apiFetch<{ goals: Goal[]; summary: { weeklyCompletionRate: number } }>('/goals'),
-          apiFetch<{ subjects: Subject[] }>('/syllabus'),
-          apiFetch<{ todaySeconds: number }>('/focus/summary'),
-        ]);
+        const fRes = await apiFetch<{ todaySeconds: number; totalSeconds: number }>('/focus/summary');
         if (!active) return;
-        setAnalytics(aRes);
-        setGoals(gRes.goals);
-        setGoalSummary(gRes.summary);
-        setSubjects(sRes.subjects);
         setTodayFocusSec(fRes.todaySeconds);
+        setTotalFocusSec(fRes.totalSeconds);
+
+        if (isPremium) {
+          const [aRes, gRes, sRes] = await Promise.all([
+            apiFetch<AnalyticsOverview>('/analytics/overview'),
+            apiFetch<{ goals: Goal[]; summary: { weeklyCompletionRate: number } }>('/goals'),
+            apiFetch<{ subjects: Subject[] }>('/syllabus'),
+          ]);
+          if (!active) return;
+          setAnalytics(aRes);
+          setGoals(gRes.goals);
+          setGoalSummary(gRes.summary);
+          setSubjects(sRes.subjects);
+        } else {
+          const tRes = await apiFetch<{ summary: { todayCount: number; completedCount: number } }>('/tasks');
+          if (!active) return;
+          setFreeTasksCount(tRes.summary);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -52,7 +63,7 @@ export function DashboardPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isPremium]);
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const todayGoals = goals.filter((g) => g.status === 'ACTIVE' && (g.period === 'DAILY' || g.dueDate === todayStr));
@@ -75,13 +86,76 @@ export function DashboardPage() {
     allTopics.find((t) => t.progress.status === 'LEARNING' || t.progress.status === 'PRACTICING') ??
     allTopics.find((t) => t.progress.status === 'NOT_STARTED');
 
-  const totalFocusHours = ((analytics?.totals.totalFocusSeconds ?? 0) / 3600).toFixed(1);
+  const totalFocusHours = (
+    (isPremium ? analytics?.totals.totalFocusSeconds ?? 0 : totalFocusSec) / 3600
+  ).toFixed(1);
   const todayFocusMins = Math.round(todayFocusSec / 60);
 
   if (loading) {
     return (
       <div style={{ padding: '40px 0', color: 'var(--text-secondary)' }}>
         Loading your preparation workspace...
+      </div>
+    );
+  }
+
+  if (!isPremium) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div>
+            <h1 style={{ fontSize: 26, fontWeight: 800 }}>
+              Welcome, {profile?.fullName?.split(' ')[0] ?? 'Aspirant'}
+            </h1>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
+              Free Starter Plan &middot; Focus Timer &amp; Basic Tasks enabled
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <Link to="/focus" style={{ textDecoration: 'none' }}>
+              <ClayButton variant="primary">
+                <Clock size={16} /> Start Focus
+              </ClayButton>
+            </Link>
+            <Link to="/settings" style={{ textDecoration: 'none' }}>
+              <ClayButton variant="gold">Unlock Pro (₹99)</ClayButton>
+            </Link>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+          <ClayCard>
+            <div style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 600 }}>Focus Hours</div>
+            <div className="mono" style={{ fontSize: 28, fontWeight: 800, marginTop: 8 }}>{totalFocusHours}h</div>
+            <div style={{ fontSize: 12, color: 'var(--accent-mint)', marginTop: 4 }}>{todayFocusMins}m logged today</div>
+          </ClayCard>
+          <ClayCard>
+            <div style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 600 }}>Study Streak</div>
+            <div className="mono" style={{ fontSize: 28, fontWeight: 800, marginTop: 8 }}>{profile?.streakDays ?? 0} days</div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>XP: {profile?.xp ?? 0}</div>
+          </ClayCard>
+          <ClayCard>
+            <div style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 600 }}>Basic Tasks</div>
+            <div className="mono" style={{ fontSize: 28, fontWeight: 800, marginTop: 8 }}>{freeTasksCount.completedCount} done</div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
+              {freeTasksCount.todayCount} due today &middot; <Link to="/tasks" style={{ color: 'var(--accent-violet)' }}>Open Tasks</Link>
+            </div>
+          </ClayCard>
+        </div>
+
+        <ClayCard style={{ border: '1px solid rgba(230, 199, 123, 0.32)' }}>
+          <h2 style={{ fontSize: 18, fontWeight: 800 }}>Unlock Full JEE Tracker Pro for ₹99</h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 6 }}>
+            Pay ₹99 via UPI (<span className="mono">9644570828@fam</span>) to unlock the complete JEE Main &amp; Advanced Syllabus, 2-Question Verification Challenges, PYQ Engine, Unlimited Tasks linked to specific JEE Topics, Challenges, and 365-Day Visual Analytics.
+          </p>
+          <div style={{ marginTop: 14 }}>
+            <Link to="/settings" style={{ textDecoration: 'none' }}>
+              <ClayButton variant="gold">
+                Pay ₹99 via UPI &rarr;
+              </ClayButton>
+            </Link>
+          </div>
+        </ClayCard>
       </div>
     );
   }

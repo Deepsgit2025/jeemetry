@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/client.js';
-import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { requireAuth, requirePremium, type AuthenticatedRequest } from '../middleware/auth.js';
 import { grantReward, touchStudyStreak } from '../services/rewards.js';
 
 export const syllabusRouter = Router();
 syllabusRouter.use(requireAuth);
+syllabusRouter.use(requirePremium);
 
 function normalizeAnswer(val: string): string {
   return val.trim().toLowerCase().replace(/\s+/g, ' ');

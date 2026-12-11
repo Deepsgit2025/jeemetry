@@ -5,6 +5,8 @@ import { apiFetch } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
+import { ProGate } from '../components/ui/ProGate';
+import { useAuth } from '../context/AuthContext';
 import type { Subject, TopicStatus } from '../types';
 
 const STATUS_LABELS: Record<TopicStatus, string> = {
@@ -16,6 +18,7 @@ const STATUS_LABELS: Record<TopicStatus, string> = {
 };
 
 export function SyllabusPage() {
+  const { isPremium } = useAuth();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [activeSubjectId, setActiveSubjectId] = useState<string>('phy');
   const [search, setSearch] = useState('');
@@ -24,6 +27,10 @@ export function SyllabusPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!isPremium) {
+      setLoading(false);
+      return;
+    }
     apiFetch<{ subjects: Subject[] }>('/syllabus')
       .then((res) => {
         setSubjects(res.subjects);
@@ -32,7 +39,7 @@ export function SyllabusPage() {
         }
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [isPremium]);
 
   const currentSubject = subjects.find((s) => s.id === activeSubjectId) ?? subjects[0];
 
@@ -61,6 +68,15 @@ export function SyllabusPage() {
     }
     return list;
   }, [currentSubject, search, statusFilter, sortBy]);
+
+  if (!isPremium) {
+    return (
+      <ProGate
+        title="Complete JEE Main & Advanced Syllabus (Pro)"
+        description="Unlock all Physics, Chemistry, and Mathematics chapters, study checklists, and 2-question verification challenges for ₹99."
+      />
+    );
+  }
 
   if (loading) {
     return <div style={{ padding: '40px 0', color: 'var(--text-secondary)' }}>Loading JEE syllabus...</div>;

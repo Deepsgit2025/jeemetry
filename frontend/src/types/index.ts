@@ -222,6 +222,10 @@ export interface CustomTask {
   categoryId: string | null;
   categoryName: string | null;
   categoryColor: string | null;
+  jeeTopicId?: string | null;
+  jeeTopicName?: string | null;
+  jeeChapterName?: string | null;
+  jeeSubjectName?: string | null;
   subjectLabel: string;
   topicLabel: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
