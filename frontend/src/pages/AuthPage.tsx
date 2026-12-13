@@ -40,6 +40,14 @@ export function AuthPage() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const [clerkTimedOut, setClerkTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (!clerkKey) return;
+    const t = window.setTimeout(() => setClerkTimedOut(true), 3500);
+    return () => window.clearTimeout(t);
+  }, [clerkKey]);
+
   const [googleClientId, setGoogleClientId] = useState<string>(
     import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
   );
@@ -169,7 +177,7 @@ export function AuthPage() {
         </div>
 
         <ClayCard padding="26px">
-          {clerkKey ? (
+          {clerkKey && !clerkTimedOut ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
               <ClerkLoading>
                 <div style={{ fontSize: 13, color: 'var(--text-secondary)', padding: '16px 0' }}>
@@ -192,6 +200,19 @@ export function AuthPage() {
                   }}
                 />
               </ClerkLoaded>
+              <button
+                type="button"
+                onClick={() => setClerkTimedOut(true)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--accent-orange)',
+                  fontSize: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                Use Email &amp; Password instead
+              </button>
               <Link to="/privacy" style={{ color: 'var(--text-muted)', fontSize: 12, textDecoration: 'none' }}>
                 Privacy &amp; Terms
               </Link>
