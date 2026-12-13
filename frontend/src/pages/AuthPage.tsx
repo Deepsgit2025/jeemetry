@@ -368,14 +368,29 @@ export function AuthPage() {
             </ClayButton>
           </form>
 
-          {(mode === 'LOGIN' || mode === 'REGISTER') && googleClientId && (
+          {(mode === 'LOGIN' || mode === 'REGISTER') && (
             <div style={{ marginTop: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '10px 0 12px', color: 'var(--text-muted)', fontSize: 12 }}>
                 <div style={{ flex: 1, height: 1, background: 'var(--border-subtle)' }} />
                 <span>OR</span>
                 <div style={{ flex: 1, height: 1, background: 'var(--border-subtle)' }} />
               </div>
-              <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center' }} />
+              {googleClientId ? (
+                <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center' }} />
+              ) : (
+                <ClayButton
+                  type="button"
+                  variant="ghost"
+                  fullWidth
+                  onClick={() =>
+                    setNotice(
+                      'To open the Google account picker on workers.dev, add your Clerk Development key (pk_test_...) as VITE_CLERK_PUBLISHABLE_KEY in Cloudflare Build Environment Variables.',
+                    )
+                  }
+                >
+                  Continue with Google
+                </ClayButton>
+              )}
             </div>
           )}
 
