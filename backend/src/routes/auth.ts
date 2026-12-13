@@ -318,6 +318,61 @@ authRouter.post('/google', async (req, res) => {
   }
 });
 
+authRouter.post('/clerk-sync', (req, res) => {
+  const schema = z.object({
+    clerkUserId: z.string().min(3),
+    email: z.string().email(),
+    fullName: z.string().optional().default(''),
+    deviceId: z.string().optional().default('web-browser'),
+    deviceName: z.string().optional().default('Web Browser'),
+    platform: z.enum(['WEB', 'ANDROID']).optional().default('WEB'),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid Clerk user payload' });
+    return;
+  }
+
+  const db = getDb();
+  const normalizedEmail = parsed.data.email.trim().toLowerCase();
+  const clerkSub = `clerk:${parsed.data.clerkUserId}`;
+  const now = new Date().toISOString();
+
+  let user = db
+    .prepare('SELECT id, email FROM users WHERE google_sub = ? OR email = ?')
+    .get(clerkSub, normalizedEmail) as { id: string; email: string } | undefined;
+
+  if (!user) {
+    const userId = randomUUID();
+    db.prepare(
+      'INSERT INTO users (id, email, google_sub, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+    ).run(userId, normalizedEmail, clerkSub, now, now);
+    db.prepare(
+      'INSERT INTO profiles (user_id, full_name, onboarding_completed, updated_at) VALUES (?, ?, 0, ?)',
+    ).run(userId, parsed.data.fullName.trim() || normalizedEmail.split('@')[0], now);
+    user = { id: userId, email: normalizedEmail };
+  } else {
+    db.prepare('UPDATE users SET google_sub = ?, updated_at = ? WHERE id = ?').run(
+      clerkSub,
+      now,
+      user.id,
+    );
+  }
+
+  const tokens = createSessionAndTokens({
+    userId: user.id,
+    email: user.email,
+    deviceId: parsed.data.deviceId,
+    deviceName: parsed.data.deviceName,
+    platform: parsed.data.platform,
+  });
+
+  res.json({
+    ...tokens,
+    ...getUserPayload(user.id),
+  });
+});
+
 authRouter.post('/refresh', (req, res) => {
   const refreshToken = typeof req.body?.refreshToken === 'string' ? req.body.refreshToken : '';
   if (!refreshToken) {

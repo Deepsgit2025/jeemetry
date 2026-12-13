@@ -2,6 +2,7 @@ import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { ClerkSyncBridge } from './components/auth/ClerkSyncBridge';
 import { AppShell } from './components/layout/AppShell';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AnalyticsPage } from './pages/AnalyticsPage';
@@ -177,11 +178,14 @@ class AppErrorBoundary extends Component<
   }
 }
 
+const hasClerkKey = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+
 export function App() {
   return (
     <AppErrorBoundary>
       <BrowserRouter>
         <AuthProvider>
+          {hasClerkKey && <ClerkSyncBridge />}
           <AppRoutes />
         </AuthProvider>
       </BrowserRouter>

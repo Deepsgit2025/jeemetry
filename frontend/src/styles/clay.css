@@ -1,47 +1,41 @@
 :root {
   --bg-primary: #101013;
-  --bg-secondary: #17171C;
-  --bg-card: #202026;
-  --bg-card-hover: #25252D;
-  --bg-inset: #141419;
+  --bg-secondary: rgba(23, 23, 30, 0.68);
+  --bg-card: rgba(32, 32, 42, 0.56);
+  --bg-card-hover: rgba(42, 42, 54, 0.68);
+  --bg-inset: rgba(14, 14, 19, 0.54);
 
   --text-primary: #F5F3F7;
   --text-secondary: #A6A3AE;
-  --text-muted: #75727E;
+  --text-muted: #787584;
 
   --accent-violet: #A995E8;
   --accent-gold: #E6C77B;
   --accent-mint: #9BD7B4;
   --accent-coral: #E58C8A;
 
-  --border-subtle: rgba(255, 255, 255, 0.055);
-  --border-highlight: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-highlight: rgba(255, 255, 255, 0.16);
 
-  /* Black Claymorphism Shadows */
-  --clay-shadow:
-    10px 12px 24px rgba(0, 0, 0, 0.58),
-    -4px -4px 14px rgba(255, 255, 255, 0.025),
-    inset 1px 1.5px 2px rgba(255, 255, 255, 0.065),
-    inset -2px -3px 6px rgba(0, 0, 0, 0.48);
+  /* Dark Glassmorphism Elevation */
+  --glass-blur: blur(20px) saturate(145%);
+  --glass-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
-  --clay-shadow-sm:
-    6px 8px 16px rgba(0, 0, 0, 0.52),
-    -2px -2px 10px rgba(255, 255, 255, 0.02),
-    inset 1px 1px 1.5px rgba(255, 255, 255, 0.06),
-    inset -1px -2px 4px rgba(0, 0, 0, 0.45);
+  --glass-shadow-sm:
+    0 6px 20px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
 
-  --clay-inset:
-    inset 4px 5px 10px rgba(0, 0, 0, 0.65),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.03);
+  --glass-inset: inset 0 1px 3px rgba(0, 0, 0, 0.38);
 
-  --clay-btn-shadow:
-    5px 6px 14px rgba(0, 0, 0, 0.52),
-    inset 1px 1.5px 2px rgba(255, 255, 255, 0.24),
-    inset -2px -3px 6px rgba(0, 0, 0, 0.32);
+  --glass-btn-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 
-  --radius-xl: 26px;
-  --radius-lg: 20px;
-  --radius-md: 14px;
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 13px;
   --radius-sm: 10px;
 
   --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
@@ -59,6 +53,11 @@ body {
   margin: 0;
   padding: 0;
   background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(169, 149, 232, 0.11), transparent 40%),
+    radial-gradient(circle at 86% 82%, rgba(155, 215, 180, 0.08), transparent 44%),
+    radial-gradient(circle at 52% 48%, rgba(230, 199, 123, 0.04), transparent 55%);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 15px;
@@ -87,17 +86,20 @@ button, input, select, textarea {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clay Surface Classes */
+/* Glassmorphism Surface Classes */
 .clay-card {
   background: var(--bg-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--clay-shadow);
-  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  box-shadow: var(--glass-shadow);
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .clay-card-interactive:hover {
   background: var(--bg-card-hover);
+  border-color: var(--border-highlight);
   transform: translateY(-1px);
 }
 
@@ -107,36 +109,46 @@ button, input, select, textarea {
 
 .clay-surface-secondary {
   background: var(--bg-secondary);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--clay-shadow-sm);
+  box-shadow: var(--glass-shadow-sm);
 }
 
 .clay-inset {
   background: var(--bg-inset);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.03);
-  box-shadow: var(--clay-inset);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: var(--glass-inset);
 }
 
-/* Tactile Clay Buttons */
+/* Glassmorphism Buttons */
 .clay-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-md);
-  padding: 11px 18px;
+  padding: 10px 18px;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-  transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
-  box-shadow: var(--clay-btn-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 140ms ease, filter 140ms ease, background-color 140ms ease, border-color 140ms ease;
+  box-shadow: var(--glass-btn-shadow);
+}
+
+.clay-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
 }
 
 .clay-btn:active:not(:disabled) {
-  transform: translateY(2px) scale(0.985);
+  transform: translateY(1px) scale(0.985);
 }
 
 .clay-btn:disabled {
@@ -145,25 +157,33 @@ button, input, select, textarea {
 }
 
 .clay-btn-primary {
-  background: var(--accent-violet);
-  color: #121118;
+  background: rgba(169, 149, 232, 0.88);
+  color: #101016;
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .clay-btn-gold {
-  background: var(--accent-gold);
+  background: rgba(230, 199, 123, 0.9);
   color: #16140D;
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .clay-btn-mint {
-  background: var(--accent-mint);
+  background: rgba(155, 215, 180, 0.88);
   color: #0D1711;
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .clay-btn-ghost {
-  background: var(--bg-card);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--text-primary);
-  border: 1px solid var(--border-highlight);
-  box-shadow: var(--clay-shadow-sm);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--glass-shadow-sm);
+}
+
+.clay-btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--border-highlight);
 }
 
 /* Inputs */
@@ -171,21 +191,24 @@ button, input, select, textarea {
 .clay-select,
 .clay-textarea {
   width: 100%;
-  background: var(--bg-inset);
+  background: rgba(14, 14, 19, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 11px 14px;
   font-size: 14px;
-  box-shadow: var(--clay-inset);
+  box-shadow: var(--glass-inset);
   outline: none;
-  transition: border-color 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .clay-input:focus,
 .clay-select:focus,
 .clay-textarea:focus {
   border-color: var(--accent-violet);
+  background: rgba(18, 18, 25, 0.78);
 }
 
 .clay-input::placeholder,
@@ -198,8 +221,8 @@ button, input, select, textarea {
   width: 100%;
   height: 10px;
   border-radius: 999px;
-  background: var(--bg-inset);
-  box-shadow: var(--clay-inset);
+  background: rgba(12, 12, 16, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 
@@ -207,20 +230,22 @@ button, input, select, textarea {
   height: 100%;
   border-radius: 999px;
   transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 12px rgba(169, 149, 232, 0.25);
 }
 
 /* Layout Shell */
 .app-shell {
   min-height: 100vh;
   display: flex;
-  background: var(--bg-primary);
+  background: transparent;
 }
 
 .sidebar-nav {
   width: 248px;
   flex-shrink: 0;
   background: var(--bg-secondary);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
   border-right: 1px solid var(--border-subtle);
   padding: 22px 14px;
   display: flex;
@@ -258,10 +283,12 @@ button, input, select, textarea {
     left: 12px;
     right: 12px;
     bottom: calc(10px + env(safe-area-inset-bottom));
-    background: var(--bg-secondary);
+    background: rgba(24, 24, 32, 0.72);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
     border: 1px solid var(--border-highlight);
     border-radius: 22px;
-    box-shadow: var(--clay-shadow);
+    box-shadow: var(--glass-shadow);
     padding: 8px 6px;
     justify-content: space-around;
     align-items: center;

@@ -297,6 +297,48 @@ export async function handleLocalApi<T>(
     } as T;
   }
 
+  if (cleanPath === '/auth/clerk-sync' && method === 'POST') {
+    const email = String(body.email || '').trim().toLowerCase();
+    const fullName = String(body.fullName || email.split('@')[0] || 'Aspirant').trim();
+    if (!email) err(400, 'Clerk email required');
+    let user = db.users.find((u) => u.email === email);
+    if (!user) {
+      user = {
+        id: crypto.randomUUID(),
+        email,
+        password: `clerk:${crypto.randomUUID()}`,
+        created_at: new Date().toISOString(),
+      };
+      db.users.push(user);
+      db.profiles[user.id] = {
+        userId: user.id,
+        fullName,
+        examTrack: 'JEE_MAIN_ADVANCED',
+        targetYear: 2027,
+        prepLevel: 'INTERMEDIATE',
+        dailyHours: 6,
+        targetScoreOrPercentile: '99+ percentile',
+        xp: 0,
+        coins: 0,
+        streakDays: 0,
+        longestStreak: 0,
+        profileTheme: 'VIOLET',
+        lastStudyDate: null,
+        onboardingCompleted: false,
+      };
+      saveDb(db);
+    }
+    const profile = db.profiles[user.id];
+    return {
+      accessToken: `local:${user.id}`,
+      refreshToken: `local:${user.id}`,
+      sessionId: 'local-session',
+      user: { id: user.id, email: user.email, created_at: user.created_at },
+      profile,
+      isPremium: isPremiumUser(db, user.id),
+    } as T;
+  }
+
   if (cleanPath === '/auth/logout' && method === 'POST') {
     return { success: true } as T;
   }

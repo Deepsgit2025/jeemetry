@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { SignIn } from '@clerk/clerk-react';
 import { ArrowRight, KeyRound, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayButton } from '../components/ui/ClayButton';
@@ -26,6 +27,7 @@ declare global {
 }
 
 export function AuthPage() {
+  const clerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
   const { login, register, googleLogin } = useAuth();
   const [mode, setMode] = useState<Mode>('LOGIN');
   const [email, setEmail] = useState('');
@@ -166,6 +168,28 @@ export function AuthPage() {
         </div>
 
         <ClayCard padding="26px">
+          {clerkKey ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+              <SignIn
+                routing="hash"
+                appearance={{
+                  variables: {
+                    colorPrimary: '#A995E8',
+                    colorBackground: 'rgba(20, 20, 28, 0.85)',
+                    colorText: '#F5F3F7',
+                    colorTextSecondary: '#A6A3AE',
+                    colorInputBackground: 'rgba(14, 14, 19, 0.7)',
+                    colorInputText: '#F5F3F7',
+                    borderRadius: '13px',
+                  },
+                }}
+              />
+              <Link to="/privacy" style={{ color: 'var(--text-muted)', fontSize: 12, textDecoration: 'none' }}>
+                Privacy &amp; Terms
+              </Link>
+            </div>
+          ) : (
+            <>
           <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
             <ClayButton
               type="button"
@@ -379,6 +403,8 @@ export function AuthPage() {
               Privacy &amp; Terms
             </Link>
           </div>
+            </>
+          )}
         </ClayCard>
       </div>
     </div>

@@ -17,6 +17,8 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, fullName: string) => Promise<void>;
   googleLogin: (idToken: string) => Promise<void>;
+  clerkSync: (clerkUserId: string, email: string, fullName: string) => Promise<void>;
+  registerClerkSignOut: (fn: () => Promise<void>) => void;
   logout: () => Promise<void>;
   refreshMe: () => Promise<void>;
   showReward: (reward: RewardGrant | null | undefined) => void;
@@ -30,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isPremium, setIsPremium] = useState(false);
   const [loading, setLoading] = useState(true);
   const [rewardToast, setRewardToast] = useState<RewardGrant | null>(null);
+  const [clerkSignOutFn, setClerkSignOutFn] = useState<(() => Promise<void>) | null>(null);
 
   const refreshMe = useCallback(async () => {
     const token = await getAccessToken();
@@ -99,11 +102,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsPremium(res.isPremium);
   };
 
+  const clerkSync = useCallback(async (clerkUserId: string, email: string, fullName: string) => {
+    const device = await getOrCreateDeviceId();
+    const res = await apiFetch<AuthResponse>('/auth/clerk-sync', {
+      method: 'POST',
+      body: JSON.stringify({ clerkUserId, email, fullName, ...device }),
+    });
+    await saveTokens(res.accessToken, res.refreshToken);
+    setUser(res.user);
+    setProfile(res.profile);
+    setIsPremium(res.isPremium);
+  }, []);
+
+  const registerClerkSignOut = useCallback((fn: () => Promise<void>) => {
+    setClerkSignOutFn(() => fn);
+  }, []);
+
   const logout = async () => {
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
     } catch {
       // Ignore network errors on logout
+    }
+    if (clerkSignOutFn) {
+      try {
+        await clerkSignOutFn();
+      } catch {
+        // Ignore Clerk sign-out errors
+      }
     }
     await clearTokens();
     setUser(null);
@@ -125,7 +151,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, profile, isPremium, loading, login, register, googleLogin, logout, refreshMe, showReward }}
+      value={{
+        user,
+        profile,
+        isPremium,
+        loading,
+        login,
+        register,
+        googleLogin,
+        clerkSync,
+        registerClerkSignOut,
+        logout,
+        refreshMe,
+        showReward,
+      }}
     >
       {children}
       <RewardToast reward={rewardToast} onClose={() => setRewardToast(null)} />
