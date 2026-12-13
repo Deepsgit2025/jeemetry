@@ -25,3 +25,9 @@ services:
         value: 9644570828@fam
       - key: MAX_DEVICES_PER_ACCOUNT
         value: 2
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false

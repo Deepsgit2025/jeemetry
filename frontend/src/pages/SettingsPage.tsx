@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  CreditCard,
   ExternalLink,
   Laptop,
   Lock,
@@ -18,7 +19,14 @@ import { apiFetch, getOrCreateDeviceId } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
+import { BRAND } from '../config/brand';
 import { useAuth } from '../context/AuthContext';
+
+declare global {
+  interface Window {
+    Razorpay?: new (opts: Record<string, unknown>) => { open: () => void };
+  }
+}
 
 interface LicensingStatus {
   isPremium: boolean;
@@ -48,7 +56,7 @@ interface LicensingStatus {
 
 export function SettingsPage() {
   const navigate = useNavigate();
-  const { refreshMe } = useAuth();
+  const { user, profile, refreshMe } = useAuth();
   const [status, setStatus] = useState<LicensingStatus | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [utrNumber, setUtrNumber] = useState('');
@@ -74,6 +82,76 @@ export function SettingsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const loadRazorpayScript = (): Promise<boolean> =>
+    new Promise((resolve) => {
+      if (window.Razorpay) return resolve(true);
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+
+  const handleRazorpayCheckout = async () => {
+    setMessage('');
+    setError('');
+    setSubmitting(true);
+    try {
+      const ok = await loadRazorpayScript();
+      if (!ok || !window.Razorpay) {
+        setError('Unable to load Razorpay Checkout SDK. Check your internet connection.');
+        return;
+      }
+
+      const order = await apiFetch<{
+        orderId: string;
+        amount: number;
+        currency: string;
+        keyId: string;
+      }>('/licensing/create-order', { method: 'POST' });
+
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: BRAND.appName,
+        description: 'JEE Tracker Pro — Lifetime Unlock',
+        order_id: order.orderId,
+        prefill: {
+          name: profile?.fullName || '',
+          email: user?.email || '',
+        },
+        theme: { color: '#FF8A3D' },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            await apiFetch('/licensing/verify-purchase', {
+              method: 'POST',
+              body: JSON.stringify({
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              }),
+            });
+            setMessage('Payment verified! Your JEE Tracker Pro license is now active.');
+            await refreshMe();
+            await load();
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'Payment verification failed');
+          }
+        },
+      });
+      rzp.open();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to start Razorpay checkout');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleUpiSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -184,19 +262,36 @@ export function SettingsPage() {
             </ClayButton>
           </div>
         ) : (
-          /* Direct UPI Payment Gateway */
+          /* Razorpay + Direct UPI Payment Gateway */
           <div className="clay-inset" style={{ marginTop: 16, padding: 18 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <QrCode size={18} color="var(--accent-gold)" />
                 <span style={{ fontWeight: 700, fontSize: 15 }}>
-                  Pay ₹{status?.priceInr ?? 99} via Verified UPI
+                  Pay ₹{status?.priceInr ?? 99} to Unlock Pro
                 </span>
               </div>
               <ClayBadge tone="mint">
                 <Lock size={11} /> TLS Encrypted &middot; Zero Card/PIN Storage
               </ClayBadge>
             </div>
+
+            {status?.paymentGatewayConfigured && (
+              <div style={{ marginBottom: 16, paddingBottom: 16, borderBottom: '1px solid var(--border-subtle)' }}>
+                <ClayButton
+                  type="button"
+                  variant="primary"
+                  disabled={submitting}
+                  onClick={() => void handleRazorpayCheckout()}
+                  fullWidth
+                >
+                  <CreditCard size={16} /> Pay ₹{status.priceInr} Instant via Razorpay (UPI / Cards / NetBanking)
+                </ClayButton>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', marginTop: 6 }}>
+                  Instant HMAC-verified activation — or use Direct UPI QR below
+                </div>
+              </div>
+            )}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 18, alignItems: 'center' }}>
               <div style={{ textAlign: 'center' }}>
