@@ -16,6 +16,7 @@ interface AuthState {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, fullName: string) => Promise<void>;
+  googleLogin: (idToken: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshMe: () => Promise<void>;
   showReward: (reward: RewardGrant | null | undefined) => void;
@@ -86,6 +87,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsPremium(res.isPremium);
   };
 
+  const googleLogin = async (idToken: string) => {
+    const device = await getOrCreateDeviceId();
+    const res = await apiFetch<AuthResponse>('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ idToken, ...device }),
+    });
+    await saveTokens(res.accessToken, res.refreshToken);
+    setUser(res.user);
+    setProfile(res.profile);
+    setIsPremium(res.isPremium);
+  };
+
   const logout = async () => {
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
@@ -112,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, profile, isPremium, loading, login, register, logout, refreshMe, showReward }}
+      value={{ user, profile, isPremium, loading, login, register, googleLogin, logout, refreshMe, showReward }}
     >
       {children}
       <RewardToast reward={rewardToast} onClose={() => setRewardToast(null)} />

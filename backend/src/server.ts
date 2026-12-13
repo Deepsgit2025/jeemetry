@@ -49,6 +49,7 @@ app.get('/api/config', (_req, res) => {
   res.json({
     brand: env.brand,
     googleAuthEnabled: Boolean(env.googleClientId),
+    googleClientId: env.googleClientId || null,
   });
 });
 

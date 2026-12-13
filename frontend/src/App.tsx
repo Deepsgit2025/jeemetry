@@ -15,6 +15,7 @@ import { GoalsPage } from './pages/GoalsPage';
 import { HelpPage } from './pages/HelpPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { OnboardingPage } from './pages/OnboardingPage';
+import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { PyqPage } from './pages/PyqPage';
 import { RewardsPage } from './pages/RewardsPage';
@@ -62,6 +63,10 @@ function AppRoutes() {
 
   if (location.pathname === '/__admin-vault') {
     return <AdminVaultPage />;
+  }
+
+  if (location.pathname === '/privacy' || location.pathname === '/terms') {
+    return <PrivacyPolicyPage />;
   }
 
   if (loading) {

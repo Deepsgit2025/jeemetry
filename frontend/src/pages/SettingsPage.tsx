@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
   Clock,
   Copy,
   ExternalLink,
   Laptop,
+  Lock,
   QrCode,
   RefreshCw,
   ShieldCheck,
@@ -185,11 +186,16 @@ export function SettingsPage() {
         ) : (
           /* Direct UPI Payment Gateway */
           <div className="clay-inset" style={{ marginTop: 16, padding: 18 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <QrCode size={18} color="var(--accent-gold)" />
-              <span style={{ fontWeight: 700, fontSize: 15 }}>
-                Pay ₹{status?.priceInr ?? 99} via UPI to Unlock Pro
-              </span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <QrCode size={18} color="var(--accent-gold)" />
+                <span style={{ fontWeight: 700, fontSize: 15 }}>
+                  Pay ₹{status?.priceInr ?? 99} via Verified UPI
+                </span>
+              </div>
+              <ClayBadge tone="mint">
+                <Lock size={11} /> TLS Encrypted &middot; Zero Card/PIN Storage
+              </ClayBadge>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 18, alignItems: 'center' }}>
@@ -262,6 +268,13 @@ export function SettingsPage() {
                 <ClayButton type="submit" variant="mint" disabled={submitting}>
                   {submitting ? 'Submitting...' : 'Submit Payment for Verification'}
                 </ClayButton>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                  Protected by server-side UTR verification. Read our{' '}
+                  <Link to="/privacy" style={{ color: 'var(--accent-violet)' }}>
+                    Privacy Policy &amp; Refund Terms
+                  </Link>
+                  .
+                </div>
               </form>
             </div>
           </div>

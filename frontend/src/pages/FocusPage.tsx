@@ -33,6 +33,7 @@ export function FocusPage() {
 
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [presetMinutes, setPresetMinutes] = useState<number>(0); // 0 = Stopwatch, 25/50/90 = Countdown
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -135,6 +136,26 @@ export function FocusPage() {
 
       {/* Timer Card */}
       <ClayCard padding="28px">
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+          {[
+            { label: 'Stopwatch', mins: 0 },
+            { label: '25m Pomodoro', mins: 25 },
+            { label: '50m Deep Work', mins: 50 },
+            { label: '90m JEE Sprint', mins: 90 },
+          ].map((mode) => (
+            <ClayButton
+              key={mode.mins}
+              type="button"
+              disabled={running}
+              variant={presetMinutes === mode.mins ? 'primary' : 'ghost'}
+              onClick={() => setPresetMinutes(mode.mins)}
+              style={{ padding: '7px 12px', fontSize: 12 }}
+            >
+              {mode.label}
+            </ClayButton>
+          ))}
+        </div>
+
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 24 }}>
           <select
             className="clay-select"
@@ -179,11 +200,32 @@ export function FocusPage() {
 
         <div className="clay-inset" style={{ padding: '32px 20px', textAlign: 'center' }}>
           <div style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            {running ? (paused ? 'Paused' : 'Active Study Session') : 'Ready to Focus'}
+            {running
+              ? paused
+                ? 'Paused'
+                : presetMinutes > 0
+                  ? `${presetMinutes}m Focus Target`
+                  : 'Active Study Session'
+              : presetMinutes > 0
+                ? `${presetMinutes}m Preset Ready`
+                : 'Ready to Focus'}
           </div>
           <div className="mono" style={{ fontSize: 'clamp(40px, 8vw, 64px)', fontWeight: 800, marginTop: 6, color: 'var(--text-primary)' }}>
-            {formatHms(elapsedSeconds)}
+            {presetMinutes > 0
+              ? formatHms(Math.max(0, presetMinutes * 60 - elapsedSeconds))
+              : formatHms(elapsedSeconds)}
           </div>
+          {presetMinutes > 0 && (
+            <div className="clay-progress-track" style={{ maxWidth: 320, height: 6, margin: '12px auto 0' }}>
+              <div
+                className="clay-progress-fill"
+                style={{
+                  width: `${Math.min(100, Math.round((elapsedSeconds / (presetMinutes * 60)) * 100))}%`,
+                  background: 'var(--accent-mint)',
+                }}
+              />
+            </div>
+          )}
           <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 22, flexWrap: 'wrap' }}>
             {!running ? (
               <ClayButton variant="primary" onClick={handleStart}>

@@ -34,6 +34,7 @@ const SECONDARY_NAV = [
   { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/profile', label: 'Profile', icon: User },
   { to: '/settings', label: 'Settings & License', icon: Settings },
+  { to: '/privacy', label: 'Privacy & Terms', icon: Award },
   { to: '/help', label: 'Help & Support', icon: HelpCircle },
 ];
 

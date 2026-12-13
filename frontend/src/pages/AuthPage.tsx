@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, KeyRound, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayButton } from '../components/ui/ClayButton';
@@ -8,8 +9,24 @@ import { useAuth } from '../context/AuthContext';
 
 type Mode = 'LOGIN' | 'REGISTER' | 'FORGOT' | 'RESET';
 
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: {
+          initialize: (opts: {
+            client_id: string;
+            callback: (resp: { credential?: string }) => void;
+          }) => void;
+          renderButton: (el: HTMLElement, opts: Record<string, unknown>) => void;
+        };
+      };
+    };
+  }
+}
+
 export function AuthPage() {
-  const { login, register } = useAuth();
+  const { login, register, googleLogin } = useAuth();
   const [mode, setMode] = useState<Mode>('LOGIN');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,6 +36,61 @@ export function AuthPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const [googleClientId, setGoogleClientId] = useState<string>(
+    import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
+  );
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (googleClientId) return;
+    apiFetch<{ googleClientId?: string | null }>('/config')
+      .then((cfg) => {
+        if (cfg.googleClientId) setGoogleClientId(cfg.googleClientId);
+      })
+      .catch(() => {
+        // Static mode or config unavailable
+      });
+  }, [googleClientId]);
+
+  useEffect(() => {
+    if (!googleClientId || !googleBtnRef.current) return;
+
+    const initGis = () => {
+      const gis = window.google?.accounts?.id;
+      if (!gis || !googleBtnRef.current) return;
+      gis.initialize({
+        client_id: googleClientId,
+        callback: (resp) => {
+          if (!resp.credential) return;
+          setError('');
+          setBusy(true);
+          void googleLogin(resp.credential)
+            .catch((err) => setError(err instanceof Error ? err.message : 'Google Sign-In failed'))
+            .finally(() => setBusy(false));
+        },
+      });
+      googleBtnRef.current.innerHTML = '';
+      gis.renderButton(googleBtnRef.current, {
+        theme: 'filled_black',
+        size: 'large',
+        shape: 'pill',
+        width: 340,
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      initGis();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = initGis;
+    document.head.appendChild(script);
+  }, [googleClientId, googleLogin]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -243,6 +315,33 @@ export function AuthPage() {
             </ClayButton>
           </form>
 
+          {(mode === 'LOGIN' || mode === 'REGISTER') && (
+            <div style={{ marginTop: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '10px 0 12px', color: 'var(--text-muted)', fontSize: 12 }}>
+                <div style={{ flex: 1, height: 1, background: 'var(--border-subtle)' }} />
+                <span>OR</span>
+                <div style={{ flex: 1, height: 1, background: 'var(--border-subtle)' }} />
+              </div>
+
+              {googleClientId ? (
+                <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center' }} />
+              ) : (
+                <ClayButton
+                  type="button"
+                  variant="ghost"
+                  fullWidth
+                  onClick={() =>
+                    setNotice(
+                      'To enable live Google Sign-In, set GOOGLE_CLIENT_ID and VITE_GOOGLE_CLIENT_ID in your environment.',
+                    )
+                  }
+                >
+                  Continue with Google
+                </ClayButton>
+              )}
+            </div>
+          )}
+
           <div
             style={{
               marginTop: 16,
@@ -292,7 +391,9 @@ export function AuthPage() {
                 Back to Sign In
               </button>
             )}
-            <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>Private per-student data</span>
+            <Link to="/privacy" style={{ color: 'var(--text-muted)', fontSize: 12, textDecoration: 'none' }}>
+              Privacy &amp; Terms
+            </Link>
           </div>
         </ClayCard>
       </div>

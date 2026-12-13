@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { LogOut, Save } from 'lucide-react';
+import { Download, LogOut, Save } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
@@ -120,10 +120,28 @@ export function ProfilePage() {
 
           {savedMsg && <div style={{ color: 'var(--accent-mint)', fontSize: 13 }}>{savedMsg}</div>}
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 6 }}>
-            <ClayButton type="submit" variant="primary">
-              <Save size={16} /> Save Profile
-            </ClayButton>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 6, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <ClayButton type="submit" variant="primary">
+                <Save size={16} /> Save Profile
+              </ClayButton>
+              <ClayButton
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  const payload = { exportedAt: new Date().toISOString(), user, profile };
+                  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `jee-tracker-profile-${new Date().toISOString().slice(0, 10)}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+              >
+                <Download size={16} /> Export Data
+              </ClayButton>
+            </div>
             <ClayButton type="button" variant="ghost" onClick={() => void logout()} style={{ color: 'var(--accent-coral)' }}>
               <LogOut size={16} /> Sign Out
             </ClayButton>
