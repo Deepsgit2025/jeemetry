@@ -6,11 +6,11 @@ import { ClayCard } from '../ui/ClayCard';
 import type { VisualAnalytics } from '../../types';
 
 function heatColor(score: number): string {
-  if (score <= 0) return 'rgba(255, 255, 255, 0.05)';
-  if (score <= 2) return 'rgba(169, 149, 232, 0.28)';
-  if (score <= 5) return 'rgba(169, 149, 232, 0.55)';
-  if (score <= 9) return 'rgba(155, 215, 180, 0.72)';
-  return '#E6C77B';
+  if (score <= 0) return '#ECE6D7';
+  if (score <= 2) return '#D2DDD0';
+  if (score <= 5) return '#829681';
+  if (score <= 9) return '#173F3A';
+  return '#D58B65';
 }
 
 export function VisualAnalyticsPanel() {
@@ -146,7 +146,7 @@ export function VisualAnalyticsPanel() {
                       maxWidth: 20,
                       height: `${hPct}%`,
                       borderRadius: 6,
-                      background: pt.tasksCompleted > 0 ? 'var(--accent-mint)' : 'rgba(255,255,255,0.06)',
+                      background: pt.tasksCompleted > 0 ? '#64866A' : '#E6DDCB',
                     }}
                   />
                   <span className="mono" style={{ fontSize: 9, color: 'var(--text-muted)' }}>
@@ -196,7 +196,7 @@ export function VisualAnalyticsPanel() {
                       maxWidth: 20,
                       height: `${hPct}%`,
                       borderRadius: 6,
-                      background: pt.focusMinutes > 0 ? 'var(--accent-violet)' : 'rgba(255,255,255,0.06)',
+                      background: pt.focusMinutes > 0 ? '#173F3A' : '#E6DDCB',
                     }}
                   />
                   <span className="mono" style={{ fontSize: 9, color: 'var(--text-muted)' }}>
@@ -227,7 +227,7 @@ export function VisualAnalyticsPanel() {
                   textAlign: 'center',
                   fontSize: 11,
                   background: heatColor(day.score),
-                  color: day.score > 5 ? '#101013' : 'var(--text-primary)',
+                  color: day.score > 5 ? '#FFFEFA' : 'var(--text-primary)',
                   fontWeight: 600,
                 }}
               >

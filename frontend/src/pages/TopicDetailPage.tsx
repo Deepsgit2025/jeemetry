@@ -337,9 +337,9 @@ export function TopicDetailPage() {
                               borderRadius: 12,
                               textAlign: 'left',
                               cursor: challengeResult ? 'default' : 'pointer',
-                              background: selected ? 'rgba(169, 149, 232, 0.2)' : 'var(--bg-card)',
+                              background: selected ? '#E9EEE5' : 'var(--bg-card)',
                               border: selected
-                                ? '1px solid var(--accent-violet)'
+                                ? '1px solid #173F3A'
                                 : '1px solid var(--border-subtle)',
                               color: 'var(--text-primary)',
                               fontSize: 14,
@@ -366,12 +366,10 @@ export function TopicDetailPage() {
                         marginTop: 12,
                         padding: 12,
                         borderRadius: 12,
-                        background: res.isCorrect
-                          ? 'rgba(155, 215, 180, 0.1)'
-                          : 'rgba(229, 140, 138, 0.1)',
+                        background: res.isCorrect ? '#E7EFE8' : '#F9EAE8',
                         border: res.isCorrect
-                          ? '1px solid rgba(155, 215, 180, 0.3)'
-                          : '1px solid rgba(229, 140, 138, 0.3)',
+                          ? '1px solid #C7DAC9'
+                          : '1px solid #EAC7C3',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: 13 }}>

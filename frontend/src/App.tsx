@@ -145,14 +145,14 @@ class AppErrorBoundary extends Component<
             alignItems: 'center',
             justifyContent: 'center',
             padding: 24,
-            background: '#101013',
-            color: '#F5F3F7',
+            background: '#F7F3E9',
+            color: '#292D2A',
             textAlign: 'center',
           }}
         >
           <div style={{ maxWidth: 420 }}>
             <h2 style={{ fontSize: 20, fontWeight: 700 }}>Something went wrong</h2>
-            <p style={{ color: '#A6A3AE', fontSize: 13, marginTop: 8 }}>
+            <p style={{ color: '#77796F', fontSize: 13, marginTop: 8 }}>
               {this.state.error.message}
             </p>
             <button
@@ -163,9 +163,9 @@ class AppErrorBoundary extends Component<
                 padding: '10px 18px',
                 borderRadius: 12,
                 border: 'none',
-                background: '#A995E8',
-                color: '#101013',
-                fontWeight: 700,
+                background: '#173F3A',
+                color: '#FFFEFA',
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >

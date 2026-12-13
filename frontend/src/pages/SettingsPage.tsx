@@ -73,7 +73,7 @@ export function SettingsPage() {
       const dataUrl = await QRCode.toDataURL(res.upiPayUri, {
         width: 200,
         margin: 1,
-        color: { dark: '#101013', light: '#F5F3F7' },
+        color: { dark: '#173F3A', light: '#FFFEFA' },
       });
       setQrDataUrl(dataUrl);
     }
@@ -304,7 +304,8 @@ export function SettingsPage() {
                       height: 176,
                       borderRadius: 16,
                       padding: 8,
-                      background: '#F5F3F7',
+                      background: '#FFFEFA',
+                      border: '1px solid #E6DDCB',
                     }}
                   />
                 )}

@@ -11,13 +11,13 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 1500,
       launchAutoHide: true,
-      backgroundColor: '#050507',
+      backgroundColor: '#F7F3E9',
       androidSplashResourceName: 'splash',
       showSpinner: false,
     },
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#050507',
+      style: 'LIGHT',
+      backgroundColor: '#F7F3E9',
     },
     Keyboard: {
       resize: 'body',

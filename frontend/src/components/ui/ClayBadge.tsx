@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
 
-type Tone = 'violet' | 'gold' | 'mint' | 'neutral' | 'coral';
+type Tone = 'violet' | 'gold' | 'mint' | 'neutral' | 'coral' | 'teal' | 'sage' | 'terracotta';
 
 const TONE_MAP: Record<Tone, { bg: string; fg: string; border: string }> = {
-  violet: { bg: 'rgba(255, 138, 61, 0.14)', fg: '#FF8A3D', border: 'rgba(255, 138, 61, 0.30)' },
-  gold: { bg: 'rgba(230, 199, 123, 0.14)', fg: '#E6C77B', border: 'rgba(230, 199, 123, 0.28)' },
-  mint: { bg: 'rgba(155, 215, 180, 0.14)', fg: '#9BD7B4', border: 'rgba(155, 215, 180, 0.28)' },
-  coral: { bg: 'rgba(229, 140, 138, 0.14)', fg: '#E58C8A', border: 'rgba(229, 140, 138, 0.28)' },
-  neutral: { bg: 'rgba(255, 255, 255, 0.06)', fg: '#A6A3AE', border: 'rgba(255, 255, 255, 0.08)' },
+  teal: { bg: '#E9EEE5', fg: '#173F3A', border: '#CBD6C4' },
+  violet: { bg: '#E9EEE5', fg: '#173F3A', border: '#CBD6C4' },
+  sage: { bg: '#E9EEE5', fg: '#49634D', border: '#CBD6C4' },
+  mint: { bg: '#E7EFE8', fg: '#3E6244', border: '#C7DAC9' },
+  terracotta: { bg: '#F5E8DF', fg: '#9A5230', border: '#E8CBB8' },
+  gold: { bg: '#F5E8DF', fg: '#9A5230', border: '#E8CBB8' },
+  coral: { bg: '#F9EAE8', fg: '#9E453B', border: '#EAC7C3' },
+  neutral: { bg: '#F3EFE4', fg: '#5D6057', border: '#E6DDCB' },
 };
 
 export function ClayBadge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
@@ -18,7 +21,7 @@ export function ClayBadge({ tone = 'neutral', children }: { tone?: Tone; childre
         display: 'inline-flex',
         alignItems: 'center',
         gap: 5,
-        padding: '4px 10px',
+        padding: '3px 10px',
         borderRadius: 999,
         fontSize: 12,
         fontWeight: 600,

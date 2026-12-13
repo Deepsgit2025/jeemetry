@@ -149,7 +149,6 @@ export function AuthPage() {
       <div style={{ width: '100%', maxWidth: 400, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
           <div
-            className="clay-card"
             style={{
               width: 46,
               height: 46,
@@ -158,14 +157,17 @@ export function AuthPage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--accent-orange)',
+              background: '#173F3A',
+              color: '#FFFEFA',
             }}
           >
-            <ShieldCheck size={22} />
+            <ShieldCheck size={22} strokeWidth={1.8} />
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.025em' }}>{BRAND.appName}</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginTop: 4 }}>
-            JEE Main &amp; Advanced Workspace
+          <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: '#292D2A' }}>
+            {BRAND.appName}
+          </h1>
+          <p style={{ color: '#77796F', fontSize: 13, marginTop: 4 }}>
+            Your JEE Journey
           </p>
         </div>
 
@@ -183,19 +185,18 @@ export function AuthPage() {
                 routing="hash"
                 appearance={{
                   variables: {
-                    colorPrimary: '#FF8A3D',
-                    colorBackground: 'rgba(14, 14, 19, 0.86)',
-                    colorForeground: '#F7F5F3',
-                    colorMutedForeground: '#A6A3AE',
-                    colorInput: 'rgba(6, 6, 9, 0.8)',
-                    colorInputForeground: '#F7F5F3',
-                    borderRadius: '14px',
+                    colorPrimary: '#173F3A',
+                    colorBackground: '#FFFEFA',
+                    colorForeground: '#292D2A',
+                    colorMutedForeground: '#77796F',
+                    colorInput: '#F7F3E9',
+                    colorInputForeground: '#292D2A',
+                    borderRadius: '12px',
                   },
                   elements: {
                     card: {
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      backdropFilter: 'blur(22px)',
-                      boxShadow: '0 14px 38px rgba(0, 0, 0, 0.65)',
+                      border: '1px solid #E6DDCB',
+                      boxShadow: '0 4px 16px rgba(41, 45, 42, 0.06)',
                     },
                   },
                 }}

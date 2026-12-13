@@ -326,7 +326,7 @@ export function AdminVaultPage() {
                 </thead>
                 <tbody>
                   {users.map((u) => (
-                    <tr key={u.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+                    <tr key={u.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                       <td style={{ padding: '10px 6px', fontWeight: 600 }}>{u.full_name || '—'}</td>
                       <td style={{ padding: '10px 6px', color: 'var(--text-secondary)' }}>{u.email}</td>
                       <td className="mono" style={{ padding: '10px 6px' }}>{u.xp} XP · {u.streak_days}d</td>

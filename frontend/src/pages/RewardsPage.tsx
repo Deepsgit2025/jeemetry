@@ -51,10 +51,10 @@ const RARITY_TONE: Record<string, 'neutral' | 'violet' | 'mint' | 'gold'> = {
 };
 
 const THEME_BORDER: Record<string, string> = {
-  VIOLET: 'rgba(169, 149, 232, 0.35)',
-  MINT: 'rgba(155, 215, 180, 0.35)',
-  GOLD: 'rgba(230, 199, 123, 0.45)',
-  AURORA: 'rgba(169, 149, 232, 0.5)',
+  VIOLET: '#E6DDCB',
+  MINT: '#829681',
+  GOLD: '#D58B65',
+  AURORA: '#173F3A',
 };
 
 export function RewardsPage() {
@@ -190,7 +190,7 @@ export function RewardsPage() {
                 style={{
                   padding: 16,
                   opacity: unlocked ? 1 : 0.68,
-                  border: unlocked ? '1px solid rgba(230, 199, 123, 0.35)' : '1px solid var(--border-subtle)',
+                  border: unlocked ? '1px solid #E8CBB8' : '1px solid var(--border-subtle)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>

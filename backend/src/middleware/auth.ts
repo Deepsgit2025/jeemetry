@@ -9,15 +9,9 @@ export interface AuthenticatedRequest extends Request {
   isPremium?: boolean;
 }
 
-export function isUserPremium(userId: string): boolean {
-  const db = getDb();
-  const row = db
-    .prepare(
-      `SELECT 1 FROM purchase_entitlements
-       WHERE user_id = ? AND status = 'ACTIVE' LIMIT 1`,
-    )
-    .get(userId);
-  return Boolean(row);
+export function isUserPremium(_userId: string): boolean {
+  // All features temporarily unlocked; account licensing & UPI/Admin endpoints remain intact for future gating
+  return true;
 }
 
 export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {

@@ -72,7 +72,7 @@ export function TasksPage() {
 
   // Custom Category Creator
   const [newCatName, setNewCatName] = useState('');
-  const [newCatColor, setNewCatColor] = useState('#A995E8');
+  const [newCatColor, setNewCatColor] = useState('#173F3A');
   const [showCatForm, setShowCatForm] = useState(false);
 
   const load = useCallback(async () => {
@@ -264,10 +264,10 @@ export function TasksPage() {
               value={newCatColor}
               onChange={(e) => setNewCatColor(e.target.value)}
             >
-              <option value="#A995E8">Muted Violet</option>
-              <option value="#E6C77B">Soft Gold</option>
-              <option value="#9BD7B4">Mint Accent</option>
-              <option value="#E58C8A">Warm Coral</option>
+              <option value="#173F3A">Deep Teal</option>
+              <option value="#829681">Academic Sage</option>
+              <option value="#D58B65">Terracotta</option>
+              <option value="#C76D62">Warm Rust</option>
             </select>
             <ClayButton type="submit" variant="primary">Add Category</ClayButton>
           </form>

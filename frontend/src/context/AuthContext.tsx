@@ -29,7 +29,7 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthState['user']>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [isPremium, setIsPremium] = useState(false);
+  const [isPremium, setIsPremium] = useState(true);
   const [loading, setLoading] = useState(true);
   const [rewardToast, setRewardToast] = useState<RewardGrant | null>(null);
   const [clerkSignOutFn, setClerkSignOutFn] = useState<(() => Promise<void>) | null>(null);
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }>('/auth/me');
       setUser(data.user);
       setProfile(data.profile);
-      setIsPremium(data.isPremium);
+      setIsPremium(true);
     } catch {
       await clearTokens();
       setUser(null);
@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(res.isPremium);
+    setIsPremium(true);
   };
 
   const register = async (email: string, password: string, fullName: string) => {
@@ -87,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(res.isPremium);
+    setIsPremium(true);
   };
 
   const googleLogin = async (idToken: string) => {
@@ -99,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(res.isPremium);
+    setIsPremium(true);
   };
 
   const clerkSync = useCallback(async (clerkUserId: string, email: string, fullName: string) => {
@@ -111,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(res.isPremium);
+    setIsPremium(true);
   }, []);
 
   const registerClerkSignOut = useCallback((fn: () => Promise<void>) => {

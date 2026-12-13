@@ -9,8 +9,8 @@ import { CLERK_PUBLISHABLE_KEY } from './config/clerk';
 import './styles/clay.css';
 
 if (Capacitor.isNativePlatform()) {
-  void StatusBar.setStyle({ style: Style.Dark });
-  void StatusBar.setBackgroundColor({ color: '#050507' });
+  void StatusBar.setStyle({ style: Style.Light });
+  void StatusBar.setBackgroundColor({ color: '#F7F3E9' });
   void SplashScreen.hide();
 }
 

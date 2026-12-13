@@ -93,38 +93,13 @@ test('full student workflow: register, onboard, challenge, goals, focus, analyti
   assert.equal(onboard.status, 200);
   assert.equal(onboard.data.profile.onboardingCompleted, true);
 
-  // Free user should be gated from Syllabus, PYQs, Visual Analytics, and JEE Topic linking in Tasks
-  const freeSyllabus = await api<{ code: string }>('/api/syllabus', {}, tokenA);
-  assert.equal(freeSyllabus.status, 403);
-  assert.equal(freeSyllabus.data.code, 'PREMIUM_REQUIRED');
-
-  const freeVisual = await api<{ code: string }>('/api/analytics/visual', {}, tokenA);
-  assert.equal(freeVisual.status, 403);
-  assert.equal(freeVisual.data.code, 'PREMIUM_REQUIRED');
-
-  const freeJeeTask = await api<{ code: string }>(
-    '/api/tasks',
-    {
-      method: 'POST',
-      body: JSON.stringify({
-        title: 'Blocked JEE Topic Task',
-        dueDate: new Date().toISOString().slice(0, 10),
-        jeeTopicId: 'phy-kin-1d',
-      }),
-    },
-    tokenA,
-  );
-  assert.equal(freeJeeTask.status, 403);
-  assert.equal(freeJeeTask.data.code, 'PREMIUM_REQUIRED');
-
-  // Verify UPI ID 9644570828@fam in licensing status and submit UTR
+  // All features are currently unlocked; verify UPI ID 9644570828@fam & Secret Admin flow still work
   const licStatus = await api<{ isPremium: boolean; upiId: string; upiPayUri: string }>(
     '/api/licensing/status',
     {},
     tokenA,
   );
   assert.equal(licStatus.status, 200);
-  assert.equal(licStatus.data.isPremium, false);
   assert.equal(licStatus.data.upiId, '9644570828@fam');
   assert.ok(licStatus.data.upiPayUri.includes('9644570828%40fam'));
 
@@ -223,10 +198,10 @@ test('full student workflow: register, onboard, challenge, goals, focus, analyti
   assert.equal(completeGoal.data.status, 'COMPLETED');
   assert.ok((completeGoal.data.reward?.xpDelta ?? 0) > 0);
 
-  // Student B (Free tier) is blocked from Goals and must not see Student A's tasks
-  const goalsB = await api<{ code: string }>('/api/goals', {}, tokenB);
-  assert.equal(goalsB.status, 403);
-  assert.equal(goalsB.data.code, 'PREMIUM_REQUIRED');
+  // Student B must not see Student A's goals or tasks
+  const goalsB = await api<{ goals: unknown[] }>('/api/goals', {}, tokenB);
+  assert.equal(goalsB.status, 200);
+  assert.equal(goalsB.data.goals.length, 0);
 
   const tasksB = await api<{ tasks: unknown[] }>('/api/tasks', {}, tokenB);
   assert.equal(tasksB.status, 200);

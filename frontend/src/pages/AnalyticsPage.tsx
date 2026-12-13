@@ -222,7 +222,7 @@ export function AnalyticsPage() {
             </thead>
             <tbody>
               {data.chapters.map((c) => (
-                <tr key={c.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+                <tr key={c.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                   <td style={{ padding: '10px 6px', fontWeight: 500 }}>
                     <span style={{ color: 'var(--text-muted)', marginRight: 6 }}>{c.subjectCode}</span>
                     {c.name}
