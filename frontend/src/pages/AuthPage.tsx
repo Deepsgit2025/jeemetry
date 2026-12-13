@@ -6,6 +6,7 @@ import { apiFetch } from '../api/client';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
 import { BRAND } from '../config/brand';
+import { CLERK_PUBLISHABLE_KEY } from '../config/clerk';
 import { useAuth } from '../context/AuthContext';
 
 type Mode = 'LOGIN' | 'REGISTER' | 'FORGOT' | 'RESET';
@@ -27,7 +28,7 @@ declare global {
 }
 
 export function AuthPage() {
-  const clerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+  const clerkKey = CLERK_PUBLISHABLE_KEY;
   const { login, register, googleLogin } = useAuth();
   const [mode, setMode] = useState<Mode>('LOGIN');
   const [email, setEmail] = useState('');

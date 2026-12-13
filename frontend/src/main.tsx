@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { App } from './App';
+import { CLERK_PUBLISHABLE_KEY } from './config/clerk';
 import './styles/clay.css';
 
 if (Capacitor.isNativePlatform()) {
@@ -13,12 +14,10 @@ if (Capacitor.isNativePlatform()) {
   void SplashScreen.hide();
 }
 
-const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {clerkPublishableKey ? (
-      <ClerkProvider publishableKey={clerkPublishableKey} afterSignOutUrl="/">
+    {CLERK_PUBLISHABLE_KEY ? (
+      <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} afterSignOutUrl="/">
         <App />
       </ClerkProvider>
     ) : (

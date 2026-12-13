@@ -4,6 +4,7 @@ import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ClerkSyncBridge } from './components/auth/ClerkSyncBridge';
 import { AppShell } from './components/layout/AppShell';
+import { CLERK_PUBLISHABLE_KEY } from './config/clerk';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { AdminVaultPage } from './pages/AdminVaultPage';
@@ -178,7 +179,7 @@ class AppErrorBoundary extends Component<
   }
 }
 
-const hasClerkKey = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+const hasClerkKey = Boolean(CLERK_PUBLISHABLE_KEY);
 
 export function App() {
   return (
