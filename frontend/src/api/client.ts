@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
+import { handleLocalApi } from './localFallback';
 
 const API_BASE =
   Capacitor.isNativePlatform() && import.meta.env.VITE_API_URL
@@ -106,26 +107,37 @@ export async function apiFetch<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  try {
+    const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
 
-  if (res.status === 401 && retryOn401) {
-    const newToken = await refreshAccessToken();
-    if (newToken) {
-      return apiFetch<T>(path, options, false);
+    if (res.status === 401 && retryOn401) {
+      const newToken = await refreshAccessToken();
+      if (newToken) {
+        return apiFetch<T>(path, options, false);
+      }
     }
-  }
 
-  const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    throw new ApiError(
-      res.status || 502,
-      'Backend API is not reachable at this URL. Set VITE_API_URL to your deployed backend server or use http://localhost:5175/.',
-    );
-  }
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      if (!import.meta.env.VITE_API_URL && !Capacitor.isNativePlatform()) {
+        return await handleLocalApi<T>(path, options, token);
+      }
+      throw new ApiError(
+        res.status || 502,
+        'Backend API is not reachable at this URL. Set VITE_API_URL to your deployed backend server.',
+      );
+    }
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new ApiError(res.status, (data as { error?: string }).error || `Request failed (${res.status})`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new ApiError(res.status, (data as { error?: string }).error || `Request failed (${res.status})`);
+    }
+    return data as T;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (!import.meta.env.VITE_API_URL && !Capacitor.isNativePlatform()) {
+      return handleLocalApi<T>(path, options, token);
+    }
+    throw err;
   }
-  return data as T;
 }

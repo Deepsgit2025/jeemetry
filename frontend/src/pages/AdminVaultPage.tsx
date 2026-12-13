@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Check, Lock, LogOut, ShieldAlert, Users, Wallet, X } from 'lucide-react';
+import { handleLocalApi } from '../api/localFallback';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
@@ -66,6 +67,10 @@ export function AdminVaultPage() {
           ...(options.headers || {}),
         },
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json') && !import.meta.env.VITE_API_URL) {
+        return handleLocalApi<T>(`/admin${path}`, options, null, k);
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error((data as { error?: string }).error || 'Admin request failed');
