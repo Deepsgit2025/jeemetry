@@ -198,19 +198,34 @@ export function AuthPage() {
                           colorInputForeground: '#F0EBDD',
                           borderRadius: '12px',
                         }
-                      : {
-                          colorPrimary: '#173F3A',
-                          colorBackground: '#FFFEFA',
-                          colorForeground: '#292D2A',
-                          colorMutedForeground: '#77796F',
-                          colorInput: '#F7F3E9',
-                          colorInputForeground: '#292D2A',
-                          borderRadius: '12px',
-                        },
+                      : theme === 'cloud'
+                        ? {
+                            colorPrimary: '#7D9185',
+                            colorBackground: '#FFFFFF',
+                            colorForeground: '#343936',
+                            colorMutedForeground: '#737974',
+                            colorInput: '#F4F5F3',
+                            colorInputForeground: '#343936',
+                            borderRadius: '12px',
+                          }
+                        : {
+                            colorPrimary: '#173F3A',
+                            colorBackground: '#FFFEFA',
+                            colorForeground: '#292D2A',
+                            colorMutedForeground: '#77796F',
+                            colorInput: '#F7F3E9',
+                            colorInputForeground: '#292D2A',
+                            borderRadius: '12px',
+                          },
                   elements: {
                     card: {
-                      border: theme === 'forest' ? '1px solid #35473C' : '1px solid #E6DDCB',
-                      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.14)',
+                      border:
+                        theme === 'forest'
+                          ? '1px solid #35473C'
+                          : theme === 'cloud'
+                            ? '1px solid #E3E5E2'
+                            : '1px solid #E6DDCB',
+                      boxShadow: '0 4px 16px rgba(52, 57, 54, 0.08)',
                     },
                   },
                 }}

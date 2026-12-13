@@ -3,9 +3,9 @@ import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
-export type AppTheme = 'forest' | 'warm';
+export type AppTheme = 'cloud' | 'forest' | 'warm';
 
-const THEME_STORAGE_KEY = 'jee_ui_theme';
+const THEME_STORAGE_KEY = 'jee_ui_theme_v2';
 
 interface ThemeContextValue {
   theme: AppTheme;
@@ -15,10 +15,16 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+const THEME_BG: Record<AppTheme, string> = {
+  cloud: '#F7F7F6',
+  forest: '#17221E',
+  warm: '#F7F3E9',
+};
+
 function applyDomTheme(theme: AppTheme) {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  const bg = theme === 'forest' ? '#17221E' : '#F7F3E9';
+  const bg = THEME_BG[theme];
   if (meta) meta.setAttribute('content', bg);
 
   if (Capacitor.isNativePlatform()) {
@@ -30,14 +36,15 @@ function applyDomTheme(theme: AppTheme) {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<AppTheme>(() => {
     const attr = document.documentElement.getAttribute('data-theme');
-    return attr === 'warm' ? 'warm' : 'forest';
+    if (attr === 'forest' || attr === 'warm' || attr === 'cloud') return attr;
+    return 'cloud';
   });
 
   useEffect(() => {
     applyDomTheme(theme);
     if (Capacitor.isNativePlatform()) {
       void Preferences.get({ key: THEME_STORAGE_KEY }).then(({ value }) => {
-        if (value === 'forest' || value === 'warm') {
+        if (value === 'cloud' || value === 'forest' || value === 'warm') {
           setThemeState(value);
           applyDomTheme(value);
         }
@@ -55,7 +62,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === 'forest' ? 'warm' : 'forest');
+    setTheme(theme === 'cloud' ? 'forest' : theme === 'forest' ? 'warm' : 'cloud');
   }, [theme, setTheme]);
 
   return (

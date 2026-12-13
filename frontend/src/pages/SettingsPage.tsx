@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
   Clock,
+  Cloud,
   Copy,
   CreditCard,
   ExternalLink,
@@ -230,12 +231,54 @@ export function SettingsPage() {
           <div>
             <h2 style={{ fontSize: 18, fontWeight: 700 }}>Workspace Theme</h2>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 3 }}>
-              Switch between Midnight Forest (Dark) and Warm Academic (Light). Saved automatically.
+              Switch between Cloud Grey, Midnight Forest, and Warm Academic. Saved automatically.
             </p>
           </div>
-          <ClayBadge tone="sage">{theme === 'forest' ? 'Midnight Forest' : 'Warm Academic'}</ClayBadge>
+          <ClayBadge tone="sage">
+            {theme === 'cloud' ? 'Cloud Grey' : theme === 'forest' ? 'Midnight Forest' : 'Warm Academic'}
+          </ClayBadge>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: 12 }}>
+          <button
+            type="button"
+            onClick={() => setTheme('cloud')}
+            style={{
+              textAlign: 'left',
+              padding: '14px 16px',
+              borderRadius: 14,
+              border: theme === 'cloud' ? '2px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+              background: theme === 'cloud' ? 'var(--bg-elevated)' : 'var(--bg-inset)',
+              color: 'var(--text-primary)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            <span
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: '#F7F7F6',
+                border: '1px solid #E3E5E2',
+                color: '#7D9185',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Cloud size={18} />
+            </span>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>Cloud Grey</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
+                Minimal neutral grey & sage
+              </div>
+            </div>
+          </button>
+
           <button
             type="button"
             onClick={() => setTheme('forest')}

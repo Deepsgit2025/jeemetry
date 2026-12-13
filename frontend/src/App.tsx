@@ -1,5 +1,6 @@
 import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { ClerkSyncBridge } from './components/auth/ClerkSyncBridge';
@@ -98,9 +99,10 @@ function AppRoutes() {
   }
 
   return (
-    <AppShell>
-      <AndroidBackHandler />
-      <Routes>
+    <MotionConfig reducedMotion="user">
+      <AppShell>
+        <AndroidBackHandler />
+        <Routes location={location} key={location.pathname}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/tasks" element={<TasksPage />} />
         <Route path="/syllabus" element={<SyllabusPage />} />
@@ -118,7 +120,8 @@ function AppRoutes() {
         <Route path="/help" element={<HelpPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </AppShell>
+      </AppShell>
+    </MotionConfig>
   );
 }
 

@@ -16,6 +16,7 @@ import { apiFetch } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
+import { AnimatedNumber } from '../components/ui/MotionPrimitives';
 import { ProgressRing } from '../components/ui/ProgressRing';
 import { useAuth } from '../context/AuthContext';
 import type { AnalyticsOverview, CustomTask, Goal, RewardGrant, Subject } from '../types';
@@ -178,39 +179,39 @@ export function DashboardPage() {
           </div>
         </ClayCard>
 
-        <ClayCard padding="18px">
+        <ClayCard padding="18px" spotlight interactive>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Total Study Time</span>
             <Clock size={17} color="var(--accent-sage)" strokeWidth={1.75} />
           </div>
           <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
-            {totalFocusHours}h
+            <AnimatedNumber value={Number(totalFocusHours)} decimals={1} suffix="h" />
           </div>
           <div style={{ fontSize: 12, color: 'var(--accent-mint)', marginTop: 4, fontWeight: 500 }}>
             {todayFocusMins} min logged today
           </div>
         </ClayCard>
 
-        <ClayCard padding="18px">
+        <ClayCard padding="18px" spotlight interactive>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Topics Completed</span>
             <BookOpen size={17} color="var(--accent-sage)" strokeWidth={1.75} />
           </div>
           <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
-            {topicsCompleted}
+            <AnimatedNumber value={topicsCompleted} />
           </div>
           <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
             of {allTopics.length} syllabus topics
           </div>
         </ClayCard>
 
-        <ClayCard padding="18px">
+        <ClayCard padding="18px" spotlight interactive>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Study Streak</span>
             <Flame size={17} color="var(--accent-gold)" strokeWidth={1.75} />
           </div>
           <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
-            {profile?.streakDays ?? 0}d
+            <AnimatedNumber value={profile?.streakDays ?? 0} suffix="d" />
           </div>
           <div style={{ fontSize: 12, color: 'var(--accent-gold)', marginTop: 4, fontWeight: 500 }}>
             {profile?.xp ?? 0} XP earned

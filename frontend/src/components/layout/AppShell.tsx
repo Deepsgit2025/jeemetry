@@ -1,15 +1,18 @@
-import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useState, type ReactNode } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
 import {
   Award,
   BarChart3,
   BookOpen,
   CheckSquare,
   Clock,
+  Cloud,
   FileQuestion,
   HelpCircle,
   LayoutDashboard,
   ListTodo,
+  Menu,
   Moon,
   Settings,
   ShieldCheck,
@@ -20,6 +23,7 @@ import {
 import { BRAND } from '../../config/brand';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { AnimatedPage, ResponsiveModal } from '../ui/MotionPrimitives';
 
 const DESKTOP_NAV = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
@@ -51,6 +55,11 @@ const MOBILE_NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const themeLabel = theme === 'cloud' ? 'Cloud Grey' : theme === 'forest' ? 'Midnight Forest' : 'Warm Academic';
+  const ThemeIcon = theme === 'cloud' ? Cloud : theme === 'forest' ? Moon : Sun;
 
   const linkStyle = ({ isActive }: { isActive: boolean }) => ({
     display: 'flex',
@@ -167,12 +176,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             }}
           >
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-              {theme === 'forest' ? (
-                <Moon size={16} strokeWidth={1.75} color="var(--accent-gold)" />
-              ) : (
-                <Sun size={16} strokeWidth={1.75} color="var(--accent-gold)" />
-              )}
-              {theme === 'forest' ? 'Midnight Forest' : 'Warm Academic'}
+              <ThemeIcon size={16} strokeWidth={1.75} color="var(--accent-gold)" />
+              {themeLabel}
             </span>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Switch</span>
           </button>
@@ -200,7 +205,115 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="main-content">{children}</main>
+      {/* Mobile Top Header */}
+      <header className="mobile-top-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 9,
+              background: 'var(--bg-sage-soft)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--accent-teal)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <BookOpen size={15} strokeWidth={1.8} />
+          </div>
+          <div>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15, lineHeight: 1.2 }}>
+              {BRAND.shortName}
+            </div>
+            <div className="mono" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+              {profile?.streakDays ?? 0}d streak &middot; {profile?.xp ?? 0} XP
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open navigation menu"
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 10,
+            border: '1px solid var(--border-subtle)',
+            background: 'var(--bg-card)',
+            color: 'var(--text-primary)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <Menu size={18} />
+        </button>
+      </header>
+
+      <main className="main-content">
+        <AnimatePresence mode="wait">
+          <AnimatedPage key={location.pathname}>{children}</AnimatedPage>
+        </AnimatePresence>
+      </main>
+
+      <ResponsiveModal
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        title="Navigation & Tools"
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {[...DESKTOP_NAV, ...SECONDARY_NAV].map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                onClick={() => setMobileMenuOpen(false)}
+                style={linkStyle}
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      size={17}
+                      strokeWidth={1.75}
+                      color={isActive ? 'var(--nav-active-icon)' : 'var(--nav-icon)'}
+                    />
+                    <span>{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '10px 12px',
+              marginTop: 8,
+              borderRadius: 10,
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-inset)',
+              color: 'var(--text-primary)',
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <ThemeIcon size={16} color="var(--accent-gold)" />
+              Theme: {themeLabel}
+            </span>
+            <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Switch</span>
+          </button>
+        </div>
+      </ResponsiveModal>
 
       <nav className="mobile-bottom-nav" aria-label="Primary Mobile Navigation">
         {MOBILE_NAV.map((item) => {
