@@ -175,12 +175,12 @@ export function AuthPage() {
                 routing="hash"
                 appearance={{
                   variables: {
-                    colorPrimary: '#A995E8',
-                    colorBackground: 'rgba(20, 20, 28, 0.85)',
-                    colorText: '#F5F3F7',
+                    colorPrimary: '#FF8A3D',
+                    colorBackground: 'rgba(10, 10, 14, 0.88)',
+                    colorText: '#F7F5F3',
                     colorTextSecondary: '#A6A3AE',
-                    colorInputBackground: 'rgba(14, 14, 19, 0.7)',
-                    colorInputText: '#F5F3F7',
+                    colorInputBackground: 'rgba(6, 6, 9, 0.78)',
+                    colorInputText: '#F7F5F3',
                     borderRadius: '13px',
                   },
                 }}

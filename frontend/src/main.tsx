@@ -10,7 +10,7 @@ import './styles/clay.css';
 
 if (Capacitor.isNativePlatform()) {
   void StatusBar.setStyle({ style: Style.Dark });
-  void StatusBar.setBackgroundColor({ color: '#101013' });
+  void StatusBar.setBackgroundColor({ color: '#050507' });
   void SplashScreen.hide();
 }
 
