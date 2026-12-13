@@ -287,8 +287,8 @@ export function PyqPage() {
                             borderRadius: 12,
                             textAlign: 'left',
                             cursor: 'pointer',
-                            background: selected ? '#E9EEE5' : 'var(--bg-inset)',
-                            border: selected ? '1px solid #173F3A' : '1px solid var(--border-subtle)',
+                            background: selected ? 'var(--bg-secondary-card)' : 'var(--bg-inset)',
+                            border: selected ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
                             color: 'var(--text-primary)',
                             fontSize: 14,
                           }}
@@ -319,8 +319,8 @@ export function PyqPage() {
                       marginTop: 12,
                       padding: 12,
                       borderRadius: 12,
-                      background: fb.isCorrect ? '#E7EFE8' : '#F9EAE8',
-                      border: fb.isCorrect ? '1px solid #C7DAC9' : '1px solid #EAC7C3',
+                      background: fb.isCorrect ? 'var(--status-success-bg)' : 'var(--status-error-bg)',
+                      border: fb.isCorrect ? '1px solid var(--status-success-border)' : '1px solid var(--status-error-border)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: 13 }}>

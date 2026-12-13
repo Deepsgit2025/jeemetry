@@ -11,7 +11,7 @@ export function ProgressRing({
   value,
   size = 112,
   strokeWidth = 10,
-  color = 'var(--accent-teal)',
+  color = 'var(--accent-sage)',
   label,
   sublabel,
 }: ProgressRingProps) {
@@ -28,7 +28,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="transparent"
-          stroke="var(--bg-sage-soft)"
+          stroke="var(--progress-track)"
           strokeWidth={strokeWidth}
         />
         <circle

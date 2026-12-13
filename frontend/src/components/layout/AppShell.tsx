@@ -10,17 +10,20 @@ import {
   HelpCircle,
   LayoutDashboard,
   ListTodo,
+  Moon,
   Settings,
   ShieldCheck,
+  Sun,
   Trophy,
   User,
 } from 'lucide-react';
 import { BRAND } from '../../config/brand';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 
 const DESKTOP_NAV = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
-  { to: '/tasks', label: 'My Study Tasks', icon: ListTodo },
+  { to: '/tasks', label: 'My Tasks', icon: ListTodo },
   { to: '/syllabus', label: 'Subjects', icon: BookOpen },
   { to: '/pyq', label: 'PYQ Practice', icon: FileQuestion },
   { to: '/goals', label: 'Goals & Plan', icon: CheckSquare },
@@ -47,6 +50,7 @@ const MOBILE_NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const linkStyle = ({ isActive }: { isActive: boolean }) => ({
     display: 'flex',
@@ -57,9 +61,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     textDecoration: 'none',
     fontSize: 14,
     fontWeight: isActive ? 600 : 500,
-    color: isActive ? '#173F3A' : '#77796F',
-    background: isActive ? '#E9EEE5' : 'transparent',
-    borderLeft: isActive ? '3px solid #173F3A' : '3px solid transparent',
+    color: isActive ? 'var(--nav-active-text)' : 'var(--nav-text)',
+    background: isActive ? 'var(--nav-active-bg)' : 'transparent',
+    borderLeft: isActive ? '3px solid var(--accent-sage)' : '3px solid transparent',
     transition: 'background-color 150ms ease, color 150ms ease',
   });
 
@@ -81,8 +85,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               width: 34,
               height: 34,
               borderRadius: 10,
-              background: '#173F3A',
-              color: '#FFFEFA',
+              background: 'var(--bg-secondary-card)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--accent-sage)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -106,8 +111,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             const Icon = item.icon;
             return (
               <NavLink key={item.to} to={item.to} end={item.to === '/'} style={linkStyle}>
-                <Icon size={17} strokeWidth={1.75} />
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      size={17}
+                      strokeWidth={1.75}
+                      color={isActive ? 'var(--nav-active-icon)' : 'var(--nav-icon)'}
+                    />
+                    <span>{item.label}</span>
+                  </>
+                )}
               </NavLink>
             );
           })}
@@ -118,11 +131,51 @@ export function AppShell({ children }: { children: ReactNode }) {
             const Icon = item.icon;
             return (
               <NavLink key={item.to} to={item.to} style={linkStyle}>
-                <Icon size={16} strokeWidth={1.75} />
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      size={16}
+                      strokeWidth={1.75}
+                      color={isActive ? 'var(--nav-active-icon)' : 'var(--nav-icon)'}
+                    />
+                    <span>{item.label}</span>
+                  </>
+                )}
               </NavLink>
             );
           })}
+
+          {/* Theme Switcher */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+              padding: '9px 12px',
+              borderRadius: 10,
+              border: 'none',
+              background: 'transparent',
+              color: 'var(--nav-text)',
+              fontSize: 13,
+              fontWeight: 500,
+              cursor: 'pointer',
+              width: '100%',
+              marginTop: 2,
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              {theme === 'forest' ? (
+                <Moon size={16} strokeWidth={1.75} color="var(--accent-gold)" />
+              ) : (
+                <Sun size={16} strokeWidth={1.75} color="var(--accent-gold)" />
+              )}
+              {theme === 'forest' ? 'Midnight Forest' : 'Warm Academic'}
+            </span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Switch</span>
+          </button>
         </div>
 
         <div
@@ -137,11 +190,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <div>
             <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Streak &amp; XP</div>
-            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#173F3A' }}>
+            <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent-sage)' }}>
               {profile?.streakDays ?? 0}d &middot; {profile?.xp ?? 0} XP
             </div>
           </div>
-          <div className="mono" style={{ fontSize: 12, fontWeight: 600, color: '#9A5230' }}>
+          <div className="mono" style={{ fontSize: 12, fontWeight: 600, color: 'var(--accent-gold)' }}>
             {profile?.coins ?? 0} C
           </div>
         </div>
@@ -165,10 +218,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 textDecoration: 'none',
                 fontSize: 11,
                 fontWeight: isActive ? 600 : 500,
-                color: isActive ? '#173F3A' : '#77796F',
+                color: isActive ? 'var(--nav-active-text)' : 'var(--nav-text)',
                 padding: '4px 10px',
                 borderRadius: 10,
-                background: isActive ? '#E9EEE5' : 'transparent',
+                background: isActive ? 'var(--nav-active-bg)' : 'transparent',
               })}
             >
               <Icon size={18} strokeWidth={1.75} />

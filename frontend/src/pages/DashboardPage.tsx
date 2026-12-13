@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  Bell,
   BookOpen,
   CheckCircle2,
   Circle,
@@ -113,17 +114,22 @@ export function DashboardPage() {
       {/* Top Greeting */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#173F3A', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--accent-sage)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
             {profile?.examTrack === 'JEE_MAIN' ? 'JEE Main' : 'JEE Main + Advanced'} &middot; Target {profile?.targetYear ?? 2027} &middot; {profile?.prepLevel ?? 'Intermediate'}
           </div>
           <h1 style={{ fontSize: 28, fontWeight: 700, marginTop: 4 }}>
-            {getTimeGreeting()}, {profile?.fullName?.split(' ')[0] ?? 'Aspirant'}
+            {getTimeGreeting()}, {profile?.fullName?.split(' ')[0] ?? 'Aspirant'}.
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
             {quote}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Link to="/notifications" style={{ textDecoration: 'none' }}>
+            <ClayButton variant="ghost" aria-label="Notifications" style={{ padding: '10px 12px' }}>
+              <Bell size={16} strokeWidth={1.75} />
+            </ClayButton>
+          </Link>
           <Link to="/tasks" style={{ textDecoration: 'none' }}>
             <ClayButton variant="ghost">
               <Plus size={16} strokeWidth={1.8} /> Add Task
@@ -134,6 +140,26 @@ export function DashboardPage() {
               <Clock size={16} strokeWidth={1.8} /> Start Study Session
             </ClayButton>
           </Link>
+          <Link
+            to="/profile"
+            aria-label="Profile"
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 12,
+              background: 'var(--bg-secondary-card)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--text-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 700,
+              fontSize: 14,
+              textDecoration: 'none',
+            }}
+          >
+            {(profile?.fullName?.[0] ?? 'A').toUpperCase()}
+          </Link>
         </div>
       </div>
 
@@ -142,7 +168,7 @@ export function DashboardPage() {
         <ClayCard padding="18px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Completed Tasks</span>
-            <ListTodo size={17} color="#173F3A" strokeWidth={1.75} />
+            <ListTodo size={17} color="var(--accent-sage)" strokeWidth={1.75} />
           </div>
           <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
             {todayCompletedCount}
@@ -155,12 +181,12 @@ export function DashboardPage() {
         <ClayCard padding="18px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Total Study Time</span>
-            <Clock size={17} color="#173F3A" strokeWidth={1.75} />
+            <Clock size={17} color="var(--accent-sage)" strokeWidth={1.75} />
           </div>
           <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
             {totalFocusHours}h
           </div>
-          <div style={{ fontSize: 12, color: '#64866A', marginTop: 4, fontWeight: 500 }}>
+          <div style={{ fontSize: 12, color: 'var(--accent-mint)', marginTop: 4, fontWeight: 500 }}>
             {todayFocusMins} min logged today
           </div>
         </ClayCard>
@@ -168,7 +194,7 @@ export function DashboardPage() {
         <ClayCard padding="18px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Topics Completed</span>
-            <BookOpen size={17} color="#173F3A" strokeWidth={1.75} />
+            <BookOpen size={17} color="var(--accent-sage)" strokeWidth={1.75} />
           </div>
           <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
             {topicsCompleted}
@@ -181,12 +207,12 @@ export function DashboardPage() {
         <ClayCard padding="18px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Study Streak</span>
-            <Flame size={17} color="#D58B65" strokeWidth={1.75} />
+            <Flame size={17} color="var(--accent-gold)" strokeWidth={1.75} />
           </div>
           <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
             {profile?.streakDays ?? 0}d
           </div>
-          <div style={{ fontSize: 12, color: '#9A5230', marginTop: 4, fontWeight: 500 }}>
+          <div style={{ fontSize: 12, color: 'var(--accent-gold)', marginTop: 4, fontWeight: 500 }}>
             {profile?.xp ?? 0} XP earned
           </div>
         </ClayCard>
@@ -201,7 +227,7 @@ export function DashboardPage() {
               value={dailyProgressPct}
               size={112}
               strokeWidth={10}
-              color="#173F3A"
+              color="var(--accent-sage)"
               sublabel="of goal"
             />
             <div style={{ flex: 1, minWidth: 180, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -215,7 +241,7 @@ export function DashboardPage() {
               </div>
               <div className="clay-inset" style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                 <span style={{ color: 'var(--text-secondary)' }}>Health Score</span>
-                <span className="mono" style={{ fontWeight: 600, color: '#173F3A' }}>
+                <span className="mono" style={{ fontWeight: 600, color: 'var(--accent-sage)' }}>
                   {analytics?.healthScore.score ?? 0}/100
                 </span>
               </div>
@@ -262,11 +288,11 @@ export function DashboardPage() {
                       maxWidth: 28,
                       height: `${pct}%`,
                       borderRadius: 6,
-                      background: isToday ? '#173F3A' : d.focusMinutes > 0 ? '#829681' : '#E6DDCB',
+                      background: isToday ? 'var(--accent-gold)' : d.focusMinutes > 0 ? 'var(--accent-sage)' : 'var(--border-soft)',
                       transition: 'height 300ms ease',
                     }}
                   />
-                  <span style={{ fontSize: 11, color: isToday ? '#173F3A' : 'var(--text-secondary)', fontWeight: isToday ? 700 : 500 }}>
+                  <span style={{ fontSize: 11, color: isToday ? 'var(--accent-gold)' : 'var(--text-secondary)', fontWeight: isToday ? 700 : 500 }}>
                     {dayName}
                   </span>
                 </div>
@@ -281,13 +307,13 @@ export function DashboardPage() {
         <ClayCard padding="20px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <h2 style={{ fontSize: 17, fontWeight: 600 }}>Today&apos;s Tasks</h2>
-            <Link to="/tasks" style={{ fontSize: 13, color: '#173F3A', fontWeight: 600, textDecoration: 'none' }}>
+            <Link to="/tasks" style={{ fontSize: 13, color: 'var(--accent-sage)', fontWeight: 600, textDecoration: 'none' }}>
               All tasks &rarr;
             </Link>
           </div>
           {todayTasks.length === 0 ? (
             <div className="clay-inset" style={{ padding: 20, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>
-              Your day is clear. Plan your next study session.
+              Nothing planned yet. Create your first study task.
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -311,9 +337,9 @@ export function DashboardPage() {
                     style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
                   >
                     {t.status === 'COMPLETED' ? (
-                      <CheckCircle2 size={19} color="#64866A" />
+                      <CheckCircle2 size={19} color="var(--accent-mint)" />
                     ) : (
-                      <Circle size={19} color="#77796F" />
+                      <Circle size={19} color="var(--text-secondary)" />
                     )}
                   </button>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -342,14 +368,14 @@ export function DashboardPage() {
         <ClayCard padding="20px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <h2 style={{ fontSize: 17, fontWeight: 600 }}>Subject Mastery</h2>
-            <Link to="/syllabus" style={{ fontSize: 13, color: '#173F3A', fontWeight: 600, textDecoration: 'none' }}>
+            <Link to="/syllabus" style={{ fontSize: 13, color: 'var(--accent-sage)', fontWeight: 600, textDecoration: 'none' }}>
               Subjects &rarr;
             </Link>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {(analytics?.subjects ?? []).map((sub) => {
               const color =
-                sub.code === 'PHY' ? '#173F3A' : sub.code === 'CHE' ? '#829681' : '#D58B65';
+                sub.code === 'PHY' ? 'var(--accent-sage)' : sub.code === 'CHE' ? 'var(--accent-soft-sage)' : 'var(--accent-gold)';
               return (
                 <div key={sub.id}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
@@ -370,10 +396,10 @@ export function DashboardPage() {
         <ClayCard padding="20px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <Target size={17} color="#173F3A" strokeWidth={1.75} />
+              <Target size={17} color="var(--accent-sage)" strokeWidth={1.75} />
               <h2 style={{ fontSize: 17, fontWeight: 600 }}>Upcoming Goals</h2>
             </div>
-            <Link to="/goals" style={{ fontSize: 13, color: '#173F3A', fontWeight: 600, textDecoration: 'none' }}>
+            <Link to="/goals" style={{ fontSize: 13, color: 'var(--accent-sage)', fontWeight: 600, textDecoration: 'none' }}>
               Plan <ArrowRight size={13} style={{ verticalAlign: 'middle' }} />
             </Link>
           </div>
@@ -389,12 +415,12 @@ export function DashboardPage() {
                   <div key={g.id} className="clay-inset" style={{ padding: '10px 12px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                       <span style={{ fontWeight: 600 }}>{g.title}</span>
-                      <span className="mono" style={{ color: '#173F3A' }}>
+                      <span className="mono" style={{ color: 'var(--accent-sage)' }}>
                         {g.currentValue}/{g.targetValue}
                       </span>
                     </div>
                     <div className="clay-progress-track" style={{ height: 6, marginTop: 8 }}>
-                      <div className="clay-progress-fill" style={{ width: `${pct}%`, background: '#829681' }} />
+                      <div className="clay-progress-fill" style={{ width: `${pct}%`, background: 'var(--accent-sage)' }} />
                     </div>
                   </div>
                 );

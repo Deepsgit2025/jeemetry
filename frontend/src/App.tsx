@@ -6,6 +6,7 @@ import { ClerkSyncBridge } from './components/auth/ClerkSyncBridge';
 import { AppShell } from './components/layout/AppShell';
 import { CLERK_PUBLISHABLE_KEY } from './config/clerk';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { AdminVaultPage } from './pages/AdminVaultPage';
 import { AuthPage } from './pages/AuthPage';
@@ -183,13 +184,15 @@ const hasClerkKey = Boolean(CLERK_PUBLISHABLE_KEY);
 
 export function App() {
   return (
-    <AppErrorBoundary>
-      <BrowserRouter>
-        <AuthProvider>
-          {hasClerkKey && <ClerkSyncBridge />}
-          <AppRoutes />
-        </AuthProvider>
-      </BrowserRouter>
-    </AppErrorBoundary>
+    <ThemeProvider>
+      <AppErrorBoundary>
+        <BrowserRouter>
+          <AuthProvider>
+            {hasClerkKey && <ClerkSyncBridge />}
+            <AppRoutes />
+          </AuthProvider>
+        </BrowserRouter>
+      </AppErrorBoundary>
+    </ThemeProvider>
   );
 }

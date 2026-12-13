@@ -3,14 +3,14 @@ import type { ReactNode } from 'react';
 type Tone = 'violet' | 'gold' | 'mint' | 'neutral' | 'coral' | 'teal' | 'sage' | 'terracotta';
 
 const TONE_MAP: Record<Tone, { bg: string; fg: string; border: string }> = {
-  teal: { bg: '#E9EEE5', fg: '#173F3A', border: '#CBD6C4' },
-  violet: { bg: '#E9EEE5', fg: '#173F3A', border: '#CBD6C4' },
-  sage: { bg: '#E9EEE5', fg: '#49634D', border: '#CBD6C4' },
-  mint: { bg: '#E7EFE8', fg: '#3E6244', border: '#C7DAC9' },
-  terracotta: { bg: '#F5E8DF', fg: '#9A5230', border: '#E8CBB8' },
-  gold: { bg: '#F5E8DF', fg: '#9A5230', border: '#E8CBB8' },
-  coral: { bg: '#F9EAE8', fg: '#9E453B', border: '#EAC7C3' },
-  neutral: { bg: '#F3EFE4', fg: '#5D6057', border: '#E6DDCB' },
+  teal: { bg: 'var(--badge-teal-bg)', fg: 'var(--badge-teal-fg)', border: 'var(--badge-teal-border)' },
+  violet: { bg: 'var(--badge-teal-bg)', fg: 'var(--badge-teal-fg)', border: 'var(--badge-teal-border)' },
+  sage: { bg: 'var(--badge-teal-bg)', fg: 'var(--badge-teal-fg)', border: 'var(--badge-teal-border)' },
+  mint: { bg: 'var(--status-success-bg)', fg: 'var(--status-success-fg)', border: 'var(--status-success-border)' },
+  terracotta: { bg: 'var(--badge-terracotta-bg)', fg: 'var(--badge-terracotta-fg)', border: 'var(--badge-terracotta-border)' },
+  gold: { bg: 'var(--badge-terracotta-bg)', fg: 'var(--badge-terracotta-fg)', border: 'var(--badge-terracotta-border)' },
+  coral: { bg: 'var(--badge-coral-bg)', fg: 'var(--badge-coral-fg)', border: 'var(--badge-coral-border)' },
+  neutral: { bg: 'var(--badge-neutral-bg)', fg: 'var(--badge-neutral-fg)', border: 'var(--badge-neutral-border)' },
 };
 
 export function ClayBadge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {

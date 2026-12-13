@@ -6,11 +6,11 @@ import { ClayCard } from '../ui/ClayCard';
 import type { VisualAnalytics } from '../../types';
 
 function heatColor(score: number): string {
-  if (score <= 0) return '#ECE6D7';
-  if (score <= 2) return '#D2DDD0';
-  if (score <= 5) return '#829681';
-  if (score <= 9) return '#173F3A';
-  return '#D58B65';
+  if (score <= 0) return 'var(--heat-0)';
+  if (score <= 2) return 'var(--heat-1)';
+  if (score <= 5) return 'var(--heat-2)';
+  if (score <= 9) return 'var(--heat-3)';
+  return 'var(--heat-4)';
 }
 
 export function VisualAnalyticsPanel() {
@@ -146,7 +146,7 @@ export function VisualAnalyticsPanel() {
                       maxWidth: 20,
                       height: `${hPct}%`,
                       borderRadius: 6,
-                      background: pt.tasksCompleted > 0 ? '#64866A' : '#E6DDCB',
+                      background: pt.tasksCompleted > 0 ? 'var(--accent-mint)' : 'var(--heat-0)',
                     }}
                   />
                   <span className="mono" style={{ fontSize: 9, color: 'var(--text-muted)' }}>
@@ -196,7 +196,7 @@ export function VisualAnalyticsPanel() {
                       maxWidth: 20,
                       height: `${hPct}%`,
                       borderRadius: 6,
-                      background: pt.focusMinutes > 0 ? '#173F3A' : '#E6DDCB',
+                      background: pt.focusMinutes > 0 ? 'var(--accent-sage)' : 'var(--heat-0)',
                     }}
                   />
                   <span className="mono" style={{ fontSize: 9, color: 'var(--text-muted)' }}>
@@ -227,7 +227,7 @@ export function VisualAnalyticsPanel() {
                   textAlign: 'center',
                   fontSize: 11,
                   background: heatColor(day.score),
-                  color: day.score > 5 ? '#FFFEFA' : 'var(--text-primary)',
+                  color: day.score > 5 ? 'var(--heat-peak-text)' : 'var(--text-primary)',
                   fontWeight: 600,
                 }}
               >

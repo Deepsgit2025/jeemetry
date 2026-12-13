@@ -19,9 +19,9 @@ export function RewardToast({ reward, onClose }: RewardToastProps) {
         zIndex: 90,
         maxWidth: 340,
         padding: '16px 18px',
-        border: '1px solid #E8CBB8',
-        background: '#FFFEFA',
-        boxShadow: '0 10px 28px rgba(41, 45, 42, 0.12)',
+        border: '1px solid var(--badge-terracotta-border)',
+        background: 'var(--bg-elevated)',
+        boxShadow: 'var(--shadow-card-hover)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
@@ -30,8 +30,8 @@ export function RewardToast({ reward, onClose }: RewardToastProps) {
             width: 38,
             height: 38,
             borderRadius: 12,
-            background: '#F5E8DF',
-            color: '#9A5230',
+            background: 'var(--badge-terracotta-bg)',
+            color: 'var(--accent-gold)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -44,11 +44,11 @@ export function RewardToast({ reward, onClose }: RewardToastProps) {
           <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>
             Milestone Earned
           </div>
-          <div style={{ fontSize: 13, color: '#9A5230', marginTop: 3, fontWeight: 600 }}>
+          <div style={{ fontSize: 13, color: 'var(--accent-gold)', marginTop: 3, fontWeight: 600 }}>
             +{reward.xpDelta} XP &middot; +{reward.coinsDelta} Coins
           </div>
           {reward.unlockedAchievements.length > 0 && (
-            <div style={{ fontSize: 12, color: '#173F3A', marginTop: 4, fontWeight: 500 }}>
+            <div style={{ fontSize: 12, color: 'var(--accent-sage)', marginTop: 4, fontWeight: 500 }}>
               Badge unlocked: {reward.unlockedAchievements.map((a) => a.title).join(', ')}
             </div>
           )}

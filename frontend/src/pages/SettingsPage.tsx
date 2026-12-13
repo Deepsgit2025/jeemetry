@@ -8,10 +8,12 @@ import {
   ExternalLink,
   Laptop,
   Lock,
+  Moon,
   QrCode,
   RefreshCw,
   ShieldCheck,
   Smartphone,
+  Sun,
   Trash2,
 } from 'lucide-react';
 import QRCode from 'qrcode';
@@ -21,6 +23,7 @@ import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
 import { BRAND } from '../config/brand';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 declare global {
   interface Window {
@@ -57,6 +60,7 @@ interface LicensingStatus {
 export function SettingsPage() {
   const navigate = useNavigate();
   const { user, profile, refreshMe } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [status, setStatus] = useState<LicensingStatus | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [utrNumber, setUtrNumber] = useState('');
@@ -216,9 +220,103 @@ export function SettingsPage() {
       <div>
         <h1 style={{ fontSize: 26, fontWeight: 800 }}>Settings & Licensing</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
-          Upgrade via Direct UPI (₹{status?.priceInr ?? 99}) and manage your registered devices.
+          Customize your study workspace, upgrade via Direct UPI (₹{status?.priceInr ?? 99}), and manage registered devices.
         </p>
       </div>
+
+      {/* Theme Preference Card */}
+      <ClayCard>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
+          <div>
+            <h2 style={{ fontSize: 18, fontWeight: 700 }}>Workspace Theme</h2>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 3 }}>
+              Switch between Midnight Forest (Dark) and Warm Academic (Light). Saved automatically.
+            </p>
+          </div>
+          <ClayBadge tone="sage">{theme === 'forest' ? 'Midnight Forest' : 'Warm Academic'}</ClayBadge>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+          <button
+            type="button"
+            onClick={() => setTheme('forest')}
+            style={{
+              textAlign: 'left',
+              padding: '14px 16px',
+              borderRadius: 14,
+              border: theme === 'forest' ? '2px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
+              background: theme === 'forest' ? 'var(--bg-elevated)' : 'var(--bg-inset)',
+              color: 'var(--text-primary)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            <span
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: '#17221E',
+                border: '1px solid #35473C',
+                color: '#A4B99B',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Moon size={18} />
+            </span>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>Midnight Forest</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
+                Deep forest greens & warm ivory
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTheme('warm')}
+            style={{
+              textAlign: 'left',
+              padding: '14px 16px',
+              borderRadius: 14,
+              border: theme === 'warm' ? '2px solid var(--accent-sage)' : '1px solid var(--border-subtle)',
+              background: theme === 'warm' ? 'var(--bg-elevated)' : 'var(--bg-inset)',
+              color: 'var(--text-primary)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            <span
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: '#F7F3E9',
+                border: '1px solid #E6DDCB',
+                color: '#173F3A',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Sun size={18} />
+            </span>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>Warm Academic</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
+                Calm paper cream & deep teal
+              </div>
+            </div>
+          </button>
+        </div>
+      </ClayCard>
 
       {/* License Status Card */}
       <ClayCard>

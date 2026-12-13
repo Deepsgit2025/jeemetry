@@ -8,6 +8,7 @@ import { ClayCard } from '../components/ui/ClayCard';
 import { BRAND } from '../config/brand';
 import { CLERK_PUBLISHABLE_KEY } from '../config/clerk';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 type Mode = 'LOGIN' | 'REGISTER' | 'FORGOT' | 'RESET';
 
@@ -29,6 +30,7 @@ declare global {
 
 export function AuthPage() {
   const clerkKey = CLERK_PUBLISHABLE_KEY;
+  const { theme } = useTheme();
   const { login, register, googleLogin } = useAuth();
   const [mode, setMode] = useState<Mode>('LOGIN');
   const [email, setEmail] = useState('');
@@ -157,16 +159,17 @@ export function AuthPage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: '#173F3A',
-              color: '#FFFEFA',
+              background: 'var(--bg-secondary-card)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--accent-sage)',
             }}
           >
             <ShieldCheck size={22} strokeWidth={1.8} />
           </div>
-          <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: '#292D2A' }}>
+          <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
             {BRAND.appName}
           </h1>
-          <p style={{ color: '#77796F', fontSize: 13, marginTop: 4 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginTop: 4 }}>
             Your JEE Journey
           </p>
         </div>
@@ -184,19 +187,30 @@ export function AuthPage() {
               <SignIn
                 routing="hash"
                 appearance={{
-                  variables: {
-                    colorPrimary: '#173F3A',
-                    colorBackground: '#FFFEFA',
-                    colorForeground: '#292D2A',
-                    colorMutedForeground: '#77796F',
-                    colorInput: '#F7F3E9',
-                    colorInputForeground: '#292D2A',
-                    borderRadius: '12px',
-                  },
+                  variables:
+                    theme === 'forest'
+                      ? {
+                          colorPrimary: '#829A83',
+                          colorBackground: '#24372F',
+                          colorForeground: '#F0EBDD',
+                          colorMutedForeground: '#B5B9AD',
+                          colorInput: '#1D2B24',
+                          colorInputForeground: '#F0EBDD',
+                          borderRadius: '12px',
+                        }
+                      : {
+                          colorPrimary: '#173F3A',
+                          colorBackground: '#FFFEFA',
+                          colorForeground: '#292D2A',
+                          colorMutedForeground: '#77796F',
+                          colorInput: '#F7F3E9',
+                          colorInputForeground: '#292D2A',
+                          borderRadius: '12px',
+                        },
                   elements: {
                     card: {
-                      border: '1px solid #E6DDCB',
-                      boxShadow: '0 4px 16px rgba(41, 45, 42, 0.06)',
+                      border: theme === 'forest' ? '1px solid #35473C' : '1px solid #E6DDCB',
+                      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.14)',
                     },
                   },
                 }}

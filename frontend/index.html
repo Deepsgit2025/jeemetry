@@ -1,12 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="forest">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#F7F3E9" />
+  <meta name="theme-color" content="#17221E" />
   <title>JEE Tracker — Your JEE Journey</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('jee_ui_theme') || 'forest';
+        if (t !== 'forest' && t !== 'warm') t = 'forest';
+        document.documentElement.setAttribute('data-theme', t);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', t === 'forest' ? '#17221E' : '#F7F3E9');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
