@@ -42,12 +42,6 @@ export function AuthPage() {
 
   const [clerkTimedOut, setClerkTimedOut] = useState(false);
 
-  useEffect(() => {
-    if (!clerkKey) return;
-    const t = window.setTimeout(() => setClerkTimedOut(true), 3500);
-    return () => window.clearTimeout(t);
-  }, [clerkKey]);
-
   const [googleClientId, setGoogleClientId] = useState<string>(
     import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
   );
@@ -382,11 +376,13 @@ export function AuthPage() {
                   type="button"
                   variant="ghost"
                   fullWidth
-                  onClick={() =>
-                    setNotice(
-                      'To open the Google account picker on workers.dev, add your Clerk Development key (pk_test_...) as VITE_CLERK_PUBLISHABLE_KEY in Cloudflare Build Environment Variables.',
-                    )
-                  }
+                  onClick={() => {
+                    if (clerkKey) {
+                      setClerkTimedOut(false);
+                    } else {
+                      setNotice('Google Sign-In is loading or not configured for this domain.');
+                    }
+                  }}
                 >
                   Continue with Google
                 </ClayButton>
