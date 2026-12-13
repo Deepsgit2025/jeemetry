@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useClerk, useUser } from '@clerk/clerk-react';
+import { useClerk, useUser } from '@clerk/react';
 import { useAuth } from '../../context/AuthContext';
 
 export function ClerkSyncBridge() {

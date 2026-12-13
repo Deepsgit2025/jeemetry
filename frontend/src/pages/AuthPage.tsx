@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/clerk-react';
+import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/react';
 import { ArrowRight, KeyRound, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayButton } from '../components/ui/ClayButton';
@@ -184,11 +184,11 @@ export function AuthPage() {
                   appearance={{
                     variables: {
                       colorPrimary: '#FF8A3D',
-                      colorBackground: 'rgba(10, 10, 14, 0.88)',
-                      colorText: '#F7F5F3',
-                      colorTextSecondary: '#A6A3AE',
-                      colorInputBackground: 'rgba(6, 6, 9, 0.78)',
-                      colorInputText: '#F7F5F3',
+                      colorBackground: '#0a0a0e',
+                      colorForeground: '#F7F5F3',
+                      colorMutedForeground: '#A6A3AE',
+                      colorInput: '#060609',
+                      colorInputForeground: '#F7F5F3',
                       borderRadius: '13px',
                     },
                   }}
