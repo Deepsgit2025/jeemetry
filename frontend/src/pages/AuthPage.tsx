@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { SignIn } from '@clerk/clerk-react';
+import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/clerk-react';
 import { ArrowRight, KeyRound, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayButton } from '../components/ui/ClayButton';
@@ -171,20 +171,27 @@ export function AuthPage() {
         <ClayCard padding="26px">
           {clerkKey ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-              <SignIn
-                routing="hash"
-                appearance={{
-                  variables: {
-                    colorPrimary: '#FF8A3D',
-                    colorBackground: 'rgba(10, 10, 14, 0.88)',
-                    colorText: '#F7F5F3',
-                    colorTextSecondary: '#A6A3AE',
-                    colorInputBackground: 'rgba(6, 6, 9, 0.78)',
-                    colorInputText: '#F7F5F3',
-                    borderRadius: '13px',
-                  },
-                }}
-              />
+              <ClerkLoading>
+                <div style={{ fontSize: 13, color: 'var(--text-secondary)', padding: '16px 0' }}>
+                  Loading Clerk Sign-In...
+                </div>
+              </ClerkLoading>
+              <ClerkLoaded>
+                <SignIn
+                  routing="hash"
+                  appearance={{
+                    variables: {
+                      colorPrimary: '#FF8A3D',
+                      colorBackground: 'rgba(10, 10, 14, 0.88)',
+                      colorText: '#F7F5F3',
+                      colorTextSecondary: '#A6A3AE',
+                      colorInputBackground: 'rgba(6, 6, 9, 0.78)',
+                      colorInputText: '#F7F5F3',
+                      borderRadius: '13px',
+                    },
+                  }}
+                />
+              </ClerkLoaded>
               <Link to="/privacy" style={{ color: 'var(--text-muted)', fontSize: 12, textDecoration: 'none' }}>
                 Privacy &amp; Terms
               </Link>
