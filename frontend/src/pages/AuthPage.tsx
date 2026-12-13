@@ -315,30 +315,14 @@ export function AuthPage() {
             </ClayButton>
           </form>
 
-          {(mode === 'LOGIN' || mode === 'REGISTER') && (
+          {(mode === 'LOGIN' || mode === 'REGISTER') && googleClientId && (
             <div style={{ marginTop: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '10px 0 12px', color: 'var(--text-muted)', fontSize: 12 }}>
                 <div style={{ flex: 1, height: 1, background: 'var(--border-subtle)' }} />
                 <span>OR</span>
                 <div style={{ flex: 1, height: 1, background: 'var(--border-subtle)' }} />
               </div>
-
-              {googleClientId ? (
-                <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center' }} />
-              ) : (
-                <ClayButton
-                  type="button"
-                  variant="ghost"
-                  fullWidth
-                  onClick={() =>
-                    setNotice(
-                      'To enable live Google Sign-In, set GOOGLE_CLIENT_ID and VITE_GOOGLE_CLIENT_ID in your environment.',
-                    )
-                  }
-                >
-                  Continue with Google
-                </ClayButton>
-              )}
+              <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center' }} />
             </div>
           )}
 
