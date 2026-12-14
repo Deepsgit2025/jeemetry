@@ -440,7 +440,7 @@ export async function handleLocalApi<T>(
     }
     const orderId = `YPI-${Date.now()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
     const expiresAt = new Date(now.getTime() + 15 * 60_000).toISOString();
-    const upiUri = `upi://pay?pa=${encodeURIComponent('9644570828@fam')}&pn=${encodeURIComponent('JEEmetry')}&am=399&cu=INR&tn=${encodeURIComponent(orderId)}&tr=${encodeURIComponent(orderId)}`;
+    const upiUri = `upi://pay?pa=${encodeURIComponent('9644570828@fam')}&pn=${encodeURIComponent('JEEmetry')}&am=399&cu=INR&tn=${encodeURIComponent(orderId)}`;
     const order = {
       order_id: orderId,
       amount_paise: 39900,

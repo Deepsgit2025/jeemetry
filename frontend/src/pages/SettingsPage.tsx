@@ -126,6 +126,7 @@ export function SettingsPage() {
   const [youpiQr, setYoupiQr] = useState('');
   const [utrInput, setUtrInput] = useState('');
   const [payerUpiInput, setPayerUpiInput] = useState('');
+  const [copiedUpi, setCopiedUpi] = useState(false);
   const [confirmEmail, setConfirmEmail] = useState('');
   const [transferReason, setTransferReason] = useState('Switched to new browser/device');
   const [message, setMessage] = useState('');
@@ -763,6 +764,19 @@ export function SettingsPage() {
                     Open UPI App
                   </ClayButton>
                 </a>
+                <ClayButton
+                  type="button"
+                  variant="ghost"
+                  style={{ fontSize: 12, padding: '7px 12px' }}
+                  onClick={() => {
+                    const id = status?.upiId ?? '9644570828@fam';
+                    void navigator.clipboard?.writeText(id);
+                    setCopiedUpi(true);
+                    setTimeout(() => setCopiedUpi(false), 2000);
+                  }}
+                >
+                  {copiedUpi ? 'Copied UPI ID!' : `Copy ${status?.upiId ?? '9644570828@fam'}`}
+                </ClayButton>
                 {youpiOrder.checkout_url && (
                   <a href={youpiOrder.checkout_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
                     <ClayButton type="button" variant="ghost" style={{ fontSize: 12, padding: '7px 12px' }}>
@@ -771,6 +785,10 @@ export function SettingsPage() {
                   </a>
                 )}
               </div>
+              <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.45 }}>
+                If your UPI app warns &ldquo;Receiver not verified&rdquo; or blocks browser intent links on personal UPI handles, copy{' '}
+                <span className="mono">{status?.upiId ?? '9644570828@fam'}</span> and pay ₹{status?.priceInr ?? 399} directly in your UPI app, then submit the 12-digit UTR below.
+              </p>
             </div>
 
             {youpiError && (

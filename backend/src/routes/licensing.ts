@@ -412,7 +412,7 @@ licensingRouter.post('/youpi/create-order', async (req: AuthenticatedRequest, re
   let checkoutUrl: string | null = null;
   const upiUri = `upi://pay?pa=${encodeURIComponent(env.brand.upiId)}&pn=${encodeURIComponent(
     'JEEmetry',
-  )}&am=${PRICE_INR}&cu=INR&tn=${encodeURIComponent(orderId)}&tr=${encodeURIComponent(orderId)}`;
+  )}&am=${PRICE_INR}&cu=INR&tn=${encodeURIComponent(orderId)}`;
 
   if (env.youpiPgUrl) {
     try {
