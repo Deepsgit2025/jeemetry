@@ -166,12 +166,18 @@ export async function handleLocalApi<T>(
     if (adminKey !== ADMIN_KEY_DEFAULT) err(401, 'Invalid admin secret key');
 
     if (cleanPath === '/admin/overview') {
+      const activePro = new Set(db.entitlements.filter((e) => e.status === 'ACTIVE').map((e) => e.user_id)).size;
       return {
         upiId: '9644570828@fam',
-        priceInr: 99,
+        priceInr: 399,
         totalUsers: db.users.length,
-        activePro: new Set(db.entitlements.filter((e) => e.status === 'ACTIVE').map((e) => e.user_id)).size,
+        freeUsers: Math.max(0, db.users.length - activePro),
+        activePro,
         pendingPayments: db.entitlements.filter((e) => e.status === 'PENDING').length,
+        verifiedPayments: db.entitlements.filter((e) => e.status === 'ACTIVE').length,
+        failedPayments: db.entitlements.filter((e) => String(e.status) === 'FAILED' || String(e.status) === 'REJECTED' || e.status === 'REVOKED').length,
+        refundedPayments: 0,
+        deviceTransfers: 0,
         totalRevenueInr: db.entitlements
           .filter((e) => e.status === 'ACTIVE')
           .reduce((a, b) => a + b.amount_inr, 0),
@@ -183,12 +189,15 @@ export async function handleLocalApi<T>(
       const payments = db.entitlements.map((e) => {
         const u = db.users.find((x) => x.id === e.user_id);
         const p = db.profiles[e.user_id];
-        return { ...e, email: u?.email ?? '', full_name: p?.fullName ?? null };
+        return { ...e, order_id: e.utr_number || e.id.slice(0, 8), email: u?.email ?? '', full_name: p?.fullName ?? null };
       });
       return { payments } as T;
     }
     const payMatch = cleanPath.match(/^\/admin\/payments\/([^/]+)\/(approve|reject)$/);
     if (payMatch && method === 'POST') {
+      if (payMatch[2] === 'approve' && body.bankRefConfirmed !== true) {
+        err(400, 'Confirm matching bank statement entry (bankRefConfirmed: true) before approving.');
+      }
       const ent = db.entitlements.find((e) => e.id === payMatch[1]);
       if (!ent) err(404, 'Payment not found');
       ent.status = payMatch[2] === 'approve' ? 'ACTIVE' : 'REVOKED';
@@ -374,12 +383,29 @@ export async function handleLocalApi<T>(
     return { user: { id: user.id, email: user.email, created_at: user.created_at }, profile, isPremium: premium } as T;
   }
 
-  // Licensing & YouPI-PG (₹399)
+  // Licensing & YouPI-PG (₹399 — never auto-unlocks premium until admin reconciliation)
+  const youpiOrderKey = `jee_youpi_order_${user.id}`;
+  const loadYoupiOrder = () => {
+    try {
+      const raw = localStorage.getItem(youpiOrderKey);
+      return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  };
+
   if (cleanPath === '/licensing/status') {
     const ent = db.entitlements.find((e) => e.user_id === user.id && e.status === 'ACTIVE') ?? null;
     const pending = db.entitlements.find((e) => e.user_id === user.id && e.status === 'PENDING') ?? null;
     const rejected = db.entitlements.find((e) => e.user_id === user.id && (String(e.status) === 'REJECTED' || e.status === 'REVOKED')) ?? null;
     const upiId = '9644570828@fam';
+    const curOrder = loadYoupiOrder();
+    const activeYoupiOrder =
+      curOrder &&
+      curOrder.reconciliation_status === 'CREATED' &&
+      String(curOrder.expires_at || '') > new Date().toISOString()
+        ? curOrder
+        : null;
     return {
       isPremium: Boolean(ent),
       hasAccountEntitlement: Boolean(ent),
@@ -387,10 +413,10 @@ export async function handleLocalApi<T>(
       currentDeviceId: 'browser',
       activeDevice: null,
       entitlement: ent,
-      activeYoupiOrder: null,
+      activeYoupiOrder,
       pendingVerification: pending,
       rejectedPayment: rejected,
-      transactions: db.entitlements.filter((e) => e.user_id === user.id),
+      transactions: db.entitlements.filter((e) => e.user_id === user.id).map((e) => ({ ...e, order_id: e.utr_number || e.id.slice(0, 8) })),
       auditLogs: [],
       priceInr: 399,
       currency: 'INR',
@@ -398,25 +424,71 @@ export async function handleLocalApi<T>(
       maxDevices: 1,
       activeDeviceCount: 1,
       devices: [{ id: 'local-dev', device_id: 'browser', device_name: 'This Browser', platform: 'WEB', last_seen_at: new Date().toISOString() }],
-      youpiConfigured: false,
+      youpiConfigured: true,
       paymentGatewayConfigured: false,
-      merchantConfigNotice:
-        'Connect VITE_API_URL to your Node.js backend server to enable server-verified ₹399 YouPI-PG / Razorpay orders and manual bank reconciliation.',
+      merchantConfigNotice: null,
     } as T;
   }
 
   if (cleanPath === '/licensing/youpi/create-order' && method === 'POST') {
-    err(
-      501,
-      'Payment server is not connected (VITE_API_URL is not configured on this static host). Connect your Node.js backend + YouPI-PG server to create verified ₹399 orders.',
-    );
+    if (premium) err(409, 'JEEmetry Premium is already active on this account.');
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const existing = loadYoupiOrder();
+    if (existing && existing.reconciliation_status === 'CREATED' && String(existing.expires_at || '') > nowIso) {
+      return { ...existing, reused: true } as T;
+    }
+    const orderId = `YPI-${Date.now()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+    const expiresAt = new Date(now.getTime() + 15 * 60_000).toISOString();
+    const upiUri = `upi://pay?pa=${encodeURIComponent('9644570828@fam')}&pn=${encodeURIComponent('JEEmetry')}&am=399&cu=INR&tn=${encodeURIComponent(orderId)}&tr=${encodeURIComponent(orderId)}`;
+    const order = {
+      order_id: orderId,
+      amount_paise: 39900,
+      currency: 'INR',
+      checkout_url: null,
+      upi_uri: upiUri,
+      expires_at: expiresAt,
+      reconciliation_status: 'CREATED',
+      reused: false,
+    };
+    localStorage.setItem(youpiOrderKey, JSON.stringify(order));
+    return order as T;
   }
 
   if (cleanPath === '/licensing/youpi/submit-utr' && method === 'POST') {
-    err(501, 'Payment server is not connected. Cannot submit UTR without a verified backend order.');
+    const utr = String(body.utrNumber || '').trim().toUpperCase();
+    if (!/^[A-Za-z0-9]{10,24}$/.test(utr)) {
+      err(400, 'Enter a valid 10 to 24 character alphanumeric UPI UTR / Reference ID');
+    }
+    if (db.entitlements.some((e) => e.utr_number === utr && (e.status === 'PENDING' || e.status === 'ACTIVE'))) {
+      err(409, 'This UTR has already been submitted.');
+    }
+    const id = crypto.randomUUID();
+    db.entitlements.push({
+      id,
+      user_id: user.id,
+      plan_code: 'PRO_LIFETIME',
+      provider: 'YOUPI_PG',
+      utr_number: utr,
+      payer_upi: String(body.payerUpi || ''),
+      amount_inr: 399,
+      status: 'PENDING',
+      purchased_at: new Date().toISOString(),
+      verified_at: null,
+      admin_note: null,
+    });
+    saveDb(db);
+    localStorage.removeItem(youpiOrderKey);
+    return {
+      id,
+      orderId: String(body.orderId || ''),
+      status: 'PENDING_VERIFICATION',
+      message: 'UTR submitted. Your payment is pending manual reconciliation against receiving bank records.',
+    } as T;
   }
 
   if (cleanPath === '/licensing/youpi/cancel' && method === 'POST') {
+    localStorage.removeItem(youpiOrderKey);
     return { cancelled: true } as T;
   }
 
@@ -511,11 +583,11 @@ export async function handleLocalApi<T>(
     }
     if (method === 'POST') {
       const mine = db.tasks.filter((t) => t.user_id === user.id);
-      if (!premium && mine.filter((t) => t.status !== 'COMPLETED').length >= 3) {
-        err(403, 'Free tier allows up to 3 active tasks. Upgrade to Pro (₹99).', 'PREMIUM_REQUIRED');
+      if (!premium && mine.filter((t) => t.status !== 'COMPLETED').length >= 5) {
+        err(403, 'Free plan allows up to 5 active tasks. Unlock JEEmetry Premium (₹399).', 'PREMIUM_REQUIRED');
       }
       if (body.jeeTopicId && !premium) {
-        err(403, 'Linking tasks to JEE Syllabus topics requires Pro (₹99).', 'PREMIUM_REQUIRED');
+        err(403, 'Linking tasks to JEE Syllabus topics requires JEEmetry Premium (₹399).', 'PREMIUM_REQUIRED');
       }
       const id = crypto.randomUUID();
       let jeeTopicName = null;
@@ -775,9 +847,51 @@ export async function handleLocalApi<T>(
     } as T;
   }
 
+  if (
+    cleanPath.startsWith('/workspace') &&
+    !cleanPath.startsWith('/workspace/mistakes') &&
+    !cleanPath.startsWith('/workspace/notes') &&
+    !cleanPath.startsWith('/workspace/dependencies') &&
+    !cleanPath.startsWith('/workspace/tests')
+  ) {
+    return handleWorkspaceFallback(
+      cleanPath,
+      method,
+      body,
+      user.id,
+      (db.topicProgress[user.id] ?? {}) as Record<string, { status?: string }>,
+    ) as T;
+  }
+
+  if (cleanPath === '/goals') {
+    if (method === 'GET') {
+      const mine = db.goals.filter((g) => g.user_id === user.id);
+      return {
+        goals: mine,
+        summary: {
+          total: mine.length,
+          active: mine.filter((g) => g.status === 'ACTIVE').length,
+          completed: mine.filter((g) => g.status === 'COMPLETED').length,
+          missed: 0,
+          weeklyCompletionRate: 0,
+        },
+      } as T;
+    }
+    if (method === 'POST') {
+      const mine = db.goals.filter((g) => g.user_id === user.id && g.status === 'ACTIVE');
+      if (!premium && mine.length >= 3) {
+        err(403, 'Free plan allows up to 3 active study goals. Unlock JEEmetry Premium (₹399).', 'PREMIUM_REQUIRED');
+      }
+      const id = crypto.randomUUID();
+      db.goals.unshift({ id, user_id: user.id, ...body, currentValue: 0, status: 'ACTIVE', createdAt: new Date().toISOString() });
+      saveDb(db);
+      return { id } as T;
+    }
+  }
+
   // Pro-gated endpoints
   if (!premium) {
-    err(403, 'This feature requires a ₹99 Pro license. Upgrade in Settings & License.', 'PREMIUM_REQUIRED');
+    err(403, 'JEEmetry Premium (₹399 one-time) is required for this feature.', 'PREMIUM_REQUIRED');
   }
 
   if (cleanPath === '/syllabus') {
@@ -819,28 +933,6 @@ export async function handleLocalApi<T>(
       ? allQ.filter((q) => q.topicId.startsWith(subId))
       : allQ;
     return { questions: filtered.slice(0, 60) } as T;
-  }
-
-  if (cleanPath === '/goals') {
-    if (method === 'GET') {
-      const mine = db.goals.filter((g) => g.user_id === user.id);
-      return {
-        goals: mine,
-        summary: {
-          total: mine.length,
-          active: mine.filter((g) => g.status === 'ACTIVE').length,
-          completed: mine.filter((g) => g.status === 'COMPLETED').length,
-          missed: 0,
-          weeklyCompletionRate: 0,
-        },
-      } as T;
-    }
-    if (method === 'POST') {
-      const id = crypto.randomUUID();
-      db.goals.unshift({ id, user_id: user.id, ...body, currentValue: 0, status: 'ACTIVE', createdAt: new Date().toISOString() });
-      saveDb(db);
-      return { id } as T;
-    }
   }
 
   if (cleanPath === '/challenges') {
