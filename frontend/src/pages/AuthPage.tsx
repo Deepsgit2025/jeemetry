@@ -81,7 +81,7 @@ export function AuthPage() {
         theme: 'filled_black',
         size: 'large',
         shape: 'pill',
-        width: 340,
+        width: Math.min(320, Math.max(240, window.innerWidth - 64)),
       });
     };
 

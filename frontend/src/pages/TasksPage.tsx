@@ -253,14 +253,14 @@ export function TasksPage() {
           <form onSubmit={handleCreateCategory} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <input
               className="clay-input"
-              style={{ flex: 1, minWidth: 180 }}
+              style={{ flex: 1, minWidth: 'min(100%, 180px)' }}
               placeholder="e.g. Coding, Organic Revision, Mock Analysis"
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
             />
             <select
               className="clay-select"
-              style={{ width: 150 }}
+              style={{ flex: '0 1 150px', minWidth: 130 }}
               value={newCatColor}
               onChange={(e) => setNewCatColor(e.target.value)}
             >
@@ -275,7 +275,7 @@ export function TasksPage() {
       )}
 
       {/* Task Dashboard KPI Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
         <ClayCard padding="15px">
           <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Today</div>
           <div className="mono" style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>{summary?.todayCount ?? 0}</div>
@@ -312,7 +312,7 @@ export function TasksPage() {
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <input
               className="clay-input"
-              style={{ flex: 1, minWidth: 220 }}
+              style={{ flex: 1, minWidth: 'min(100%, 220px)' }}
               required
               placeholder="Quick add any task (e.g. Solve 50 Electrostatics Qs, Read Atomic Habits, Practice DP)..."
               value={title}
@@ -327,7 +327,7 @@ export function TasksPage() {
           </div>
 
           {showAdvancedForm && (
-            <div className="clay-inset" style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 10 }}>
+            <div className="clay-inset" style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10 }}>
               {isPremium ? (
                 <>
                   <select
@@ -503,12 +503,12 @@ export function TasksPage() {
           ))}
         </div>
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', width: '100%', maxWidth: 380 }}>
+          <div style={{ position: 'relative', flex: '1 1 180px', minWidth: 0 }}>
             <Search size={14} color="var(--text-muted)" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }} />
             <input
               className="clay-input"
-              style={{ paddingLeft: 30, width: 180 }}
+              style={{ paddingLeft: 30, width: '100%' }}
               placeholder="Search tasks..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -517,7 +517,7 @@ export function TasksPage() {
           {categories.length > 0 && (
             <select
               className="clay-select"
-              style={{ width: 160 }}
+              style={{ flex: '1 1 140px', minWidth: 0 }}
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
             >
@@ -570,7 +570,7 @@ export function TasksPage() {
                     )}
                   </button>
 
-                  <div style={{ flex: 1, minWidth: 200 }}>
+                  <div style={{ flex: 1, minWidth: 'min(100%, 200px)' }}>
                     <div
                       style={{
                         fontWeight: 700,

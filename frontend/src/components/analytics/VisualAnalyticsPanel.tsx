@@ -107,7 +107,7 @@ export function VisualAnalyticsPanel() {
       </ClayCard>
 
       {/* Completion Trend & Focus Hours Graph */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 16 }}>
         <ClayCard>
           <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 14 }}>
             Task Completion Trend ({range.toLowerCase()})

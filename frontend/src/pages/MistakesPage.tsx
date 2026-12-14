@@ -145,12 +145,12 @@ export function MistakesPage() {
         ))}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10 }}>
         <div style={{ position: 'relative' }}>
           <Search size={15} color="var(--text-muted)" style={{ position: 'absolute', left: 12, top: 13 }} />
           <input className="clay-input" style={{ paddingLeft: 36 }} placeholder="Search saved mistakes..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <select className="clay-select" style={{ width: 180 }} value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+        <select className="clay-select" value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
           <option value="ALL">All Categories</option>
           <option value="CONCEPTUAL">Conceptual</option>
           <option value="CALCULATION">Calculation</option>

@@ -271,7 +271,7 @@ export function DashboardPage() {
       </div>
 
       {/* Daily Progress + Weekly Study Activity */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
         <ClayCard padding="22px">
           <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>Daily Progress</h2>
           <div style={{ display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
@@ -355,7 +355,7 @@ export function DashboardPage() {
       </div>
 
       {/* Today's Tasks + Subject Progress + Upcoming Goals */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 16 }}>
         <ClayCard padding="20px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <h2 style={{ fontSize: 17, fontWeight: 600 }}>Today&apos;s Tasks</h2>

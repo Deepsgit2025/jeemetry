@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Lock, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Lock, Search } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
@@ -25,6 +25,7 @@ export function SyllabusPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | TopicStatus>('ALL');
   const [sortBy, setSortBy] = useState<'ORDER' | 'COMPLETION_ASC' | 'COMPLETION_DESC'>('ORDER');
   const [loading, setLoading] = useState(true);
+  const [expandedChapterIds, setExpandedChapterIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!isPremium) {
@@ -42,6 +43,24 @@ export function SyllabusPage() {
   }, [isPremium]);
 
   const currentSubject = subjects.find((s) => s.id === activeSubjectId) ?? subjects[0];
+
+  useEffect(() => {
+    if (currentSubject && currentSubject.chapters.length > 0) {
+      setExpandedChapterIds(new Set([currentSubject.chapters[0].id]));
+    }
+  }, [currentSubject?.id]);
+
+  const toggleChapter = (chapterId: string) => {
+    setExpandedChapterIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(chapterId)) {
+        next.delete(chapterId);
+      } else {
+        next.add(chapterId);
+      }
+      return next;
+    });
+  };
 
   const filteredChapters = useMemo(() => {
     if (!currentSubject) return [];
@@ -73,7 +92,7 @@ export function SyllabusPage() {
     return (
       <ProGate
         title="Complete JEE Main & Advanced Syllabus (Pro)"
-        description="Unlock all Physics, Chemistry, and Mathematics chapters, study checklists, and 2-question verification challenges for ₹99."
+        description="Unlock all Physics, Chemistry, and Mathematics chapters, study checklists, and 2-question verification challenges for ₹399."
       />
     );
   }
@@ -92,24 +111,42 @@ export function SyllabusPage() {
       </div>
 
       {/* Subject Tabs */}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        {subjects.map((sub) => (
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {subjects.map((sub) => (
+            <ClayButton
+              key={sub.id}
+              variant={sub.id === activeSubjectId ? 'primary' : 'ghost'}
+              onClick={() => setActiveSubjectId(sub.id)}
+            >
+              {sub.name}
+              <span className="mono" style={{ opacity: 0.85, fontSize: 12 }}>
+                {sub.completionPct}%
+              </span>
+            </ClayButton>
+          ))}
+        </div>
+        {filteredChapters.length > 1 && (
           <ClayButton
-            key={sub.id}
-            variant={sub.id === activeSubjectId ? 'primary' : 'ghost'}
-            onClick={() => setActiveSubjectId(sub.id)}
+            variant="ghost"
+            style={{ fontSize: 12, padding: '6px 12px' }}
+            onClick={() => {
+              const allExpanded = filteredChapters.every((ch) => expandedChapterIds.has(ch.id));
+              setExpandedChapterIds(
+                allExpanded ? new Set() : new Set(filteredChapters.map((ch) => ch.id)),
+              );
+            }}
           >
-            {sub.name}
-            <span className="mono" style={{ opacity: 0.85, fontSize: 12 }}>
-              {sub.completionPct}%
-            </span>
+            {filteredChapters.every((ch) => expandedChapterIds.has(ch.id))
+              ? 'Collapse All'
+              : 'Expand All'}
           </ClayButton>
-        ))}
+        )}
       </div>
 
       {/* Search, Filter, Sort */}
       <ClayCard padding="14px">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
           <div style={{ position: 'relative' }}>
             <Search
               size={16}
@@ -155,45 +192,70 @@ export function SyllabusPage() {
             <p style={{ color: 'var(--text-secondary)' }}>No chapters or topics match your filter.</p>
           </ClayCard>
         ) : (
-          filteredChapters.map((ch) => (
-            <ClayCard key={ch.id} padding="18px">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Link
-                      to={ch.isLocked ? '/settings' : `/syllabus/chapter/${ch.id}`}
-                      style={{ color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 700, fontSize: 17 }}
-                    >
-                      {ch.name}
-                    </Link>
-                    <ClayBadge tone={ch.weightageTag === 'HIGH' ? 'gold' : 'neutral'}>
-                      {ch.weightageTag}
-                    </ClayBadge>
-                    {ch.isLocked && (
-                      <ClayBadge tone="gold">
-                        <Lock size={11} /> PRO
-                      </ClayBadge>
-                    )}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 3 }}>
-                    {ch.masteredTopics}/{ch.totalTopics} topics mastered &middot; {ch.completionPct}% complete
-                  </div>
+          filteredChapters.map((ch) => {
+            const isExpanded =
+              Boolean(search.trim()) ||
+              statusFilter !== 'ALL' ||
+              expandedChapterIds.has(ch.id);
+            return (
+              <ClayCard key={ch.id} padding="16px">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: isExpanded ? 12 : 8 }}>
+                  <button
+                    type="button"
+                    onClick={() => toggleChapter(ch.id)}
+                    aria-expanded={isExpanded}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 10,
+                      background: 'transparent',
+                      border: 'none',
+                      padding: 0,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      color: 'inherit',
+                      flex: '1 1 200px',
+                      minWidth: 0,
+                    }}
+                  >
+                    <span style={{ marginTop: 3, color: 'var(--text-secondary)', flexShrink: 0 }}>
+                      {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 16 }}>
+                          {ch.name}
+                        </span>
+                        <ClayBadge tone={ch.weightageTag === 'HIGH' ? 'gold' : 'neutral'}>
+                          {ch.weightageTag}
+                        </ClayBadge>
+                        {ch.isLocked && (
+                          <ClayBadge tone="gold">
+                            <Lock size={11} /> PRO
+                          </ClayBadge>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 3 }}>
+                        {ch.masteredTopics}/{ch.totalTopics} topics mastered &middot; {ch.completionPct}% complete
+                      </div>
+                    </div>
+                  </button>
+                  <Link to={ch.isLocked ? '/settings' : `/syllabus/chapter/${ch.id}`} style={{ textDecoration: 'none' }}>
+                    <ClayButton variant="ghost" style={{ padding: '7px 12px', fontSize: 13 }}>
+                      {ch.isLocked ? 'Unlock Pro' : 'Chapter View'} <ChevronRight size={15} />
+                    </ClayButton>
+                  </Link>
                 </div>
-                <Link to={ch.isLocked ? '/settings' : `/syllabus/chapter/${ch.id}`} style={{ textDecoration: 'none' }}>
-                  <ClayButton variant="ghost" style={{ padding: '7px 12px', fontSize: 13 }}>
-                    {ch.isLocked ? 'Unlock Pro' : 'Chapter View'} <ChevronRight size={15} />
-                  </ClayButton>
-                </Link>
-              </div>
 
-              <div className="clay-progress-track" style={{ height: 7, marginBottom: 14 }}>
-                <div
-                  className="clay-progress-fill"
-                  style={{ width: `${ch.completionPct}%`, background: 'var(--accent-violet)' }}
-                />
-              </div>
+                <div className="clay-progress-track" style={{ height: 7, marginBottom: isExpanded ? 14 : 0 }}>
+                  <div
+                    className="clay-progress-fill"
+                    style={{ width: `${ch.completionPct}%`, background: 'var(--accent-violet)' }}
+                  />
+                </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {isExpanded && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {ch.topics.map((t) => {
                   const tone =
                     t.progress.status === 'MASTERED'
@@ -238,9 +300,11 @@ export function SyllabusPage() {
                     </Link>
                   );
                 })}
-              </div>
-            </ClayCard>
-          ))
+                  </div>
+                )}
+              </ClayCard>
+            );
+          })
         )}
       </div>
     </div>

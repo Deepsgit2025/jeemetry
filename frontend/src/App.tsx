@@ -1,4 +1,4 @@
-import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { App as CapApp } from '@capacitor/app';
@@ -10,36 +10,37 @@ import { RequirePremiumView } from './components/ui/ProGate';
 import { CLERK_PUBLISHABLE_KEY } from './config/clerk';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { AnalyticsPage } from './pages/AnalyticsPage';
-import { AdminVaultPage } from './pages/AdminVaultPage';
 import { AuthPage } from './pages/AuthPage';
-import { BackupExportPage } from './pages/BackupExportPage';
-import { CalendarPage } from './pages/CalendarPage';
-import { ChallengesPage } from './pages/ChallengesPage';
-import { ChapterDetailPage } from './pages/ChapterDetailPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { DependencyMapPage } from './pages/DependencyMapPage';
-import { DoubtsPage } from './pages/DoubtsPage';
-import { FocusPage } from './pages/FocusPage';
-import { GoalsPage } from './pages/GoalsPage';
-import { HelpPage } from './pages/HelpPage';
-import { IntelligencePage } from './pages/IntelligencePage';
-import { JournalPage } from './pages/JournalPage';
-import { LibraryPage } from './pages/LibraryPage';
-import { MistakesPage } from './pages/MistakesPage';
-import { NotesPage } from './pages/NotesPage';
-import { NotificationsPage } from './pages/NotificationsPage';
 import { OnboardingPage } from './pages/OnboardingPage';
-import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { PyqPage } from './pages/PyqPage';
-import { RemindersPage } from './pages/RemindersPage';
-import { RewardsPage } from './pages/RewardsPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { SyllabusPage } from './pages/SyllabusPage';
-import { TasksPage } from './pages/TasksPage';
-import { TestReviewPage } from './pages/TestReviewPage';
-import { TopicDetailPage } from './pages/TopicDetailPage';
+
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
+const AdminVaultPage = lazy(() => import('./pages/AdminVaultPage').then((m) => ({ default: m.AdminVaultPage })));
+const BackupExportPage = lazy(() => import('./pages/BackupExportPage').then((m) => ({ default: m.BackupExportPage })));
+const CalendarPage = lazy(() => import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage })));
+const ChallengesPage = lazy(() => import('./pages/ChallengesPage').then((m) => ({ default: m.ChallengesPage })));
+const ChapterDetailPage = lazy(() => import('./pages/ChapterDetailPage').then((m) => ({ default: m.ChapterDetailPage })));
+const DependencyMapPage = lazy(() => import('./pages/DependencyMapPage').then((m) => ({ default: m.DependencyMapPage })));
+const DoubtsPage = lazy(() => import('./pages/DoubtsPage').then((m) => ({ default: m.DoubtsPage })));
+const FocusPage = lazy(() => import('./pages/FocusPage').then((m) => ({ default: m.FocusPage })));
+const GoalsPage = lazy(() => import('./pages/GoalsPage').then((m) => ({ default: m.GoalsPage })));
+const HelpPage = lazy(() => import('./pages/HelpPage').then((m) => ({ default: m.HelpPage })));
+const IntelligencePage = lazy(() => import('./pages/IntelligencePage').then((m) => ({ default: m.IntelligencePage })));
+const JournalPage = lazy(() => import('./pages/JournalPage').then((m) => ({ default: m.JournalPage })));
+const LibraryPage = lazy(() => import('./pages/LibraryPage').then((m) => ({ default: m.LibraryPage })));
+const MistakesPage = lazy(() => import('./pages/MistakesPage').then((m) => ({ default: m.MistakesPage })));
+const NotesPage = lazy(() => import('./pages/NotesPage').then((m) => ({ default: m.NotesPage })));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const PyqPage = lazy(() => import('./pages/PyqPage').then((m) => ({ default: m.PyqPage })));
+const RemindersPage = lazy(() => import('./pages/RemindersPage').then((m) => ({ default: m.RemindersPage })));
+const RewardsPage = lazy(() => import('./pages/RewardsPage').then((m) => ({ default: m.RewardsPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const SyllabusPage = lazy(() => import('./pages/SyllabusPage').then((m) => ({ default: m.SyllabusPage })));
+const TasksPage = lazy(() => import('./pages/TasksPage').then((m) => ({ default: m.TasksPage })));
+const TestReviewPage = lazy(() => import('./pages/TestReviewPage').then((m) => ({ default: m.TestReviewPage })));
+const TopicDetailPage = lazy(() => import('./pages/TopicDetailPage').then((m) => ({ default: m.TopicDetailPage })));
 
 function AndroidBackHandler() {
   const navigate = useNavigate();
@@ -83,11 +84,19 @@ function AppRoutes() {
   }, [navigate]);
 
   if (location.pathname === '/__admin-vault') {
-    return <AdminVaultPage />;
+    return (
+      <Suspense fallback={<div style={{ padding: '40px 0', color: 'var(--text-secondary)', textAlign: 'center' }}>Loading...</div>}>
+        <AdminVaultPage />
+      </Suspense>
+    );
   }
 
   if (location.pathname === '/privacy' || location.pathname === '/terms') {
-    return <PrivacyPolicyPage />;
+    return (
+      <Suspense fallback={<div style={{ padding: '40px 0', color: 'var(--text-secondary)', textAlign: 'center' }}>Loading...</div>}>
+        <PrivacyPolicyPage />
+      </Suspense>
+    );
   }
 
   if (loading) {
@@ -119,7 +128,8 @@ function AppRoutes() {
     <MotionConfig reducedMotion="user">
       <AppShell>
         <AndroidBackHandler />
-        <Routes location={location} key={location.pathname}>
+        <Suspense fallback={<div style={{ padding: '40px 0', color: 'var(--text-secondary)', textAlign: 'center' }}>Loading...</div>}>
+          <Routes location={location} key={location.pathname}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/tasks" element={<TasksPage />} />
         <Route path="/syllabus" element={<RequirePremiumView title="Complete JEE Syllabus Explorer"><SyllabusPage /></RequirePremiumView>} />
@@ -147,8 +157,9 @@ function AppRoutes() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/help" element={<HelpPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </AppShell>
     </MotionConfig>
   );

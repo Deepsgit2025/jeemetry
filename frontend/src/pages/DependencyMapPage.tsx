@@ -78,7 +78,7 @@ export function DependencyMapPage() {
       {loading ? (
         <div className="clay-card" style={{ height: 140, opacity: 0.6 }} />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: 12 }}>
           {visible.map((node) => {
             const prereqNodes = node.prerequisites.map((pid) => nodeMap.get(pid)).filter(Boolean) as ChapterNode[];
             const pendingPrereqs = prereqNodes.filter((p) => !p.isCompleted);

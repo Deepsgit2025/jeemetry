@@ -144,7 +144,7 @@ export function LibraryPage() {
         </ClayButton>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10 }}>
         <div style={{ position: 'relative' }}>
           <Search size={15} color="var(--text-muted)" style={{ position: 'absolute', left: 12, top: 13 }} />
           <input
@@ -155,7 +155,7 @@ export function LibraryPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <select className="clay-select" style={{ width: 170 }} value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}>
+        <select className="clay-select" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}>
           <option value="ALL">All Subjects</option>
           <option value="Physics">Physics</option>
           <option value="Chemistry">Chemistry</option>
@@ -175,7 +175,7 @@ export function LibraryPage() {
           </p>
         </ClayCard>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: 12 }}>
           {filtered.map((m) => {
             const Icon = m.resource_type === 'VIDEO' ? Video : m.resource_type === 'LINK' ? Link2 : FileText;
             return (

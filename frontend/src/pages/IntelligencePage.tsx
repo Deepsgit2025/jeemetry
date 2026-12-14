@@ -305,7 +305,7 @@ export function IntelligencePage() {
       {/* TAB 1: READINESS & TARGET PROGRESS */}
       {tab === 'READINESS' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 16 }}>
             <ClayCard spotlight>
               <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
                 <ProgressRing
@@ -550,7 +550,7 @@ export function IntelligencePage() {
             </div>
           </ClayCard>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: 16 }}>
             <ClayCard>
               <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>Topic Accuracy &amp; Improvement</h2>
               {pyqData.topicAnalytics.length === 0 ? (
@@ -679,7 +679,7 @@ export function IntelligencePage() {
             </ClayCard>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 16 }}>
             <ClayCard>
               <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 10 }}>What Improved This Week</h2>
               {weeklyInsights.improved.length === 0 ? (

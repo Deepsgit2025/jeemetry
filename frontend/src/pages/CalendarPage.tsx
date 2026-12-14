@@ -92,7 +92,7 @@ export function CalendarPage() {
           </p>
         </ClayCard>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))', gap: 12 }}>
           {sorted.map((ev) => {
             const days = daysUntil(ev.event_date);
             return (

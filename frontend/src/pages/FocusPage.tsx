@@ -311,7 +311,7 @@ export function FocusPage() {
       </div>
 
       {/* Subject Distribution + Session History */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 16 }}>
         <ClayCard>
           <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 14 }}>Subject-Wise Time Distribution</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

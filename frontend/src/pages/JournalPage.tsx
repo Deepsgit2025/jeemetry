@@ -159,7 +159,7 @@ export function JournalPage() {
       </ClayCard>
 
       {/* Search & Date Filter */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10 }}>
         <div style={{ position: 'relative' }}>
           <Search size={15} color="var(--text-muted)" style={{ position: 'absolute', left: 12, top: 13 }} />
           <input
@@ -173,7 +173,6 @@ export function JournalPage() {
         <input
           type="date"
           className="clay-input"
-          style={{ width: 165 }}
           value={dateFilter}
           onChange={(e) => setDateFilter(e.target.value)}
           aria-label="Filter by date"
