@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { getDb } from '../db/client.js';
-import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { hasRealPremiumEntitlement, requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import {
   hashPassword,
   sha256,
@@ -64,41 +64,69 @@ function createSessionAndTokens(params: {
     email: params.email,
   });
 
-  db.prepare(
-    `INSERT INTO sessions (id, user_id, refresh_token_hash, device_id, device_name, expires_at, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    sessionId,
-    params.userId,
-    sha256(refreshToken),
-    params.deviceId,
-    params.deviceName,
-    expiresAt,
-    now.toISOString(),
-  );
+  db.exec('BEGIN IMMEDIATE');
+  let deviceConflict = false;
+  try {
+    db.prepare(
+      `INSERT INTO sessions (id, user_id, refresh_token_hash, device_id, device_name, expires_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      sessionId,
+      params.userId,
+      sha256(refreshToken),
+      params.deviceId,
+      params.deviceName,
+      expiresAt,
+      now.toISOString(),
+    );
 
-  db.prepare(
-    `INSERT INTO device_registrations (id, user_id, device_id, device_name, platform, last_seen_at, revoked_at, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, NULL, ?)
-     ON CONFLICT(user_id, device_id) DO UPDATE SET
-       device_name = excluded.device_name,
-       platform = excluded.platform,
-       last_seen_at = excluded.last_seen_at,
-       revoked_at = NULL`,
-  ).run(
-    randomUUID(),
-    params.userId,
-    params.deviceId,
-    params.deviceName,
-    params.platform,
-    now.toISOString(),
-    now.toISOString(),
-  );
+    const hasEnt = db
+      .prepare(`SELECT id FROM purchase_entitlements WHERE user_id = ? AND status = 'ACTIVE' LIMIT 1`)
+      .get(params.userId);
+    const otherActiveDevice = db
+      .prepare(
+        `SELECT device_id FROM device_registrations
+         WHERE user_id = ? AND revoked_at IS NULL AND device_id != ?
+         ORDER BY last_seen_at DESC LIMIT 1`,
+      )
+      .get(params.userId, params.deviceId) as { device_id: string } | undefined;
 
-  return { accessToken, refreshToken, sessionId };
+    if (hasEnt && otherActiveDevice) {
+      // Strict Single Device Policy: block automatic binding of second device for active premium accounts
+      deviceConflict = true;
+    } else {
+      db.prepare(
+        `INSERT INTO device_registrations (id, user_id, device_id, device_name, platform, last_seen_at, revoked_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, NULL, ?)
+         ON CONFLICT(user_id, device_id) DO UPDATE SET
+           device_name = excluded.device_name,
+           platform = excluded.platform,
+           last_seen_at = excluded.last_seen_at,
+           revoked_at = NULL`,
+      ).run(
+        randomUUID(),
+        params.userId,
+        params.deviceId,
+        params.deviceName,
+        params.platform,
+        now.toISOString(),
+        now.toISOString(),
+      );
+      db.prepare(
+        `INSERT INTO security_audit_logs (id, user_id, action, device_id, details, created_at)
+         VALUES (?, ?, 'DEVICE_ACTIVATED', ?, ?, ?)`,
+      ).run(randomUUID(), params.userId, params.deviceId, `${params.platform} (${params.deviceName})`, now.toISOString());
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+
+  return { accessToken, refreshToken, sessionId, deviceConflict };
 }
 
-function getUserPayload(userId: string) {
+function getUserPayload(userId: string, deviceId?: string) {
   const db = getDb();
   const user = db.prepare('SELECT id, email, created_at FROM users WHERE id = ?').get(userId) as
     | { id: string; email: string; created_at: string }
@@ -108,10 +136,19 @@ function getUserPayload(userId: string) {
     | undefined;
   const entitlement = db
     .prepare(
-      `SELECT id, plan_code, status, purchased_at FROM purchase_entitlements
+      `SELECT id, plan_code, status, purchased_at, activated_at FROM purchase_entitlements
        WHERE user_id = ? AND status = 'ACTIVE' ORDER BY purchased_at DESC LIMIT 1`,
     )
     .get(userId) as Record<string, unknown> | undefined;
+  const activeDevice = db
+    .prepare(
+      `SELECT device_id, device_name, platform, last_seen_at FROM device_registrations
+       WHERE user_id = ? AND revoked_at IS NULL ORDER BY last_seen_at DESC LIMIT 1`,
+    )
+    .get(userId) as { device_id: string; device_name: string; platform: string; last_seen_at: string } | undefined;
+
+  const isPremium = hasRealPremiumEntitlement(userId, deviceId);
+  const deviceConflict = Boolean(entitlement && activeDevice && deviceId && activeDevice.device_id !== deviceId);
 
   return {
     user,
@@ -131,7 +168,10 @@ function getUserPayload(userId: string) {
           onboardingCompleted: Boolean(profile.onboarding_completed),
         }
       : null,
-    isPremium: Boolean(entitlement),
+    isPremium,
+    hasAccountEntitlement: Boolean(entitlement),
+    deviceConflict,
+    activeDevice: activeDevice ?? null,
     entitlement: entitlement ?? null,
   };
 }
@@ -195,7 +235,7 @@ authRouter.post('/register', (req, res) => {
 
   res.status(201).json({
     ...tokens,
-    ...getUserPayload(userId),
+    ...getUserPayload(userId, deviceId),
   });
 });
 
@@ -231,7 +271,7 @@ authRouter.post('/login', (req, res) => {
 
   res.json({
     ...tokens,
-    ...getUserPayload(user.id),
+    ...getUserPayload(user.id, deviceId),
   });
 });
 
@@ -311,7 +351,7 @@ authRouter.post('/google', async (req, res) => {
 
     res.json({
       ...tokens,
-      ...getUserPayload(user.id),
+      ...getUserPayload(user.id, parsed.data.deviceId),
     });
   } catch {
     res.status(500).json({ error: 'Unable to verify Google Sign-In token' });
@@ -369,7 +409,7 @@ authRouter.post('/clerk-sync', (req, res) => {
 
   res.json({
     ...tokens,
-    ...getUserPayload(user.id),
+    ...getUserPayload(user.id, parsed.data.deviceId),
   });
 });
 
@@ -420,6 +460,17 @@ authRouter.post('/logout', requireAuth, (req: AuthenticatedRequest, res) => {
     req.sessionId!,
     req.userId!,
   );
+  if (req.deviceId) {
+    db.prepare('UPDATE device_registrations SET revoked_at = ? WHERE user_id = ? AND device_id = ?').run(
+      now,
+      req.userId!,
+      req.deviceId,
+    );
+    db.prepare(
+      `INSERT INTO security_audit_logs (id, user_id, action, device_id, details, created_at)
+       VALUES (?, ?, 'LOGOUT_DEVICE_RELEASED', ?, 'Session revoked and device released on logout', ?)`,
+    ).run(randomUUID(), req.userId!, req.deviceId, now);
+  }
   res.json({ success: true });
 });
 
@@ -518,7 +569,7 @@ authRouter.post('/reset-password', (req, res) => {
 });
 
 authRouter.get('/me', requireAuth, (req: AuthenticatedRequest, res) => {
-  res.json(getUserPayload(req.userId!));
+  res.json(getUserPayload(req.userId!, req.deviceId));
 });
 
 authRouter.patch('/onboarding', requireAuth, (req: AuthenticatedRequest, res) => {
@@ -548,5 +599,5 @@ authRouter.patch('/onboarding', requireAuth, (req: AuthenticatedRequest, res) =>
     req.userId!,
   );
 
-  res.json(getUserPayload(req.userId!));
+  res.json(getUserPayload(req.userId!, req.deviceId));
 });

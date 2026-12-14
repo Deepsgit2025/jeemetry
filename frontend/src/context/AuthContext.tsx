@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(true);
+    setIsPremium(Boolean(res.isPremium));
   };
 
   const register = async (email: string, password: string, fullName: string) => {
@@ -87,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(true);
+    setIsPremium(Boolean(res.isPremium));
   };
 
   const googleLogin = async (idToken: string) => {
@@ -99,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(true);
+    setIsPremium(Boolean(res.isPremium));
   };
 
   const clerkSync = useCallback(async (clerkUserId: string, email: string, fullName: string) => {
@@ -111,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(true);
+    setIsPremium(Boolean(res.isPremium));
   }, []);
 
   const registerClerkSignOut = useCallback((fn: () => Promise<void>) => {

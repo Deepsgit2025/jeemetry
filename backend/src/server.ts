@@ -11,11 +11,13 @@ import { authRouter } from './routes/auth.js';
 import { challengesRouter } from './routes/challenges.js';
 import { focusRouter } from './routes/focus.js';
 import { goalsRouter } from './routes/goals.js';
+import { intelligenceRouter } from './routes/intelligence.js';
 import { licensingRouter } from './routes/licensing.js';
 import { questionsRouter } from './routes/questions.js';
 import { rewardsRouter } from './routes/rewards.js';
 import { syllabusRouter } from './routes/syllabus.js';
 import { tasksRouter } from './routes/tasks.js';
+import { workspaceRouter } from './routes/workspace.js';
 
 initSchema();
 seedDatabase();
@@ -24,7 +26,14 @@ const app = express();
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json({ limit: '4mb' }));
+app.use(
+  express.json({
+    limit: '4mb',
+    verify: (req, _res, buf) => {
+      (req as express.Request & { rawBody?: Buffer }).rawBody = buf;
+    },
+  }),
+);
 
 app.get('/api/health', (_req, res) => {
   const db = getDb();
@@ -64,6 +73,8 @@ app.use('/api/rewards', rewardsRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/licensing', licensingRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/workspace', workspaceRouter);
+app.use('/api/intelligence', intelligenceRouter);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('[api-error]', err);

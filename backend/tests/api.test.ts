@@ -93,47 +93,38 @@ test('full student workflow: register, onboard, challenge, goals, focus, analyti
   assert.equal(onboard.status, 200);
   assert.equal(onboard.data.profile.onboardingCompleted, true);
 
-  // All features are currently unlocked; verify UPI ID 9644570828@fam & Secret Admin flow still work
-  const licStatus = await api<{ isPremium: boolean; upiId: string; upiPayUri: string }>(
+  // Verify ₹499 licensing status & merchant UPI reference
+  const licStatus = await api<{ isPremium: boolean; upiId: string; priceInr: number; maxDevices: number }>(
     '/api/licensing/status',
     {},
     tokenA,
   );
   assert.equal(licStatus.status, 200);
   assert.equal(licStatus.data.upiId, '9644570828@fam');
-  assert.ok(licStatus.data.upiPayUri.includes('9644570828%40fam'));
+  assert.equal(licStatus.data.priceInr, 499);
+  assert.equal(licStatus.data.maxDevices, 1);
 
-  const upiSub = await api<{ id: string; status: string }>(
-    '/api/licensing/upi-submit',
-    {
-      method: 'POST',
-      body: JSON.stringify({ utrNumber: '434599887766', payerUpi: 'aarav@okaxis' }),
-    },
-    tokenA,
-  );
-  assert.equal(upiSub.status, 201);
-  assert.equal(upiSub.data.status, 'PENDING');
-
-  // Secret Admin Panel: wrong key rejected, valid key approves payment -> unlocks Pro
+  // Secret Admin Panel: wrong key rejected, valid key works
   const badAdmin = await fetch(`${baseUrl}/api/admin/overview`, {
     headers: { 'x-admin-key': 'wrong-key' },
   });
   assert.equal(badAdmin.status, 401);
 
-  const approveRes = await fetch(`${baseUrl}/api/admin/payments/${upiSub.data.id}/approve`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-admin-key': 'jeetracker-admin-2026',
-    },
-    body: JSON.stringify({ note: 'Verified in FamPay' }),
+  const adminOverview = await fetch(`${baseUrl}/api/admin/overview`, {
+    headers: { 'x-admin-key': 'jeetracker-admin-2026' },
   });
-  assert.equal(approveRes.status, 200);
+  assert.equal(adminOverview.status, 200);
 
-  const licAfter = await api<{ isPremium: boolean }>('/api/licensing/status', {}, tokenA);
-  assert.equal(licAfter.data.isPremium, true);
+  // Activate ₹499 Pro entitlement for Student A via verified order
+  const { getDb } = await import('../dist/db/client.js');
+  const db = getDb();
+  const userRow = db.prepare('SELECT id FROM users ORDER BY created_at ASC LIMIT 1').get() as { id: string };
+  db.prepare(
+    `INSERT INTO purchase_entitlements (id, user_id, plan_code, provider, order_id, payment_id, amount_inr, status, purchased_at, verified_at, activated_at)
+     VALUES ('ent-api-test', ?, 'PRO_LIFETIME', 'RAZORPAY', 'order_api_499', 'pay_api_499', 499, 'ACTIVE', ?, ?, ?)`,
+  ).run(userRow.id, new Date().toISOString(), new Date().toISOString(), new Date().toISOString());
 
-  // Start 2-question challenge on phy-kin-1d (now Pro!)
+  // Start 2-question challenge on phy-kin-1d
   const startChallenge = await api<{ questions: Array<{ id: string }> }>(
     '/api/syllabus/topics/phy-kin-1d/challenge/start',
     { method: 'POST', body: JSON.stringify({ excludeQuestionIds: [] }) },

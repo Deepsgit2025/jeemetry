@@ -15,6 +15,9 @@ const createSessionSchema = z.object({
   startedAt: z.string(),
   endedAt: z.string(),
   durationSeconds: z.number().int().min(10).max(12 * 3600),
+  sessionNotes: z.string().max(1500).optional().default(''),
+  questionsSolved: z.number().int().min(0).max(500).optional().default(0),
+  sessionOutcome: z.enum(['PRODUCTIVE', 'REVISION', 'PRACTICE', 'NEEDS_REVIEW']).optional().default('PRODUCTIVE'),
 });
 
 focusRouter.get('/summary', (req: AuthenticatedRequest, res) => {
@@ -92,7 +95,7 @@ focusRouter.post('/sessions', (req: AuthenticatedRequest, res) => {
     return;
   }
 
-  const { subjectId, chapterId, topicId, startedAt, endedAt, durationSeconds } = parsed.data;
+  const { subjectId, chapterId, topicId, startedAt, endedAt, durationSeconds, sessionNotes, questionsSolved, sessionOutcome } = parsed.data;
   const startMs = Date.parse(startedAt);
   const endMs = Date.parse(endedAt);
   if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs < startMs) {
@@ -111,8 +114,8 @@ focusRouter.post('/sessions', (req: AuthenticatedRequest, res) => {
 
   db.prepare(
     `INSERT INTO study_sessions (
-       id, user_id, subject_id, chapter_id, topic_id, started_at, ended_at, duration_seconds, created_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       id, user_id, subject_id, chapter_id, topic_id, started_at, ended_at, duration_seconds, session_notes, questions_solved, session_outcome, created_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     id,
     userId,
@@ -122,6 +125,9 @@ focusRouter.post('/sessions', (req: AuthenticatedRequest, res) => {
     startedAt,
     endedAt,
     verifiedSeconds,
+    sessionNotes,
+    questionsSolved,
+    sessionOutcome,
     now,
   );
 

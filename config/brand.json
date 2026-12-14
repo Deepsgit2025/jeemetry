@@ -1,12 +1,12 @@
 {
-  "internalName": "JEE Tracker",
-  "shortName": "JEE Tracker",
+  "internalName": "JEEmetry",
+  "shortName": "JEEmetry",
   "tagline": "Precision preparation for JEE Main & Advanced",
-  "supportEmail": "support@jeetracker.example.com",
-  "websiteUrl": "https://jeetracker.example.com",
+  "supportEmail": "support@jeemetry.example.com",
+  "websiteUrl": "https://jeemetry.gautampura.workers.dev",
   "currency": "INR",
-  "priceInr": 99,
+  "priceInr": 499,
   "upiId": "9644570828@fam",
-  "maxDevicesPerAccount": 2,
+  "maxDevicesPerAccount": 1,
   "androidApplicationId": "com.jeetracker.app"
 }

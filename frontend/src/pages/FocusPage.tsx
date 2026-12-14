@@ -36,6 +36,9 @@ export function FocusPage() {
   const [presetMinutes, setPresetMinutes] = useState<number>(0); // 0 = Stopwatch, 25/50/90 = Countdown
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [startedAt, setStartedAt] = useState<string | null>(null);
+  const [sessionNotes, setSessionNotes] = useState('');
+  const [questionsSolved, setQuestionsSolved] = useState(0);
+  const [sessionOutcome, setSessionOutcome] = useState<'PRODUCTIVE' | 'REVISION' | 'PRACTICE' | 'NEEDS_REVIEW'>('PRODUCTIVE');
   const [notice, setNotice] = useState('');
   const lastTickRef = useRef<number>(Date.now());
 
@@ -111,9 +114,15 @@ export function FocusPage() {
           startedAt,
           endedAt: new Date().toISOString(),
           durationSeconds: finalSeconds,
+          sessionNotes,
+          questionsSolved,
+          sessionOutcome,
         }),
       },
     );
+
+    setSessionNotes('');
+    setQuestionsSolved(0);
 
     setNotice(`Saved ${Math.round(res.durationSeconds / 60)}m (${res.durationSeconds}s) focus session.`);
     if (res.reward) showReward(res.reward);
@@ -242,6 +251,32 @@ export function FocusPage() {
                 </ClayButton>
               </>
             )}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginTop: 18, textAlign: 'left' }}>
+            <input
+              className="clay-input"
+              placeholder="Session notes (optional)"
+              value={sessionNotes}
+              onChange={(e) => setSessionNotes(e.target.value)}
+            />
+            <input
+              type="number"
+              min={0}
+              className="clay-input"
+              placeholder="Questions solved"
+              value={questionsSolved || ''}
+              onChange={(e) => setQuestionsSolved(Number(e.target.value))}
+            />
+            <select
+              className="clay-select"
+              value={sessionOutcome}
+              onChange={(e) => setSessionOutcome(e.target.value as typeof sessionOutcome)}
+            >
+              <option value="PRODUCTIVE">Outcome: Productive</option>
+              <option value="PRACTICE">Outcome: Practice</option>
+              <option value="REVISION">Outcome: Revision</option>
+              <option value="NEEDS_REVIEW">Outcome: Needs Review</option>
+            </select>
           </div>
           {notice && <div style={{ fontSize: 13, color: 'var(--accent-mint)', marginTop: 14 }}>{notice}</div>}
         </div>

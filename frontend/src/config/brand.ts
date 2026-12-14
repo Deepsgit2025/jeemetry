@@ -9,11 +9,11 @@ export interface BrandConfig {
 }
 
 export const BRAND: BrandConfig = {
-  appName: import.meta.env.VITE_APP_NAME || 'JEE Tracker',
-  shortName: import.meta.env.VITE_APP_NAME || 'JEE Tracker',
+  appName: import.meta.env.VITE_APP_NAME || 'JEEmetry',
+  shortName: import.meta.env.VITE_APP_NAME || 'JEEmetry',
   tagline: 'Precision preparation for JEE Main & Advanced',
-  supportEmail: 'support@jeetracker.example.com',
+  supportEmail: 'support@jeemetry.example.com',
   currency: 'INR',
-  priceInr: 99,
-  maxDevicesPerAccount: 2,
+  priceInr: 499,
+  maxDevicesPerAccount: 1,
 };

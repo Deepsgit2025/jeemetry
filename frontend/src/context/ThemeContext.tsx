@@ -3,9 +3,9 @@ import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
-export type AppTheme = 'cloud' | 'forest' | 'warm';
+export type AppTheme = 'graphite' | 'cloud' | 'forest' | 'warm';
 
-const THEME_STORAGE_KEY = 'jee_ui_theme_v2';
+const THEME_STORAGE_KEY = 'jee_ui_theme_v3';
 
 interface ThemeContextValue {
   theme: AppTheme;
@@ -16,6 +16,7 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const THEME_BG: Record<AppTheme, string> = {
+  graphite: '#202321',
   cloud: '#F7F7F6',
   forest: '#17221E',
   warm: '#F7F3E9',
@@ -28,7 +29,8 @@ function applyDomTheme(theme: AppTheme) {
   if (meta) meta.setAttribute('content', bg);
 
   if (Capacitor.isNativePlatform()) {
-    void StatusBar.setStyle({ style: theme === 'forest' ? Style.Dark : Style.Light });
+    const isDark = theme === 'graphite' || theme === 'forest';
+    void StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light });
     void StatusBar.setBackgroundColor({ color: bg });
   }
 }
@@ -36,15 +38,15 @@ function applyDomTheme(theme: AppTheme) {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<AppTheme>(() => {
     const attr = document.documentElement.getAttribute('data-theme');
-    if (attr === 'forest' || attr === 'warm' || attr === 'cloud') return attr;
-    return 'cloud';
+    if (attr === 'graphite' || attr === 'forest' || attr === 'warm' || attr === 'cloud') return attr;
+    return 'graphite';
   });
 
   useEffect(() => {
     applyDomTheme(theme);
     if (Capacitor.isNativePlatform()) {
       void Preferences.get({ key: THEME_STORAGE_KEY }).then(({ value }) => {
-        if (value === 'cloud' || value === 'forest' || value === 'warm') {
+        if (value === 'graphite' || value === 'cloud' || value === 'forest' || value === 'warm') {
           setThemeState(value);
           applyDomTheme(value);
         }
@@ -62,7 +64,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === 'cloud' ? 'forest' : theme === 'forest' ? 'warm' : 'cloud');
+    const order: AppTheme[] = ['graphite', 'cloud', 'forest', 'warm'];
+    const idx = order.indexOf(theme);
+    setTheme(order[(idx + 1) % order.length]);
   }, [theme, setTheme]);
 
   return (

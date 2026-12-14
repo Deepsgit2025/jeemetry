@@ -1,21 +1,23 @@
 <!doctype html>
-<html lang="en" data-theme="cloud">
+<html lang="en" data-theme="graphite">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#F7F7F6" />
+  <meta name="theme-color" content="#202321" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <title>Jeemetry — Your JEE Journey</title>
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('jee_ui_theme_v2') || 'cloud';
-        if (t !== 'cloud' && t !== 'forest' && t !== 'warm') t = 'cloud';
+        var t = localStorage.getItem('jee_ui_theme_v3') || 'graphite';
+        if (t !== 'graphite' && t !== 'cloud' && t !== 'forest' && t !== 'warm') t = 'graphite';
         document.documentElement.setAttribute('data-theme', t);
         var meta = document.querySelector('meta[name="theme-color"]');
-        var colors = { cloud: '#F7F7F6', forest: '#17221E', warm: '#F7F3E9' };
-        if (meta) meta.setAttribute('content', colors[t] || '#F7F7F6');
+        var colors = { graphite: '#202321', cloud: '#F7F7F6', forest: '#17221E', warm: '#F7F3E9' };
+        if (meta) meta.setAttribute('content', colors[t] || '#202321');
       } catch (e) {}
     })();
   </script>

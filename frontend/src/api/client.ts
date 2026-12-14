@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { handleLocalApi } from './localFallback';
+import { enqueueOfflineMutation, flushOfflineQueue } from './offlineSync';
 
 const API_BASE =
   Capacitor.isNativePlatform() && import.meta.env.VITE_API_URL
@@ -135,9 +136,22 @@ export async function apiFetch<T>(
     return data as T;
   } catch (err) {
     if (err instanceof ApiError) throw err;
+    const method = (options.method || 'GET').toUpperCase();
+    if (!navigator.onLine && method !== 'GET' && path.startsWith('/workspace') && typeof options.body === 'string') {
+      enqueueOfflineMutation(path, method, options.body);
+      return handleLocalApi<T>(path, options, token);
+    }
     if (!import.meta.env.VITE_API_URL && !Capacitor.isNativePlatform()) {
       return handleLocalApi<T>(path, options, token);
     }
     throw err;
   }
+}
+
+export function initOfflineAutoSync(): () => void {
+  const onOnline = () => {
+    void flushOfflineQueue((p, opts) => apiFetch(p, opts));
+  };
+  window.addEventListener('online', onOnline);
+  return () => window.removeEventListener('online', onOnline);
 }

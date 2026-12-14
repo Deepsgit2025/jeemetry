@@ -42,22 +42,32 @@ export function DashboardPage() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [tasks, setTasks] = useState<CustomTask[]>([]);
   const [todayFocusSec, setTodayFocusSec] = useState(0);
+  const [pendingDoubtsCount, setPendingDoubtsCount] = useState(0);
+  const [nextExam, setNextExam] = useState<{ title: string; event_date: string; is_verified: number } | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     try {
-      const [aRes, gRes, sRes, fRes, tRes] = await Promise.all([
+      const [aRes, gRes, sRes, fRes, tRes, dRes, cRes] = await Promise.all([
         apiFetch<AnalyticsOverview>('/analytics/overview'),
         apiFetch<{ goals: Goal[] }>('/goals'),
         apiFetch<{ subjects: Subject[] }>('/syllabus'),
         apiFetch<{ todaySeconds: number }>('/focus/summary'),
         apiFetch<{ tasks: CustomTask[] }>('/tasks'),
+        apiFetch<{ doubts: Array<{ status: string }> }>('/workspace/doubts').catch(() => ({ doubts: [] })),
+        apiFetch<{ events: Array<{ title: string; event_date: string; is_verified: number }> }>('/workspace/calendar').catch(() => ({ events: [] })),
       ]);
       setAnalytics(aRes);
       setGoals(gRes.goals);
       setSubjects(sRes.subjects);
       setTodayFocusSec(fRes.todaySeconds);
       setTasks(tRes.tasks);
+      setPendingDoubtsCount((dRes.doubts ?? []).filter((d) => d.status !== 'RESOLVED').length);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const upcoming = (cRes.events ?? [])
+        .filter((e) => e.event_date >= todayIso)
+        .sort((a, b) => a.event_date.localeCompare(b.event_date));
+      setNextExam(upcoming[0] ?? null);
     } finally {
       setLoading(false);
     }
@@ -217,6 +227,47 @@ export function DashboardPage() {
             {profile?.xp ?? 0} XP earned
           </div>
         </ClayCard>
+      </div>
+
+      {/* Pending Doubts & Exam Countdown Strip */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+        <Link to="/doubts" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <ClayCard padding="14px 18px" interactive style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Pending Doubts</div>
+              <div className="mono" style={{ fontSize: 20, fontWeight: 700, marginTop: 2 }}>
+                {pendingDoubtsCount} unresolved
+              </div>
+            </div>
+            <span style={{ fontSize: 12, color: 'var(--accent-primary)', fontWeight: 600 }}>Open Doubts &rarr;</span>
+          </ClayCard>
+        </Link>
+
+        <Link to="/calendar" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <ClayCard padding="14px 18px" interactive style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Next Exam / Milestone</div>
+              <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
+                {nextExam
+                  ? `${nextExam.title} · ${Math.max(0, Math.ceil((new Date(`${nextExam.event_date}T00:00:00`).getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000))}d left`
+                  : 'Set your JEE exam date'}
+              </div>
+            </div>
+            <span style={{ fontSize: 12, color: 'var(--accent-primary)', fontWeight: 600 }}>Calendar &rarr;</span>
+          </ClayCard>
+        </Link>
+
+        <Link to="/intelligence" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <ClayCard padding="14px 18px" interactive style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Preparation Intelligence</div>
+              <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
+                Readiness, Planner &amp; Revisions
+              </div>
+            </div>
+            <span style={{ fontSize: 12, color: 'var(--accent-primary)', fontWeight: 600 }}>Open &rarr;</span>
+          </ClayCard>
+        </Link>
       </div>
 
       {/* Daily Progress + Weekly Study Activity */}

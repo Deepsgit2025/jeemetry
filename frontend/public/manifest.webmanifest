@@ -1,0 +1,17 @@
+{
+  "name": "Jeemetry — JEE Preparation Tracker",
+  "short_name": "Jeemetry",
+  "description": "Calm, structured JEE Main & Advanced preparation workspace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#202321",
+  "theme_color": "#202321",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

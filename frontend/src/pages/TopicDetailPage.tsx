@@ -52,6 +52,12 @@ export function TopicDetailPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  const [noteContent, setNoteContent] = useState('');
+  const [noteFormulas, setNoteFormulas] = useState('');
+  const [noteExamples, setNoteExamples] = useState('');
+  const [noteObservations, setNoteObservations] = useState('');
+  const [noteSaveState, setNoteSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+
   const loadTopic = useCallback(async () => {
     if (!topicId) return;
     try {
@@ -61,10 +67,46 @@ export function TopicDetailPage() {
       }>(`/syllabus/topics/${topicId}`);
       setTopic(res.topic);
       setAttempts(res.attempts);
+      const noteRes = await apiFetch<{
+        note: {
+          content_markdown?: string;
+          formulas?: string;
+          examples?: string;
+          observations?: string;
+        } | null;
+      }>(`/workspace/notes/topic/${topicId}`).catch(() => ({ note: null }));
+      if (noteRes.note) {
+        setNoteContent(noteRes.note.content_markdown ?? '');
+        setNoteFormulas(noteRes.note.formulas ?? '');
+        setNoteExamples(noteRes.note.examples ?? '');
+        setNoteObservations(noteRes.note.observations ?? '');
+      }
     } finally {
       setLoading(false);
     }
   }, [topicId]);
+
+  const saveTopicNote = useCallback(async () => {
+    if (!topic) return;
+    setNoteSaveState('saving');
+    try {
+      await apiFetch(`/workspace/notes/topic/${topic.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          subjectLabel: topic.subjectName,
+          topicLabel: topic.name,
+          title: `${topic.chapterName} — ${topic.name}`,
+          contentMarkdown: noteContent,
+          formulas: noteFormulas,
+          examples: noteExamples,
+          observations: noteObservations,
+        }),
+      });
+      setNoteSaveState('saved');
+    } catch {
+      setNoteSaveState('idle');
+    }
+  }, [topic, noteContent, noteFormulas, noteExamples, noteObservations]);
 
   useEffect(() => {
     void loadTopic();
@@ -411,6 +453,63 @@ export function TopicDetailPage() {
             )}
           </div>
         )}
+      </ClayCard>
+
+      {/* Topic-Wise Personal Notes */}
+      <ClayCard>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+          <div>
+            <h2 style={{ fontSize: 16, fontWeight: 700 }}>Personal Topic Notes &amp; Formulas</h2>
+            <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
+              Connected to your private study notebook.
+            </p>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 12, color: noteSaveState === 'saved' ? 'var(--accent-mint)' : 'var(--text-muted)' }}>
+              {noteSaveState === 'saving' ? 'Saving...' : noteSaveState === 'saved' ? 'Saved' : ''}
+            </span>
+            <ClayButton variant="ghost" onClick={() => void saveTopicNote()} style={{ padding: '6px 12px', fontSize: 12 }}>
+              Save Notes
+            </ClayButton>
+            <Link to="/notes" style={{ fontSize: 12, color: 'var(--accent-primary)', textDecoration: 'none' }}>
+              All Notes
+            </Link>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+          <textarea
+            className="clay-textarea"
+            rows={3}
+            placeholder="Key concepts, headings & bullet points..."
+            value={noteContent}
+            onChange={(e) => { setNoteContent(e.target.value); setNoteSaveState('idle'); }}
+            onBlur={() => void saveTopicNote()}
+          />
+          <textarea
+            className="clay-textarea mono"
+            rows={3}
+            placeholder="Important formulas..."
+            value={noteFormulas}
+            onChange={(e) => { setNoteFormulas(e.target.value); setNoteSaveState('idle'); }}
+            onBlur={() => void saveTopicNote()}
+          />
+          <textarea
+            className="clay-textarea"
+            rows={2}
+            placeholder="Worked examples..."
+            value={noteExamples}
+            onChange={(e) => { setNoteExamples(e.target.value); setNoteSaveState('idle'); }}
+            onBlur={() => void saveTopicNote()}
+          />
+          <textarea
+            className="clay-textarea"
+            rows={2}
+            placeholder="Personal observations & common traps..."
+            value={noteObservations}
+            onChange={(e) => { setNoteObservations(e.target.value); setNoteSaveState('idle'); }}
+            onBlur={() => void saveTopicNote()}
+          />
+        </div>
       </ClayCard>
 
       {/* Attempt History */}

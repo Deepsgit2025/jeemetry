@@ -1,25 +1,37 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import {
   Award,
   BarChart3,
+  Bell,
+  BookMarked,
   BookOpen,
+  Brain,
+  Calendar,
   CheckSquare,
+  ClipboardCheck,
   Clock,
   Cloud,
+  Download,
+  FileEdit,
   FileQuestion,
+  FolderOpen,
+  GitBranch,
   HelpCircle,
   LayoutDashboard,
   ListTodo,
   Menu,
+  MessageSquareWarning,
   Moon,
   Settings,
   ShieldCheck,
   Sun,
   Trophy,
   User,
+  WifiOff,
 } from 'lucide-react';
+import { getOfflineQueue } from '../../api/offlineSync';
 import { BRAND } from '../../config/brand';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -33,11 +45,22 @@ const DESKTOP_NAV = [
   { to: '/goals', label: 'Goals & Plan', icon: CheckSquare },
   { to: '/focus', label: 'Focus Timer', icon: Clock },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/intelligence', label: 'Intelligence', icon: Brain },
   { to: '/challenges', label: 'Challenges', icon: Trophy },
-  { to: '/rewards', label: 'Achievements', icon: Award },
+  { to: '/rewards', label: 'My JEE Journey', icon: Award },
+  { to: '/journal', label: 'Study Journal', icon: BookMarked },
+  { to: '/doubts', label: 'Doubt Tracker', icon: MessageSquareWarning },
+  { to: '/mistakes', label: 'Mistake Notebook', icon: FileQuestion },
+  { to: '/library', label: 'Material Library', icon: FolderOpen },
+  { to: '/notes', label: 'My Notes', icon: FileEdit },
+  { to: '/dependencies', label: 'Chapter Map', icon: GitBranch },
+  { to: '/test-reviews', label: 'Test Reviews', icon: ClipboardCheck },
+  { to: '/calendar', label: 'Exam Calendar', icon: Calendar },
+  { to: '/reminders', label: 'Reminders', icon: Bell },
 ];
 
 const SECONDARY_NAV = [
+  { to: '/backup', label: 'Export & Backup', icon: Download },
   { to: '/profile', label: 'Profile', icon: User },
   { to: '/settings', label: 'Settings', icon: Settings },
   { to: '/privacy', label: 'Privacy & Terms', icon: ShieldCheck },
@@ -50,6 +73,7 @@ const MOBILE_NAV = [
   { to: '/syllabus', label: 'Subjects', icon: BookOpen },
   { to: '/focus', label: 'Focus', icon: Clock },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/intelligence', label: 'Intelligence', icon: Brain },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -57,9 +81,33 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+  const [pendingSync, setPendingSync] = useState(() => getOfflineQueue().length);
 
-  const themeLabel = theme === 'cloud' ? 'Cloud Grey' : theme === 'forest' ? 'Midnight Forest' : 'Warm Academic';
-  const ThemeIcon = theme === 'cloud' ? Cloud : theme === 'forest' ? Moon : Sun;
+  useEffect(() => {
+    const syncState = () => {
+      setIsOnline(navigator.onLine);
+      setPendingSync(getOfflineQueue().length);
+    };
+    window.addEventListener('online', syncState);
+    window.addEventListener('offline', syncState);
+    window.addEventListener('jee-offline-queue-change', syncState);
+    return () => {
+      window.removeEventListener('online', syncState);
+      window.removeEventListener('offline', syncState);
+      window.removeEventListener('jee-offline-queue-change', syncState);
+    };
+  }, []);
+
+  const themeLabel =
+    theme === 'graphite'
+      ? 'Dark Graphite'
+      : theme === 'cloud'
+        ? 'Cloud Grey'
+        : theme === 'forest'
+          ? 'Midnight Forest'
+          : 'Warm Academic';
+  const ThemeIcon = theme === 'graphite' || theme === 'forest' ? Moon : theme === 'cloud' ? Cloud : Sun;
 
   const linkStyle = ({ isActive }: { isActive: boolean }) => ({
     display: 'flex',
@@ -203,6 +251,28 @@ export function AppShell({ children }: { children: ReactNode }) {
             {profile?.coins ?? 0} C
           </div>
         </div>
+
+        {(!isOnline || pendingSync > 0) && (
+          <div
+            className="clay-inset"
+            style={{
+              marginTop: 6,
+              padding: '8px 10px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              fontSize: 11,
+              color: !isOnline ? 'var(--accent-coral)' : 'var(--accent-primary)',
+            }}
+          >
+            <WifiOff size={13} />
+            <span>
+              {!isOnline
+                ? `Offline${pendingSync > 0 ? ` · ${pendingSync} queued` : ''}`
+                : `${pendingSync} pending sync`}
+            </span>
+          </div>
+        )}
       </aside>
 
       {/* Mobile Top Header */}

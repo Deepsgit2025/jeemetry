@@ -1,5 +1,7 @@
 import syllabusData from '../../../data/syllabus/jee-syllabus.json';
 import questionsData from '../../../data/questions/starter-questions.json';
+import { handleWorkspaceFallback } from './workspaceFallback';
+import { handleIntelligenceFallback } from './intelligenceFallback';
 
 const STORE_KEY = 'jeemetry_local_db_v1';
 const ADMIN_KEY_DEFAULT = 'jeetracker-admin-2026';
@@ -615,6 +617,165 @@ export async function handleLocalApi<T>(
     return { notifications: db.notifications.filter((n) => n.user_id === user.id) } as T;
   }
 
+  if (cleanPath === '/rewards/journey' || cleanPath === '/rewards/journey-target') {
+    const extProfile = profile as LocalProfile & {
+      targetExamDate?: string;
+      targetCollege?: string;
+      targetPyqCount?: number;
+      targetMockCount?: number;
+    };
+    if (cleanPath === '/rewards/journey-target' && method === 'PATCH') {
+      const b = body as Record<string, unknown>;
+      if (b.examTrack === 'JEE_MAIN' || b.examTrack === 'JEE_MAIN_ADVANCED') profile.examTrack = b.examTrack;
+      if (typeof b.targetYear === 'number') profile.targetYear = b.targetYear;
+      if (typeof b.targetExamDate === 'string') extProfile.targetExamDate = b.targetExamDate;
+      if (typeof b.targetCollege === 'string') extProfile.targetCollege = b.targetCollege;
+      if (typeof b.targetScoreOrPercentile === 'string') profile.targetScoreOrPercentile = b.targetScoreOrPercentile;
+      if (typeof b.targetPyqCount === 'number') extProfile.targetPyqCount = b.targetPyqCount;
+      if (typeof b.targetMockCount === 'number') extProfile.targetMockCount = b.targetMockCount;
+      saveDb(db);
+    }
+
+    const userProg = db.topicProgress[user.id] || {};
+    const targetExamDate = extProfile.targetExamDate || `${profile.targetYear}-01-25`;
+    const targetPyqCount = Math.max(10, extProfile.targetPyqCount ?? 1000);
+    const targetMockCount = Math.max(1, extProfile.targetMockCount ?? 25);
+    const daysRemaining = Math.max(0, Math.ceil((Date.parse(targetExamDate) - Date.now()) / 86400_000));
+
+    let totalTopics = 0;
+    let masteredTopics = 0;
+    let startedTopics = 0;
+    let revisionRequiredTopics = 0;
+
+    const subjectJourneys = syllabusData.subjects.map((s) => {
+      let sTotal = 0;
+      let sMastered = 0;
+      let sRev = 0;
+      let sAtt = 0;
+      let sCor = 0;
+      for (const c of s.chapters) {
+        for (const t of c.topics) {
+          sTotal += 1;
+          totalTopics += 1;
+          const p = userProg[t.id] as Record<string, unknown> | undefined;
+          const st = String(p?.status || 'NOT_STARTED');
+          if (st !== 'NOT_STARTED') startedTopics += 1;
+          if (st === 'MASTERED') {
+            sMastered += 1;
+            masteredTopics += 1;
+          }
+          if (st === 'REVISION_REQUIRED') {
+            sRev += 1;
+            revisionRequiredTopics += 1;
+          }
+          sAtt += Number(p?.questionsAttempted || 0);
+          sCor += Number(p?.correctAnswers || 0);
+        }
+      }
+      return {
+        id: s.id,
+        code: s.code,
+        name: s.name,
+        totalTopics: sTotal,
+        topicsMastered: sMastered,
+        topicsRemaining: Math.max(0, sTotal - sMastered),
+        pyqsSolved: sAtt,
+        accuracyPct: sAtt > 0 ? Math.round((sCor / sAtt) * 100) : 0,
+        revisionRequiredCount: sRev,
+        revisionStatus: sMastered === 0 && sAtt === 0 ? 'Not started' : sRev > 0 ? `${sRev} due` : 'Up to date',
+      };
+    });
+
+    const myAttempts = db.attempts.filter((a) => a.user_id === user.id);
+    const pyqsSolved = myAttempts.length;
+    const pyqsCorrect = myAttempts.filter((a) => Boolean(a.is_correct)).length;
+    const overallAccuracyPct = pyqsSolved > 0 ? Math.round((pyqsCorrect / pyqsSolved) * 100) : 0;
+    const focusHours = Number(
+      (db.sessions.filter((s) => s.user_id === user.id).reduce((a, b) => a + Number(b.duration_seconds), 0) / 3600).toFixed(1),
+    );
+    const mockTestsCompleted = db.goals.filter((g) => g.user_id === user.id && g.metric_type === 'MOCK_TESTS' && g.status === 'COMPLETED').length;
+    const activeRevisionGoals = db.goals.filter((g) => g.user_id === user.id && g.metric_type === 'CHAPTERS' && g.status === 'ACTIVE').length;
+    const revisionGoalsCompleted = db.goals.filter((g) => g.user_id === user.id && g.metric_type === 'CHAPTERS' && g.status === 'COMPLETED').length;
+
+    const syllabusMasteryPct = totalTopics > 0 ? Math.round((masteredTopics / totalTopics) * 100) : 0;
+    const pyqPracticePct = Math.min(100, Math.round((pyqsSolved / targetPyqCount) * 100));
+    const revisionCompletionPct = startedTopics === 0 ? 0 : Math.max(0, Math.round(((startedTopics - revisionRequiredTopics) / startedTopics) * 100));
+    const mockPrepPct = Math.min(100, Math.round((mockTestsCompleted / targetMockCount) * 100));
+    const overallPct = Math.round(syllabusMasteryPct * 0.4 + pyqPracticePct * 0.25 + revisionCompletionPct * 0.2 + mockPrepPct * 0.15);
+
+    const foundationTarget = Math.max(3, Math.ceil(totalTopics * 0.15));
+    const syllabusTarget = Math.max(1, Math.ceil(totalTopics * 0.8));
+    const revTarget = Math.max(1, Math.ceil(totalTopics * 0.5));
+
+    const stages = [
+      { key: 'FOUNDATION_BUILDING', step: 1, title: 'Foundation Building', requiredConditions: `Start ${foundationTarget} topics, log 5 study hours, or solve 25 PYQs`, progressPct: Math.min(100, Math.max(Math.round((startedTopics / foundationTarget) * 100), Math.round((focusHours / 5) * 100), Math.round((pyqsSolved / 25) * 100))), isComplete: startedTopics >= foundationTarget || focusHours >= 5 || pyqsSolved >= 25, remainingText: startedTopics >= foundationTarget || focusHours >= 5 || pyqsSolved >= 25 ? 'Completed' : `Start ${Math.max(0, foundationTarget - startedTopics)} more topics` },
+      { key: 'SYLLABUS_COMPLETION', step: 2, title: 'Syllabus Completion', requiredConditions: `Master ${syllabusTarget} of ${totalTopics} topics (80%)`, progressPct: Math.min(100, Math.round((masteredTopics / syllabusTarget) * 100)), isComplete: totalTopics > 0 && masteredTopics >= syllabusTarget, remainingText: masteredTopics >= syllabusTarget ? 'Completed' : `${Math.max(0, syllabusTarget - masteredTopics)} more topics to master` },
+      { key: 'PYQ_MASTERY', step: 3, title: 'PYQ Mastery', requiredConditions: `Solve ${targetPyqCount} PYQs with 65%+ accuracy`, progressPct: pyqPracticePct, isComplete: pyqsSolved >= targetPyqCount && overallAccuracyPct >= 65, remainingText: pyqsSolved >= targetPyqCount && overallAccuracyPct >= 65 ? 'Completed' : `${Math.max(0, targetPyqCount - pyqsSolved)} more PYQs remaining` },
+      { key: 'MOCK_PREPARATION', step: 4, title: 'Mock Test Preparation', requiredConditions: `Complete ${targetMockCount} mock test goals`, progressPct: mockPrepPct, isComplete: mockTestsCompleted >= targetMockCount, remainingText: mockTestsCompleted >= targetMockCount ? 'Completed' : `${Math.max(0, targetMockCount - mockTestsCompleted)} mock tests remaining` },
+      { key: 'REVISION_COMPLETION', step: 5, title: 'Revision Completion', requiredConditions: `Master ${revTarget}+ topics, clear revision flags & finish 1+ revision goal`, progressPct: masteredTopics === 0 ? 0 : Math.min(100, Math.round((masteredTopics / revTarget) * 100)), isComplete: masteredTopics >= revTarget && revisionRequiredTopics === 0 && revisionGoalsCompleted >= 1, remainingText: masteredTopics >= revTarget && revisionRequiredTopics === 0 && revisionGoalsCompleted >= 1 ? 'Completed' : `${Math.max(0, revTarget - masteredTopics)} topics & revision goals left` },
+      { key: 'FINAL_PREPARATION', step: 6, title: 'Final Preparation', requiredConditions: 'Reach 85%+ overall weighted preparation progress', progressPct: Math.min(100, Math.round((overallPct / 85) * 100)), isComplete: overallPct >= 85, remainingText: overallPct >= 85 ? 'Completed' : `${Math.max(0, 85 - overallPct)}% overall progress left` },
+      { key: 'JEE_EXAMINATION', step: 7, title: 'JEE Examination', requiredConditions: `Target exam date: ${targetExamDate}`, progressPct: daysRemaining === 0 ? 100 : overallPct, isComplete: daysRemaining === 0 && overallPct >= 85, remainingText: daysRemaining === 0 ? 'Exam day reached' : `${daysRemaining} days remaining` },
+    ];
+
+    let foundCurrent = false;
+    const milestones = stages.map((st, idx) => {
+      let status: 'COMPLETED' | 'CURRENT' | 'UPCOMING' = 'UPCOMING';
+      if (st.isComplete) status = 'COMPLETED';
+      else if (!foundCurrent) { status = 'CURRENT'; foundCurrent = true; }
+      return { ...st, status, completedAt: st.isComplete ? new Date().toISOString() : null, nextMilestoneTitle: stages[idx + 1]?.title ?? null };
+    });
+    const curStage = milestones.find((m) => m.status === 'CURRENT') ?? milestones[milestones.length - 1];
+
+    return {
+      destination: {
+        studentName: profile.fullName,
+        examTrack: profile.examTrack,
+        targetYear: profile.targetYear,
+        targetExamDate,
+        targetCollege: extProfile.targetCollege ?? '',
+        targetScoreOrPercentile: profile.targetScoreOrPercentile,
+        targetPyqCount,
+        targetMockCount,
+        daysRemaining,
+      },
+      overallProgress: {
+        overallPct,
+        breakdown: [
+          { label: 'Syllabus Mastery', weightPct: 40, scorePct: syllabusMasteryPct, detail: `${masteredTopics}/${totalTopics} topics` },
+          { label: 'PYQ Practice', weightPct: 25, scorePct: pyqPracticePct, detail: `${pyqsSolved}/${targetPyqCount} PYQs` },
+          { label: 'Revision Completion', weightPct: 20, scorePct: revisionCompletionPct, detail: `${revisionRequiredTopics} pending` },
+          { label: 'Mock Test Prep', weightPct: 15, scorePct: mockPrepPct, detail: `${mockTestsCompleted}/${targetMockCount} mocks` },
+        ],
+      },
+      milestones,
+      distanceLeft: {
+        topicsRemaining: Math.max(0, totalTopics - masteredTopics),
+        chaptersNeedingImprovement: 0,
+        pyqsRemaining: Math.max(0, targetPyqCount - pyqsSolved),
+        revisionsPending: revisionRequiredTopics + activeRevisionGoals,
+        mockTestsRemaining: Math.max(0, targetMockCount - mockTestsCompleted),
+        weakChaptersCount: 0,
+        weakChapters: [],
+        nextMilestoneSummary: `${curStage.title}: ${curStage.remainingText}`,
+      },
+      subjectJourneys,
+      personalMilestones: [
+        { id: 'ach-pyq-100', code: 'FIRST_100_PYQS', title: 'First 100 PYQs Solved', description: 'Solve 100 JEE previous-year questions.', category: 'PRACTICE', rarity: 'RARE', unlockCondition: 'Solve 100 PYQs', unlockedAt: pyqsSolved >= 100 ? new Date().toISOString() : null },
+        { id: 'ach-chapter-master-10', code: 'CHAPTER_MASTER_10', title: 'First 10 Mastered Topics', description: 'Master 10 syllabus topics.', category: 'MASTERY', rarity: 'EPIC', unlockCondition: 'Master 10 topics', unlockedAt: masteredTopics >= 10 ? new Date().toISOString() : null },
+        { id: 'ach-first-mock', code: 'FIRST_MOCK_TEST', title: 'First Full-Length Mock Test', description: 'Complete your first mock test goal.', category: 'MOCK', rarity: 'RARE', unlockCondition: 'Complete 1 mock test goal', unlockedAt: mockTestsCompleted >= 1 ? new Date().toISOString() : null },
+        { id: 'ach-focus-100h', code: 'FIRST_100_HOURS', title: 'First 100 Study Hours', description: 'Accumulate 100 hours of deep focus study.', category: 'FOCUS', rarity: 'LEGENDARY', unlockCondition: 'Log 100 study hours', unlockedAt: focusHours >= 100 ? new Date().toISOString() : null },
+      ],
+      recentTimeline: db.rewardEvents.filter((r) => r.user_id === user.id),
+      nextStep: {
+        title: masteredTopics < totalTopics ? 'Complete Your Next Syllabus Topic' : 'Practice Targeted PYQs',
+        reason: `You have mastered ${masteredTopics} of ${totalTopics} topics and solved ${pyqsSolved} PYQs.`,
+        actionLabel: masteredTopics < totalTopics ? 'Open Subjects' : 'Open PYQ Practice',
+        actionPath: masteredTopics < totalTopics ? '/syllabus' : '/pyq',
+      },
+      stats: { streakDays: profile.streakDays, longestStreak: profile.longestStreak, focusHours, pyqsSolved, overallAccuracyPct },
+    } as T;
+  }
+
   // Pro-gated endpoints
   if (!premium) {
     err(403, 'This feature requires a ₹99 Pro license. Upgrade in Settings & License.', 'PREMIUM_REQUIRED');
@@ -734,6 +895,20 @@ export async function handleLocalApi<T>(
       dailyTrend: [],
       recommendations: ['Start a focus session or complete a syllabus topic to build your analytics.'],
     } as T;
+  }
+
+  if (cleanPath.startsWith('/workspace')) {
+    return handleWorkspaceFallback(
+      cleanPath,
+      method,
+      body,
+      user.id,
+      (db.topicProgress[user.id] ?? {}) as Record<string, { status?: string }>,
+    ) as T;
+  }
+
+  if (cleanPath.startsWith('/intelligence')) {
+    return handleIntelligenceFallback(cleanPath, method, body, user.id, db, () => saveDb(db)) as T;
   }
 
   return {} as T;

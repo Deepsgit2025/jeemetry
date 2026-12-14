@@ -156,6 +156,43 @@ export function evaluateAchievements(userId: string): RewardResult['unlockedAchi
       .get(userId) as { cnt: number }
   ).cnt;
 
+  const mockGoalsCompleted = (
+    db
+      .prepare(
+        `SELECT COUNT(*) as cnt FROM goals WHERE user_id = ? AND metric_type = 'MOCK_TESTS' AND status = 'COMPLETED'`,
+      )
+      .get(userId) as { cnt: number }
+  ).cnt;
+
+  const revisionCompleted = (
+    db
+      .prepare(
+        `SELECT COUNT(*) as cnt FROM goals WHERE user_id = ? AND metric_type = 'CHAPTERS' AND status = 'COMPLETED'`,
+      )
+      .get(userId) as { cnt: number }
+  ).cnt;
+
+  const highAccChapterCount = (
+    db
+      .prepare(
+        `SELECT COUNT(*) as cnt FROM (
+           SELECT c.id,
+                  COALESCE(SUM(utp.questions_attempted), 0) as att,
+                  COALESCE(SUM(utp.correct_answers), 0) as cor
+           FROM chapters c
+           JOIN topics t ON t.chapter_id = c.id
+           JOIN user_topic_progress utp ON utp.topic_id = t.id AND utp.user_id = ?
+           GROUP BY c.id
+           HAVING att >= 10 AND (cor * 1.0 / att) >= 0.9
+         )`,
+      )
+      .get(userId) as { cnt: number }
+  ).cnt;
+
+  const totalTopicsCount = (
+    db.prepare(`SELECT COUNT(*) as cnt FROM topics`).get() as { cnt: number }
+  ).cnt;
+
   const conditions: Record<string, boolean> = {
     FIRST_STEP: completedTasks >= 1,
     FIRST_TOPIC_MASTERED: masteredCount >= 1,
@@ -171,6 +208,12 @@ export function evaluateAchievements(userId: string): RewardResult['unlockedAchi
     CHAPTER_MASTER: chapterMastered >= 1,
     CHAPTER_MASTER_10: masteredCount >= 10,
     CUSTOM_LEGEND: completedTasks >= 50,
+    FIRST_100_PYQS: attemptCount >= 100,
+    FIRST_100_HOURS: focusSeconds >= 100 * 3600,
+    FIRST_MOCK_TEST: mockGoalsCompleted >= 1,
+    FIRST_COMPLETE_REVISION: revisionCompleted >= 1,
+    FIRST_90_ACCURACY_CHAPTER: highAccChapterCount >= 1,
+    ALL_SYLLABUS_COMPLETE: totalTopicsCount > 0 && masteredCount >= totalTopicsCount,
   };
 
   const allAchievements = db

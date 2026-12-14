@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 
@@ -74,14 +74,16 @@ export function AnimatedProgressBar({
   value,
   color = 'var(--accent-primary)',
   height = 8,
+  style,
 }: {
   value: number;
   color?: string;
   height?: number;
+  style?: CSSProperties;
 }) {
   const clamped = Math.max(0, Math.min(100, value));
   return (
-    <div className="clay-progress-track" style={{ height }}>
+    <div className="clay-progress-track" style={{ height, ...style }}>
       <motion.div
         className="clay-progress-fill"
         initial={{ width: 0 }}
@@ -99,12 +101,14 @@ export function ResponsiveModal({
   title,
   children,
   maxWidth = 500,
+  ariaLabel,
 }: {
   open: boolean;
   onClose: () => void;
   title?: string;
   children: ReactNode;
   maxWidth?: number;
+  ariaLabel?: string;
 }) {
   const reduced = useReducedMotion();
 
@@ -129,6 +133,7 @@ export function ResponsiveModal({
           onClick={onClose}
           role="dialog"
           aria-modal="true"
+          aria-label={ariaLabel || title || 'Dialog'}
         >
           <motion.div
             className="modal-panel"

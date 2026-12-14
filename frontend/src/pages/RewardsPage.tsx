@@ -1,234 +1,152 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  Award,
+  ArrowRight,
+  BookOpen,
+  Calendar,
   CheckCircle2,
-  Coins,
+  Circle,
   Compass,
+  Edit3,
+  Flag,
   Flame,
-  Layers,
   Lock,
-  Palette,
-  Shield,
-  Sparkles,
+  MapPin,
   Target,
-  Trophy,
-  Zap,
+  TrendingUp,
 } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
+import { ProgressRing } from '../components/ui/ProgressRing';
 import {
   AnimatedNumber,
   AnimatedProgressBar,
   ResponsiveModal,
 } from '../components/ui/MotionPrimitives';
 
-interface Achievement {
-  id: string;
-  code: string;
-  title: string;
-  description: string;
-  category: string;
-  rarity: 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
-  unlockCondition: string;
-  xpReward: number;
-  coinsReward: number;
-  unlockedAt: string | null;
-}
-
-interface RewardsResponse {
-  xp: number;
-  coins: number;
-  streakDays: number;
-  longestStreak: number;
-  profileTheme: string;
-  themes: Array<{ id: string; label: string; minXp: number; unlocked: boolean }>;
-  profileStats: {
-    tasksCompleted: number;
-    challengesCompleted: number;
-    totalFocusHours: number;
-    badgesEarned: number;
-    totalBadges: number;
-    monthlyConsistencyPct: number;
+interface JourneyResponse {
+  destination: {
+    studentName: string;
+    examTrack: 'JEE_MAIN' | 'JEE_MAIN_ADVANCED';
+    targetYear: number;
+    targetExamDate: string;
+    targetCollege: string;
+    targetScoreOrPercentile: string;
+    targetPyqCount: number;
+    targetMockCount: number;
+    daysRemaining: number;
   };
-  history: Array<{
+  overallProgress: {
+    overallPct: number;
+    breakdown: Array<{
+      label: string;
+      weightPct: number;
+      scorePct: number;
+      detail: string;
+    }>;
+  };
+  milestones: Array<{
+    key: string;
+    step: number;
+    title: string;
+    requiredConditions: string;
+    progressPct: number;
+    status: 'COMPLETED' | 'CURRENT' | 'UPCOMING';
+    completedAt: string | null;
+    remainingText: string;
+    nextMilestoneTitle: string | null;
+  }>;
+  distanceLeft: {
+    topicsRemaining: number;
+    chaptersNeedingImprovement: number;
+    pyqsRemaining: number;
+    revisionsPending: number;
+    mockTestsRemaining: number;
+    weakChaptersCount: number;
+    weakChapters: Array<{
+      id: string;
+      name: string;
+      subjectCode: string;
+      accuracyPct: number;
+      attempted: number;
+    }>;
+    nextMilestoneSummary: string;
+  };
+  subjectJourneys: Array<{
+    id: string;
+    code: string;
+    name: string;
+    totalTopics: number;
+    topicsMastered: number;
+    topicsRemaining: number;
+    pyqsSolved: number;
+    accuracyPct: number;
+    revisionRequiredCount: number;
+    revisionStatus: string;
+  }>;
+  personalMilestones: Array<{
+    id: string;
+    code: string;
+    title: string;
+    description: string;
+    category: string;
+    rarity: string;
+    unlockCondition: string;
+    unlockedAt: string | null;
+  }>;
+  recentTimeline: Array<{
     id: string;
     event_type: string;
     title: string;
     description: string;
-    xp_delta: number;
-    coins_delta: number;
     created_at: string;
   }>;
-  achievements: Achievement[];
-}
-
-const RARITY_TONE: Record<string, 'neutral' | 'violet' | 'mint' | 'gold'> = {
-  COMMON: 'neutral',
-  RARE: 'mint',
-  EPIC: 'violet',
-  LEGENDARY: 'gold',
-};
-
-const MEDALLION_STYLE: Record<
-  Achievement['rarity'],
-  { bg: string; ring: string; fg: string; label: string }
-> = {
-  COMMON: {
-    bg: 'linear-gradient(145deg, #F1F2F0 0%, #DFE2DD 100%)',
-    ring: '#CED3CD',
-    fg: '#4B524D',
-    label: 'Brushed Pewter',
-  },
-  RARE: {
-    bg: 'linear-gradient(145deg, #E8EDE9 0%, #C8D7CC 100%)',
-    ring: '#9BB1A2',
-    fg: '#3C5644',
-    label: 'Sage Enamel',
-  },
-  EPIC: {
-    bg: 'linear-gradient(145deg, #EAEEF0 0%, #CCD6DB 100%)',
-    ring: '#93A5AF',
-    fg: '#3B4D57',
-    label: 'Slate Alloy',
-  },
-  LEGENDARY: {
-    bg: 'linear-gradient(145deg, #F6EFE6 0%, #E7D4B6 100%)',
-    ring: '#C5A477',
-    fg: '#7A5B32',
-    label: 'Antique Gold',
-  },
-};
-
-const CELEBRATED_KEY = 'jee_celebrated_badges_v1';
-
-function getCategoryIcon(category: string) {
-  const c = category.toLowerCase();
-  if (c.includes('consist') || c.includes('streak')) return Flame;
-  if (c.includes('topic') || c.includes('chapter')) return Layers;
-  if (c.includes('pyq') || c.includes('question')) return Target;
-  if (c.includes('accur') || c.includes('perf')) return Zap;
-  if (c.includes('revis')) return Compass;
-  if (c.includes('mock')) return Shield;
-  return Trophy;
-}
-
-function estimateProgress(ach: Achievement, data: RewardsResponse): { pct: number; detail: string } {
-  if (ach.unlockedAt) {
-    return { pct: 100, detail: 'Requirement completed' };
-  }
-  const text = `${ach.code} ${ach.title} ${ach.unlockCondition}`.toLowerCase();
-  const numMatch = ach.unlockCondition.match(/\d+/);
-  const target = numMatch ? Number(numMatch[0]) : 1;
-
-  if (text.includes('streak') || text.includes('consecutive')) {
-    const cur = Math.min(target, data.streakDays);
-    return {
-      pct: Math.round((cur / Math.max(1, target)) * 100),
-      detail: `${cur} / ${target} days`,
-    };
-  }
-  if (text.includes('focus') || text.includes('hour')) {
-    const cur = Math.min(target, Math.round(data.profileStats.totalFocusHours));
-    return {
-      pct: Math.round((cur / Math.max(1, target)) * 100),
-      detail: `${cur} / ${target} focus hrs`,
-    };
-  }
-  if (text.includes('challenge')) {
-    const cur = Math.min(target, data.profileStats.challengesCompleted);
-    return {
-      pct: Math.round((cur / Math.max(1, target)) * 100),
-      detail: `${cur} / ${target} challenges`,
-    };
-  }
-  if (text.includes('task') || text.includes('first step')) {
-    const cur = Math.min(target, data.profileStats.tasksCompleted);
-    return {
-      pct: Math.round((cur / Math.max(1, target)) * 100),
-      detail: `${cur} / ${target} tasks`,
-    };
-  }
-  if (text.includes('xp')) {
-    const cur = Math.min(target, data.xp);
-    return {
-      pct: Math.round((cur / Math.max(1, target)) * 100),
-      detail: `${cur} / ${target} XP`,
-    };
-  }
-  return { pct: 0, detail: ach.unlockCondition };
-}
-
-function BadgeMedallion({
-  achievement,
-  size = 54,
-  unlocked,
-}: {
-  achievement: Achievement;
-  size?: number;
-  unlocked: boolean;
-}) {
-  const Icon = getCategoryIcon(achievement.category);
-  const style = MEDALLION_STYLE[achievement.rarity] ?? MEDALLION_STYLE.COMMON;
-
-  return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        borderRadius: Math.round(size * 0.3),
-        background: unlocked ? style.bg : 'var(--bg-inset)',
-        border: `1.5px solid ${unlocked ? style.ring : 'var(--border-subtle)'}`,
-        color: unlocked ? style.fg : 'var(--text-muted)',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        boxShadow: unlocked
-          ? 'inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 12px rgba(52, 57, 54, 0.08)'
-          : 'none',
-        flexShrink: 0,
-        position: 'relative',
-      }}
-    >
-      <Icon size={Math.round(size * 0.44)} strokeWidth={1.75} />
-    </div>
-  );
+  nextStep: {
+    title: string;
+    reason: string;
+    actionLabel: string;
+    actionPath: string;
+  };
+  stats: {
+    streakDays: number;
+    longestStreak: number;
+    focusHours: number;
+    pyqsSolved: number;
+    overallAccuracyPct: number;
+  };
 }
 
 export function RewardsPage() {
-  const reduced = useReducedMotion();
-  const [data, setData] = useState<RewardsResponse | null>(null);
+  const [data, setData] = useState<JourneyResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [themeMsg, setThemeMsg] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
-  const [selectedBadge, setSelectedBadge] = useState<Achievement | null>(null);
-  const [celebratingBadge, setCelebratingBadge] = useState<Achievement | null>(null);
+  const [showAllTimeline, setShowAllTimeline] = useState(false);
+  const [showTargetModal, setShowTargetModal] = useState(false);
+  const [savingTarget, setSavingTarget] = useState(false);
+  const [targetError, setTargetError] = useState('');
+
+  // Target editor form state
+  const [examTrack, setExamTrack] = useState<'JEE_MAIN' | 'JEE_MAIN_ADVANCED'>('JEE_MAIN_ADVANCED');
+  const [targetExamDate, setTargetExamDate] = useState('');
+  const [targetCollege, setTargetCollege] = useState('');
+  const [targetScoreOrPercentile, setTargetScoreOrPercentile] = useState('');
+  const [targetPyqCount, setTargetPyqCount] = useState(1000);
+  const [targetMockCount, setTargetMockCount] = useState(25);
 
   const load = useCallback(async () => {
-    const res = await apiFetch<RewardsResponse>('/rewards');
-    setData(res);
-    setLoading(false);
-
-    // One-time celebration for newly unlocked badges (never replays on refresh)
+    setLoading(true);
     try {
-      const seenRaw = localStorage.getItem(CELEBRATED_KEY);
-      const seen: string[] = seenRaw ? (JSON.parse(seenRaw) as string[]) : [];
-      const newlyUnlocked = res.achievements.filter(
-        (a) => a.unlockedAt && !seen.includes(a.id),
-      );
-      if (newlyUnlocked.length > 0) {
-        if (seenRaw !== null) {
-          setCelebratingBadge(newlyUnlocked[0]);
-        }
-        const updated = Array.from(
-          new Set([...seen, ...res.achievements.filter((a) => a.unlockedAt).map((a) => a.id)]),
-        );
-        localStorage.setItem(CELEBRATED_KEY, JSON.stringify(updated));
-      }
-    } catch {
-      // Ignore storage failures
+      const res = await apiFetch<JourneyResponse>('/rewards/journey');
+      setData(res);
+      setExamTrack(res.destination.examTrack);
+      setTargetExamDate(res.destination.targetExamDate);
+      setTargetCollege(res.destination.targetCollege);
+      setTargetScoreOrPercentile(res.destination.targetScoreOrPercentile);
+      setTargetPyqCount(res.destination.targetPyqCount);
+      setTargetMockCount(res.destination.targetMockCount);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -236,499 +154,703 @@ export function RewardsPage() {
     void load();
   }, [load]);
 
-  const selectTheme = async (themeId: string) => {
-    setThemeMsg('');
+  const handleSaveTarget = async (e: FormEvent) => {
+    e.preventDefault();
+    setSavingTarget(true);
+    setTargetError('');
     try {
-      await apiFetch('/rewards/theme', {
+      const yearFromDate = Number(targetExamDate.slice(0, 4));
+      const updated = await apiFetch<JourneyResponse>('/rewards/journey-target', {
         method: 'PATCH',
-        body: JSON.stringify({ theme: themeId }),
+        body: JSON.stringify({
+          examTrack,
+          targetYear: Number.isFinite(yearFromDate) && yearFromDate >= 2025 ? yearFromDate : undefined,
+          targetExamDate,
+          targetCollege: targetCollege.trim(),
+          targetScoreOrPercentile: targetScoreOrPercentile.trim() || '99+ percentile',
+          targetPyqCount: Math.max(10, Number(targetPyqCount) || 1000),
+          targetMockCount: Math.max(1, Number(targetMockCount) || 25),
+        }),
       });
-      setThemeMsg(`Profile appearance updated to ${themeId}.`);
-      await load();
+      setData(updated);
+      setShowTargetModal(false);
     } catch (err) {
-      setThemeMsg(err instanceof Error ? err.message : 'Theme locked');
+      setTargetError(err instanceof Error ? err.message : 'Unable to save target settings');
+    } finally {
+      setSavingTarget(false);
     }
   };
 
-  const categories = useMemo(() => {
-    if (!data) return ['ALL'];
-    const set = new Set<string>(data.achievements.map((a) => a.category));
-    return ['ALL', ...Array.from(set)];
-  }, [data]);
-
-  const filteredAchievements = useMemo(() => {
-    if (!data) return [];
-    if (selectedCategory === 'ALL') return data.achievements;
-    return data.achievements.filter((a) => a.category === selectedCategory);
-  }, [data, selectedCategory]);
-
-  const featuredAchievement = useMemo(() => {
-    if (!data || data.achievements.length === 0) return null;
-    const locked = data.achievements
-      .filter((a) => !a.unlockedAt)
-      .map((a) => ({ ach: a, prog: estimateProgress(a, data) }))
-      .sort((a, b) => b.prog.pct - a.prog.pct);
-    if (locked.length > 0) return locked[0].ach;
-    return data.achievements[0];
-  }, [data]);
-
-  const recentUnlocked = useMemo(() => {
-    if (!data) return [];
-    return data.achievements
-      .filter((a) => Boolean(a.unlockedAt))
-      .sort((a, b) => new Date(b.unlockedAt!).getTime() - new Date(a.unlockedAt!).getTime())
-      .slice(0, 6);
-  }, [data]);
+  const unlockedMilestones = useMemo(
+    () => (data?.personalMilestones ?? []).filter((m) => Boolean(m.unlockedAt)),
+    [data],
+  );
+  const nextUpcomingAchievement = useMemo(
+    () => (data?.personalMilestones ?? []).find((m) => !m.unlockedAt) ?? null,
+    [data],
+  );
 
   if (loading || !data) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div className="clay-card" style={{ height: 140, opacity: 0.6 }} />
-        <div className="clay-card" style={{ height: 220, opacity: 0.5 }} />
+      <div style={{ color: 'var(--text-secondary)', padding: '32px 0' }}>
+        Loading your JEE journey...
       </div>
     );
   }
 
-  const level = Math.floor(data.xp / 250) + 1;
-  const levelProgress = Math.round(((data.xp % 250) / 250) * 100);
-  const featuredProgress = featuredAchievement ? estimateProgress(featuredAchievement, data) : null;
+  const timelineItems = showAllTimeline
+    ? data.recentTimeline
+    : data.recentTimeline.slice(0, 7);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1 style={{ fontSize: 27, fontWeight: 800 }}>Achievements &amp; Rewards</h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
-          Meaningful milestones calculated from your real study consistency, topics, and accuracy.
-        </p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      {/* 1. Section Identity */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          flexWrap: 'wrap',
+          gap: 14,
+        }}
+      >
+        <div>
+          <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>
+            MY JEE JOURNEY
+          </h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
+            Every step brings you closer.
+          </p>
+        </div>
+
+        <ClayButton variant="ghost" onClick={() => setShowTargetModal(true)}>
+          <Edit3 size={15} /> Edit Target
+        </ClayButton>
       </div>
 
-      {/* One-time milestone celebration banner */}
-      {celebratingBadge && (
-        <motion.div
-          initial={reduced ? false : { opacity: 0, y: -10, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="clay-card"
+      {/* 2. Destination Header & 4. Overall Preparation Progress */}
+      <ClayCard>
+        <div
           style={{
-            padding: 18,
-            background: 'var(--bg-terracotta-soft)',
-            borderColor: 'var(--badge-terracotta-border)',
-            display: 'flex',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: 22,
             alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 14,
-            flexWrap: 'wrap',
-            position: 'relative',
-            overflow: 'hidden',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <BadgeMedallion achievement={celebratingBadge} size={52} unlocked />
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--badge-terracotta-fg)' }}>
-                <Sparkles size={14} /> NEW MILESTONE UNLOCKED
-              </div>
-              <div style={{ fontSize: 17, fontWeight: 800, marginTop: 2 }}>{celebratingBadge.title}</div>
-              <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                +{celebratingBadge.xpReward} XP &middot; +{celebratingBadge.coinsReward} Coins added to your balance
-              </div>
-            </div>
-          </div>
-          <ClayButton variant="ghost" onClick={() => setCelebratingBadge(null)}>
-            Dismiss
-          </ClayButton>
-        </motion.div>
-      )}
-
-      {/* Personal Progress Summary + Featured Achievement */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 16 }}>
-        <ClayCard spotlight>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 14 }}>
-            <div>
-              <ClayBadge tone="gold">Level {level} Scholar &middot; {data.profileTheme}</ClayBadge>
-              <div style={{ fontSize: 19, fontWeight: 800, marginTop: 8 }}>Preparation Standing</div>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div className="mono" style={{ fontSize: 21, fontWeight: 800, color: 'var(--accent-gold)' }}>
-                <AnimatedNumber value={data.xp} suffix=" XP" />
-              </div>
-              <div className="mono" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                <AnimatedNumber value={data.coins} suffix=" Coins" />
-              </div>
-            </div>
-          </div>
-
-          <div style={{ marginBottom: 14 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 5 }}>
-              <span>Level {level} Progress</span>
-              <span className="mono">{levelProgress}%</span>
-            </div>
-            <AnimatedProgressBar value={levelProgress} color="var(--accent-primary)" height={7} />
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-            <div className="clay-inset" style={{ padding: '10px 12px' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Tasks</div>
-              <div className="mono" style={{ fontSize: 18, fontWeight: 800 }}>
-                <AnimatedNumber value={data.profileStats.tasksCompleted} />
-              </div>
-            </div>
-            <div className="clay-inset" style={{ padding: '10px 12px' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Focus</div>
-              <div className="mono" style={{ fontSize: 18, fontWeight: 800 }}>
-                <AnimatedNumber value={data.profileStats.totalFocusHours} decimals={1} suffix="h" />
-              </div>
-            </div>
-            <div className="clay-inset" style={{ padding: '10px 12px' }}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Badges</div>
-              <div className="mono" style={{ fontSize: 18, fontWeight: 800, color: 'var(--accent-mint)' }}>
-                {data.profileStats.badgesEarned}/{data.profileStats.totalBadges}
-              </div>
-            </div>
-          </div>
-
-          <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-soft)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, marginBottom: 8, color: 'var(--text-secondary)' }}>
-              <Palette size={14} color="var(--accent-primary)" /> Profile Frame
-            </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {data.themes.map((t) => (
-                <ClayButton
-                  key={t.id}
-                  variant={data.profileTheme === t.id ? 'primary' : 'ghost'}
-                  disabled={!t.unlocked}
-                  onClick={() => void selectTheme(t.id)}
-                  style={{ padding: '6px 11px', fontSize: 12 }}
-                >
-                  {t.label} {!t.unlocked && `(${t.minXp} XP)`}
-                </ClayButton>
-              ))}
-            </div>
-            {themeMsg && <div style={{ fontSize: 12, color: 'var(--accent-mint)', marginTop: 6 }}>{themeMsg}</div>}
-          </div>
-        </ClayCard>
-
-        {/* Featured Achievement */}
-        {featuredAchievement && featuredProgress && (
-          <ClayCard
-            spotlight
-            interactive
-            onClick={() => setSelectedBadge(featuredAchievement)}
-            style={{
-              cursor: 'pointer',
-              background: 'var(--bg-elevated)',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                <ClayBadge tone="gold">
-                  {featuredAchievement.unlockedAt ? 'Featured Milestone' : 'Next Milestone'}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <ClayBadge tone="gold">
+                <Flag size={12} />{' '}
+                {data.destination.examTrack === 'JEE_MAIN_ADVANCED'
+                  ? 'JEE Main + Advanced'
+                  : 'JEE Main'}
+              </ClayBadge>
+              {data.destination.targetCollege && (
+                <ClayBadge tone="sage">
+                  <MapPin size={12} /> {data.destination.targetCollege}
                 </ClayBadge>
-                <span className="mono" style={{ fontSize: 12, color: 'var(--accent-gold)', fontWeight: 700 }}>
-                  +{featuredAchievement.xpReward} XP &middot; +{featuredAchievement.coinsReward} C
-                </span>
+              )}
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                gap: 12,
+              }}
+            >
+              <div className="clay-inset" style={{ padding: 12 }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                  Target Date
+                </div>
+                <div style={{ fontSize: 15, fontWeight: 600, marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Calendar size={14} color="var(--accent-sage)" />
+                  {data.destination.targetExamDate}
+                </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                <motion.div
-                  animate={reduced ? undefined : { y: [0, -4, 0] }}
-                  transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-                >
-                  <BadgeMedallion
-                    achievement={featuredAchievement}
-                    size={68}
-                    unlocked={Boolean(featuredAchievement.unlockedAt)}
-                  />
-                </motion.div>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 19, fontWeight: 800 }}>{featuredAchievement.title}</div>
-                  <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
-                    {featuredAchievement.description}
-                  </p>
+              <div className="clay-inset" style={{ padding: 12 }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                  Days Remaining
+                </div>
+                <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: 'var(--accent-gold)', marginTop: 2 }}>
+                  <AnimatedNumber value={data.destination.daysRemaining} />d
+                </div>
+              </div>
+
+              <div className="clay-inset" style={{ padding: 12 }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                  Target Score / Rank
+                </div>
+                <div style={{ fontSize: 15, fontWeight: 600, marginTop: 4 }}>
+                  {data.destination.targetScoreOrPercentile}
                 </div>
               </div>
             </div>
 
-            <div style={{ marginTop: 18 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
-                <span style={{ color: 'var(--text-secondary)' }}>{featuredAchievement.unlockCondition}</span>
-                <span className="mono" style={{ fontWeight: 700, color: 'var(--accent-primary)' }}>
-                  {featuredProgress.detail}
-                </span>
-              </div>
-              <AnimatedProgressBar
-                value={featuredProgress.pct}
-                color={featuredAchievement.unlockedAt ? 'var(--accent-mint)' : 'var(--accent-gold)'}
-                height={9}
-              />
-            </div>
-          </ClayCard>
-        )}
-      </div>
-
-      {/* Achievement Showcase with Category Filters */}
-      <ClayCard>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Trophy size={19} color="var(--accent-gold)" />
-            <h2 style={{ fontSize: 18, fontWeight: 700 }}>Achievement Showcase</h2>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              Preparation progress measures your tracked syllabus mastery, PYQ practice, revision status,
+              and mock targets. It reflects study readiness—not a guarantee of IIT admission or rank.
+            </p>
           </div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {categories.map((cat) => {
-              const active = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  style={{
-                    padding: '6px 12px',
-                    borderRadius: 999,
-                    border: active ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
-                    background: active ? 'var(--bg-sage-soft)' : 'var(--bg-inset)',
-                    color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    fontSize: 12,
-                    fontWeight: active ? 600 : 500,
-                    cursor: 'pointer',
-                    transition: 'all 150ms ease',
-                  }}
-                >
-                  {cat === 'ALL' ? 'All Categories' : cat}
-                </button>
-              );
-            })}
+
+          <div
+            className="clay-inset"
+            style={{
+              padding: 18,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 18,
+              flexWrap: 'wrap',
+            }}
+          >
+            <ProgressRing
+              value={data.overallProgress.overallPct}
+              size={104}
+              strokeWidth={9}
+              color="var(--accent-sage)"
+              label={`${data.overallProgress.overallPct}%`}
+              sublabel="Prepared"
+            />
+            <div style={{ flex: 1, minWidth: 180, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
+                Transparent Progress Breakdown
+              </div>
+              {data.overallProgress.breakdown.map((b) => (
+                <div key={b.label}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      {b.label} ({b.weightPct}%)
+                    </span>
+                    <span className="mono" style={{ color: 'var(--text-primary)' }}>
+                      {b.scorePct}% · {b.detail}
+                    </span>
+                  </div>
+                  <AnimatedProgressBar
+                    value={b.scorePct}
+                    color={b.scorePct >= 70 ? 'var(--accent-sage)' : 'var(--accent-gold)'}
+                    height={5}
+                    style={{ marginTop: 4 }}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+      </ClayCard>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(255px, 1fr))', gap: 12 }}>
-          {filteredAchievements.map((ach, idx) => {
-            const unlocked = Boolean(ach.unlockedAt);
-            const prog = estimateProgress(ach, data);
+      {/* 5. Distance Left + Next Milestone Callout */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <h2 style={{ fontSize: 19, fontWeight: 600 }}>Distance Left</h2>
+          <ClayBadge tone="gold">{data.distanceLeft.nextMilestoneSummary}</ClayBadge>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
+            gap: 12,
+          }}
+        >
+          {[
+            { label: 'Topics Remaining', value: data.distanceLeft.topicsRemaining, sub: 'To master' },
+            { label: 'Chapters to Improve', value: data.distanceLeft.chaptersNeedingImprovement, sub: 'Below 50% or low accuracy' },
+            { label: 'PYQs Remaining', value: data.distanceLeft.pyqsRemaining, sub: `Target: ${data.destination.targetPyqCount}` },
+            { label: 'Revisions Pending', value: data.distanceLeft.revisionsPending, sub: 'Flagged topics & goals' },
+            { label: 'Mock Tests Left', value: data.distanceLeft.mockTestsRemaining, sub: `Target: ${data.destination.targetMockCount}` },
+            { label: 'Weak Chapters', value: data.distanceLeft.weakChaptersCount, sub: 'Accuracy < 60%' },
+          ].map((item) => (
+            <ClayCard key={item.label} style={{ padding: 16 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{item.label}</div>
+              <div className="mono" style={{ fontSize: 26, fontWeight: 700, marginTop: 6, color: 'var(--text-primary)' }}>
+                <AnimatedNumber value={item.value} />
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{item.sub}</div>
+            </ClayCard>
+          ))}
+        </div>
+      </div>
+
+      {/* 3. Visual Journey Map (7 Milestones) */}
+      <ClayCard>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
+          <div>
+            <h2 style={{ fontSize: 19, fontWeight: 600 }}>The Road to JEE — Milestone Map</h2>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
+              Your current stage is highlighted below based on verified preparation records.
+            </p>
+          </div>
+          <span className="mono" style={{ fontSize: 12, color: 'var(--accent-sage)' }}>
+            {data.milestones.filter((m) => m.status === 'COMPLETED').length} / {data.milestones.length} stages reached
+          </span>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+          {data.milestones.map((m, idx) => {
+            const isLast = idx === data.milestones.length - 1;
+            const isCurrent = m.status === 'CURRENT';
+            const isDone = m.status === 'COMPLETED';
             return (
-              <motion.button
-                key={ach.id}
-                type="button"
-                onClick={() => setSelectedBadge(ach)}
-                initial={reduced ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, delay: Math.min(idx * 0.03, 0.24) }}
-                whileHover={reduced ? undefined : { y: -3, scale: 1.01 }}
-                whileTap={reduced ? undefined : { scale: 0.985 }}
-                className={`badge-shine ${unlocked ? 'clay-card' : 'clay-inset'}`}
+              <div
+                key={m.key}
                 style={{
-                  textAlign: 'left',
-                  padding: 16,
-                  cursor: 'pointer',
-                  opacity: unlocked ? 1 : 0.78,
-                  border: unlocked ? '1px solid var(--border-highlight)' : '1px solid var(--border-subtle)',
                   display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
+                  gap: 14,
+                  alignItems: 'stretch',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-                  <BadgeMedallion achievement={ach} size={46} unlocked={unlocked} />
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <ClayBadge tone={RARITY_TONE[ach.rarity] ?? 'neutral'}>{ach.rarity}</ClayBadge>
-                    {unlocked ? (
-                      <CheckCircle2 size={16} color="var(--accent-mint)" />
-                    ) : (
-                      <Lock size={14} color="var(--text-muted)" />
+                {/* Connector column */}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 28, flexShrink: 0 }}>
+                  <div
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: isDone
+                        ? 'var(--accent-sage)'
+                        : isCurrent
+                          ? 'var(--accent-gold)'
+                          : 'var(--bg-inset)',
+                      color: isDone || isCurrent ? '#17221E' : 'var(--text-muted)',
+                      border: isCurrent
+                        ? '2px solid var(--accent-gold)'
+                        : '1px solid var(--border-subtle)',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {isDone ? <CheckCircle2 size={16} /> : isCurrent ? <Compass size={15} /> : <Circle size={13} />}
+                  </div>
+                  {!isLast && (
+                    <div
+                      style={{
+                        width: 2,
+                        flex: 1,
+                        minHeight: 20,
+                        background: isDone ? 'var(--accent-sage)' : 'var(--border-subtle)',
+                        margin: '4px 0',
+                      }}
+                    />
+                  )}
+                </div>
+
+                {/* Milestone card */}
+                <div
+                  style={{
+                    flex: 1,
+                    marginBottom: isLast ? 0 : 12,
+                    padding: '14px 16px',
+                    borderRadius: 14,
+                    background: isCurrent ? 'var(--bg-elevated)' : 'var(--bg-inset)',
+                    border: isCurrent
+                      ? '1px solid var(--accent-gold)'
+                      : '1px solid var(--border-subtle)',
+                    opacity: m.status === 'UPCOMING' ? 0.78 : 1,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                        0{m.step}
+                      </span>
+                      <span style={{ fontSize: 15, fontWeight: 600 }}>{m.title}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      {isDone && m.completedAt && (
+                        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                          Completed {new Date(m.completedAt).toLocaleDateString()}
+                        </span>
+                      )}
+                      <ClayBadge tone={isDone ? 'mint' : isCurrent ? 'gold' : 'neutral'}>
+                        {isDone ? 'Completed' : isCurrent ? 'Current Stage' : 'Upcoming'}
+                      </ClayBadge>
+                    </div>
+                  </div>
+
+                  <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
+                    {m.requiredConditions}
+                  </p>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
+                    <div style={{ flex: 1 }}>
+                      <AnimatedProgressBar
+                        value={m.progressPct}
+                        color={isDone ? 'var(--accent-sage)' : isCurrent ? 'var(--accent-gold)' : 'var(--text-muted)'}
+                        height={6}
+                      />
+                    </div>
+                    <span className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)', minWidth: 38, textAlign: 'right' }}>
+                      {m.progressPct}%
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 8, fontSize: 12 }}>
+                    <span style={{ color: isCurrent ? 'var(--accent-gold)' : 'var(--text-muted)' }}>
+                      {m.remainingText}
+                    </span>
+                    {m.nextMilestoneTitle && (
+                      <span style={{ color: 'var(--text-muted)' }}>
+                        Next: {m.nextMilestoneTitle}
+                      </span>
                     )}
                   </div>
                 </div>
-
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--text-primary)' }}>{ach.title}</div>
-                  <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 3, lineHeight: 1.45 }}>
-                    {ach.description}
-                  </p>
-                </div>
-
-                <div style={{ marginTop: 'auto' }}>
-                  {!unlocked && (
-                    <div style={{ marginBottom: 8 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>
-                        <span>{ach.unlockCondition}</span>
-                        <span className="mono">{prog.pct}%</span>
-                      </div>
-                      <AnimatedProgressBar value={prog.pct} color="var(--accent-primary)" height={5} />
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11 }}>
-                    <span style={{ color: 'var(--text-muted)' }}>
-                      {unlocked
-                        ? `Unlocked ${new Date(ach.unlockedAt!).toLocaleDateString()}`
-                        : ach.category}
-                    </span>
-                    <span className="mono" style={{ color: 'var(--accent-gold)', fontWeight: 700 }}>
-                      +{ach.xpReward} XP &middot; +{ach.coinsReward} C
-                    </span>
-                  </div>
-                </div>
-              </motion.button>
+              </div>
             );
           })}
         </div>
       </ClayCard>
 
-      {/* Recent Achievements Timeline + Rewards Ledger */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-        <ClayCard>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-            <Sparkles size={18} color="var(--accent-gold)" />
-            <h2 style={{ fontSize: 17, fontWeight: 700 }}>Recent Achievements</h2>
-          </div>
-          {recentUnlocked.length === 0 ? (
-            <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-              Your chronological achievement timeline will appear here as you unlock your first milestone.
-            </p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {recentUnlocked.map((ach) => (
-                <button
-                  key={ach.id}
-                  type="button"
-                  onClick={() => setSelectedBadge(ach)}
-                  className="clay-inset"
-                  style={{
-                    padding: '12px 14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    border: '1px solid var(--border-soft)',
-                  }}
-                >
-                  <BadgeMedallion achievement={ach} size={40} unlocked />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>{ach.title}</div>
-                    <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{ach.description}</div>
+      {/* 6. Three Subject Journeys */}
+      <div>
+        <h2 style={{ fontSize: 19, fontWeight: 600, marginBottom: 12 }}>Subject Journeys</h2>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+            gap: 14,
+          }}
+        >
+          {data.subjectJourneys.map((subj) => {
+            const pct =
+              subj.totalTopics > 0
+                ? Math.round((subj.topicsMastered / subj.totalTopics) * 100)
+                : 0;
+            return (
+              <ClayCard key={subj.id}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <BookOpen size={17} color="var(--accent-sage)" />
+                    <h3 style={{ fontSize: 16, fontWeight: 600 }}>{subj.name}</h3>
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                    {new Date(ach.unlockedAt!).toLocaleDateString()}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </ClayCard>
+                  <span className="mono" style={{ fontSize: 14, fontWeight: 700, color: 'var(--accent-sage)' }}>
+                    {pct}%
+                  </span>
+                </div>
 
-        <ClayCard>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-            <Award size={18} color="var(--accent-primary)" />
-            <h2 style={{ fontSize: 17, fontWeight: 700 }}>Rewards History</h2>
-          </div>
-          {data.history.length === 0 ? (
-            <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-              Complete tasks, challenges, topic verifications, or focus sessions to earn XP and coins.
-            </p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {data.history.slice(0, 8).map((ev) => (
+                <AnimatedProgressBar value={pct} color="var(--accent-sage)" height={6} />
+
                 <div
-                  key={ev.id}
-                  className="clay-inset"
                   style={{
-                    padding: '11px 14px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 12,
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 10,
+                    marginTop: 14,
+                    fontSize: 12,
                   }}
                 >
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: 14 }}>{ev.title}</div>
-                    <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{ev.description}</div>
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                      {new Date(ev.created_at).toLocaleString()}
+                  <div className="clay-inset" style={{ padding: 10 }}>
+                    <div style={{ color: 'var(--text-muted)' }}>Mastered</div>
+                    <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
+                      {subj.topicsMastered} / {subj.totalTopics}
                     </div>
                   </div>
-                  <div className="mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-gold)', whiteSpace: 'nowrap' }}>
-                    +{ev.xp_delta} XP &middot; +{ev.coins_delta} <Coins size={12} style={{ verticalAlign: 'middle' }} />
+                  <div className="clay-inset" style={{ padding: 10 }}>
+                    <div style={{ color: 'var(--text-muted)' }}>Remaining</div>
+                    <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
+                      {subj.topicsRemaining}
+                    </div>
+                  </div>
+                  <div className="clay-inset" style={{ padding: 10 }}>
+                    <div style={{ color: 'var(--text-muted)' }}>PYQs Solved</div>
+                    <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
+                      {subj.pyqsSolved} ({subj.accuracyPct}%)
+                    </div>
+                  </div>
+                  <div className="clay-inset" style={{ padding: 10 }}>
+                    <div style={{ color: 'var(--text-muted)' }}>Revision</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, marginTop: 3, color: subj.revisionRequiredCount > 0 ? 'var(--accent-gold)' : 'var(--accent-sage)' }}>
+                      {subj.revisionStatus}
+                    </div>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </ClayCard>
+              </ClayCard>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Achievement Detail Modal / Mobile Bottom Sheet */}
-      <ResponsiveModal
-        open={Boolean(selectedBadge)}
-        onClose={() => setSelectedBadge(null)}
-        title={selectedBadge?.title ?? 'Achievement Details'}
-      >
-        {selectedBadge && (() => {
-          const unlocked = Boolean(selectedBadge.unlockedAt);
-          const prog = estimateProgress(selectedBadge, data);
-          const medStyle = MEDALLION_STYLE[selectedBadge.rarity] ?? MEDALLION_STYLE.COMMON;
-          return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div
-                className="clay-inset"
-                style={{
-                  padding: 22,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  textAlign: 'center',
-                  gap: 12,
-                }}
-              >
-                <motion.div
-                  initial={reduced ? false : { scale: 0.85, rotate: -6 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                >
-                  <BadgeMedallion achievement={selectedBadge} size={86} unlocked={unlocked} />
-                </motion.div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  <ClayBadge tone={RARITY_TONE[selectedBadge.rarity] ?? 'neutral'}>
-                    {selectedBadge.rarity} &middot; {medStyle.label}
-                  </ClayBadge>
-                  <ClayBadge tone={unlocked ? 'mint' : 'neutral'}>
-                    {unlocked ? 'Earned' : 'Locked'}
-                  </ClayBadge>
-                </div>
-                <p style={{ fontSize: 14, color: 'var(--text-secondary)', maxWidth: 360 }}>
-                  {selectedBadge.description}
-                </p>
-              </div>
+      {/* 7. Personal Milestones */}
+      <ClayCard>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+          <div>
+            <h2 style={{ fontSize: 19, fontWeight: 600 }}>Personal Milestones</h2>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
+              Automatically unlocked from verified study, PYQ, revision, and mock activity.
+            </p>
+          </div>
+          <ClayBadge tone="sage">
+            {unlockedMilestones.length} / {data.personalMilestones.length} unlocked
+          </ClayBadge>
+        </div>
 
-              <div className="clay-inset" style={{ padding: 14 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>
-                    {unlocked ? 'Status' : `Requirement: ${selectedBadge.unlockCondition}`}
-                  </span>
-                  <span className="mono" style={{ fontWeight: 700, color: 'var(--accent-primary)' }}>
-                    {prog.detail}
-                  </span>
-                </div>
-                <AnimatedProgressBar
-                  value={prog.pct}
-                  color={unlocked ? 'var(--accent-mint)' : 'var(--accent-gold)'}
-                  height={8}
-                />
+        {nextUpcomingAchievement && (
+          <div
+            className="clay-inset"
+            style={{
+              padding: '12px 14px',
+              marginBottom: 14,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 8,
+              borderLeft: '3px solid var(--accent-gold)',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 11, color: 'var(--accent-gold)', textTransform: 'uppercase', fontWeight: 600 }}>
+                Next Upcoming Milestone
               </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
-                <span style={{ color: 'var(--text-secondary)' }}>
-                  {unlocked
-                    ? `Unlocked on ${new Date(selectedBadge.unlockedAt!).toLocaleDateString()}`
-                    : `Category: ${selectedBadge.category}`}
-                </span>
-                <span className="mono" style={{ fontWeight: 700, color: 'var(--accent-gold)' }}>
-                  +{selectedBadge.xpReward} XP &middot; +{selectedBadge.coinsReward} Coins
-                </span>
+              <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>
+                {nextUpcomingAchievement.title} — {nextUpcomingAchievement.unlockCondition}
               </div>
             </div>
-          );
-        })()}
+            <Target size={18} color="var(--accent-gold)" />
+          </div>
+        )}
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+            gap: 12,
+          }}
+        >
+          {data.personalMilestones.map((m) => {
+            const unlocked = Boolean(m.unlockedAt);
+            return (
+              <div
+                key={m.id}
+                className="clay-inset"
+                style={{
+                  padding: 14,
+                  opacity: unlocked ? 1 : 0.72,
+                  border: unlocked ? '1px solid var(--border-highlight)' : '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{m.title}</span>
+                    {unlocked ? (
+                      <CheckCircle2 size={16} color="var(--accent-sage)" />
+                    ) : (
+                      <Lock size={14} color="var(--text-muted)" />
+                    )}
+                  </div>
+                  <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.45 }}>
+                    {m.description}
+                  </p>
+                </div>
+                <div style={{ fontSize: 11, color: unlocked ? 'var(--accent-gold)' : 'var(--text-muted)' }}>
+                  {unlocked && m.unlockedAt
+                    ? `Unlocked ${new Date(m.unlockedAt).toLocaleDateString()}`
+                    : `Condition: ${m.unlockCondition}`}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </ClayCard>
+
+      {/* 8. Recent Journey Timeline */}
+      <ClayCard>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+          <div>
+            <h2 style={{ fontSize: 19, fontWeight: 600 }}>Recent Journey Timeline</h2>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>
+              Genuine study events recorded in your account.
+            </p>
+          </div>
+          {data.recentTimeline.length > 7 && (
+            <ClayButton
+              variant="ghost"
+              onClick={() => setShowAllTimeline((prev) => !prev)}
+              style={{ padding: '6px 12px', fontSize: 12 }}
+            >
+              {showAllTimeline ? 'Show Recent' : `View All (${data.recentTimeline.length})`}
+            </ClayButton>
+          )}
+        </div>
+
+        {timelineItems.length === 0 ? (
+          <div className="clay-inset" style={{ padding: 18, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Your journey timeline is ready. Complete a topic, solve PYQs, or finish a study session to record your first milestone.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {timelineItems.map((ev) => (
+              <div
+                key={ev.id}
+                className="clay-inset"
+                style={{
+                  padding: '11px 14px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <Flame size={15} color="var(--accent-sage)" />
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{ev.title}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{ev.description}</div>
+                  </div>
+                </div>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                  {new Date(ev.created_at).toLocaleDateString()}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </ClayCard>
+
+      {/* 9. YOUR NEXT STEP */}
+      <ClayCard style={{ borderColor: 'var(--accent-gold)' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 16,
+          }}
+        >
+          <div style={{ flex: 1, minWidth: 240 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--accent-gold)', letterSpacing: '0.04em' }}>
+              <TrendingUp size={15} /> YOUR NEXT STEP
+            </div>
+            <h2 style={{ fontSize: 20, fontWeight: 700, marginTop: 6 }}>{data.nextStep.title}</h2>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4, lineHeight: 1.5 }}>
+              {data.nextStep.reason}
+            </p>
+          </div>
+          <Link to={data.nextStep.actionPath} style={{ textDecoration: 'none' }}>
+            <ClayButton variant="primary">
+              {data.nextStep.actionLabel} <ArrowRight size={15} />
+            </ClayButton>
+          </Link>
+        </div>
+      </ClayCard>
+
+      {/* Edit Target Modal */}
+      <ResponsiveModal
+        open={showTargetModal}
+        onClose={() => setShowTargetModal(false)}
+        maxWidth={480}
+        ariaLabel="Edit JEE Journey Target"
+      >
+        <h3 style={{ fontSize: 19, fontWeight: 700 }}>Update JEE Destination Target</h3>
+        <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
+          Changing your targets immediately updates your Distance Left metrics.
+        </p>
+
+        <form onSubmit={handleSaveTarget} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 }}>
+          <div>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+              Target Examination
+            </label>
+            <select
+              className="clay-input"
+              value={examTrack}
+              onChange={(e) => setExamTrack(e.target.value as 'JEE_MAIN' | 'JEE_MAIN_ADVANCED')}
+            >
+              <option value="JEE_MAIN">JEE Main</option>
+              <option value="JEE_MAIN_ADVANCED">JEE Main + Advanced</option>
+            </select>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div>
+              <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+                Target Exam Date
+              </label>
+              <input
+                type="date"
+                className="clay-input"
+                required
+                value={targetExamDate}
+                onChange={(e) => setTargetExamDate(e.target.value)}
+              />
+            </div>
+            <div>
+              <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+                Target Score / Rank
+              </label>
+              <input
+                className="clay-input"
+                placeholder="e.g. AIR < 1500 or 99.5%ile"
+                value={targetScoreOrPercentile}
+                onChange={(e) => setTargetScoreOrPercentile(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+              Target College or IIT (Optional)
+            </label>
+            <input
+              className="clay-input"
+              placeholder="e.g. IIT Bombay · Electrical Engineering"
+              value={targetCollege}
+              onChange={(e) => setTargetCollege(e.target.value)}
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div>
+              <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+                Target PYQ Count
+              </label>
+              <input
+                type="number"
+                min={10}
+                max={20000}
+                className="clay-input"
+                value={targetPyqCount}
+                onChange={(e) => setTargetPyqCount(Number(e.target.value))}
+              />
+            </div>
+            <div>
+              <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+                Target Mock Tests
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={200}
+                className="clay-input"
+                value={targetMockCount}
+                onChange={(e) => setTargetMockCount(Number(e.target.value))}
+              />
+            </div>
+          </div>
+
+          {targetError && (
+            <div style={{ fontSize: 12, color: 'var(--accent-coral)' }}>{targetError}</div>
+          )}
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
+            <ClayButton type="button" variant="ghost" onClick={() => setShowTargetModal(false)}>
+              Cancel
+            </ClayButton>
+            <ClayButton type="submit" variant="primary" disabled={savingTarget}>
+              {savingTarget ? 'Saving...' : 'Save Target'}
+            </ClayButton>
+          </div>
+        </form>
       </ResponsiveModal>
     </div>
   );

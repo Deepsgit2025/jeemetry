@@ -188,44 +188,56 @@ export function AuthPage() {
                 routing="hash"
                 appearance={{
                   variables:
-                    theme === 'forest'
+                    theme === 'graphite'
                       ? {
-                          colorPrimary: '#829A83',
-                          colorBackground: '#24372F',
-                          colorForeground: '#F0EBDD',
-                          colorMutedForeground: '#B5B9AD',
-                          colorInput: '#1D2B24',
-                          colorInputForeground: '#F0EBDD',
+                          colorPrimary: '#91A394',
+                          colorBackground: '#2C322E',
+                          colorForeground: '#E3E6E1',
+                          colorMutedForeground: '#AEB5AD',
+                          colorInput: '#272C29',
+                          colorInputForeground: '#E3E6E1',
                           borderRadius: '12px',
                         }
-                      : theme === 'cloud'
+                      : theme === 'forest'
                         ? {
-                            colorPrimary: '#7D9185',
-                            colorBackground: '#FFFFFF',
-                            colorForeground: '#343936',
-                            colorMutedForeground: '#737974',
-                            colorInput: '#F4F5F3',
-                            colorInputForeground: '#343936',
+                            colorPrimary: '#829A83',
+                            colorBackground: '#24372F',
+                            colorForeground: '#F0EBDD',
+                            colorMutedForeground: '#B5B9AD',
+                            colorInput: '#1D2B24',
+                            colorInputForeground: '#F0EBDD',
                             borderRadius: '12px',
                           }
-                        : {
-                            colorPrimary: '#173F3A',
-                            colorBackground: '#FFFEFA',
-                            colorForeground: '#292D2A',
-                            colorMutedForeground: '#77796F',
-                            colorInput: '#F7F3E9',
-                            colorInputForeground: '#292D2A',
-                            borderRadius: '12px',
-                          },
+                        : theme === 'cloud'
+                          ? {
+                              colorPrimary: '#7D9185',
+                              colorBackground: '#FFFFFF',
+                              colorForeground: '#343936',
+                              colorMutedForeground: '#737974',
+                              colorInput: '#F4F5F3',
+                              colorInputForeground: '#343936',
+                              borderRadius: '12px',
+                            }
+                          : {
+                              colorPrimary: '#173F3A',
+                              colorBackground: '#FFFEFA',
+                              colorForeground: '#292D2A',
+                              colorMutedForeground: '#77796F',
+                              colorInput: '#F7F3E9',
+                              colorInputForeground: '#292D2A',
+                              borderRadius: '12px',
+                            },
                   elements: {
                     card: {
                       border:
-                        theme === 'forest'
-                          ? '1px solid #35473C'
-                          : theme === 'cloud'
-                            ? '1px solid #E3E5E2'
-                            : '1px solid #E6DDCB',
-                      boxShadow: '0 4px 16px rgba(52, 57, 54, 0.08)',
+                        theme === 'graphite'
+                          ? '1px solid #3A423C'
+                          : theme === 'forest'
+                            ? '1px solid #35473C'
+                            : theme === 'cloud'
+                              ? '1px solid #E3E5E2'
+                              : '1px solid #E6DDCB',
+                      boxShadow: '0 4px 16px rgba(10, 12, 11, 0.16)',
                     },
                   },
                 }}

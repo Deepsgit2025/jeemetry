@@ -1,27 +1,25 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   Cloud,
-  Copy,
   CreditCard,
-  ExternalLink,
   Laptop,
   Lock,
   Moon,
-  QrCode,
   RefreshCw,
   ShieldCheck,
   Smartphone,
   Sun,
   Trash2,
 } from 'lucide-react';
-import QRCode from 'qrcode';
 import { apiFetch, getOrCreateDeviceId } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
+import { ResponsiveModal } from '../components/ui/MotionPrimitives';
 import { BRAND } from '../config/brand';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -34,21 +32,48 @@ declare global {
 
 interface LicensingStatus {
   isPremium: boolean;
+  hasAccountEntitlement: boolean;
+  deviceConflict: boolean;
+  currentDeviceId: string | null;
+  activeDevice: {
+    device_id: string;
+    device_name: string;
+    platform: string;
+    last_seen_at: string;
+  } | null;
   priceInr: number;
   currency: string;
   upiId: string;
-  upiPayUri: string;
-  pendingRequest: {
-    id: string;
-    utr_number: string;
-    payer_upi: string;
-    amount_inr: number;
-    status: string;
-    purchased_at: string;
-  } | null;
   maxDevices: number;
   activeDeviceCount: number;
   paymentGatewayConfigured: boolean;
+  merchantConfigNotice: string | null;
+  entitlement: {
+    id: string;
+    order_id: string;
+    payment_id: string;
+    amount_inr: number;
+    status: string;
+    purchased_at: string;
+    activated_at?: string;
+  } | null;
+  transactions: Array<{
+    id: string;
+    order_id: string;
+    payment_id: string;
+    amount_inr: number;
+    status: string;
+    purchased_at: string;
+    refunded_at?: string | null;
+    failure_reason?: string;
+  }>;
+  auditLogs: Array<{
+    id: string;
+    action: string;
+    device_id: string | null;
+    details: string;
+    created_at: string;
+  }>;
   devices: Array<{
     id: string;
     device_id: string;
@@ -63,9 +88,10 @@ export function SettingsPage() {
   const { user, profile, refreshMe } = useAuth();
   const { theme, setTheme } = useTheme();
   const [status, setStatus] = useState<LicensingStatus | null>(null);
-  const [qrDataUrl, setQrDataUrl] = useState('');
-  const [utrNumber, setUtrNumber] = useState('');
-  const [payerUpi, setPayerUpi] = useState('');
+  const [paymentState, setPaymentState] = useState<'IDLE' | 'PENDING' | 'SUCCESS' | 'FAILED'>('IDLE');
+  const [transferModal, setTransferModal] = useState(false);
+  const [confirmEmail, setConfirmEmail] = useState('');
+  const [transferReason, setTransferReason] = useState('Switched to new browser/device');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -74,14 +100,6 @@ export function SettingsPage() {
   const load = useCallback(async () => {
     const res = await apiFetch<LicensingStatus>('/licensing/status');
     setStatus(res);
-    if (res.upiPayUri) {
-      const dataUrl = await QRCode.toDataURL(res.upiPayUri, {
-        width: 200,
-        margin: 1,
-        color: { dark: '#173F3A', light: '#FFFEFA' },
-      });
-      setQrDataUrl(dataUrl);
-    }
   }, []);
 
   useEffect(() => {
@@ -121,18 +139,25 @@ export function SettingsPage() {
         amount: order.amount,
         currency: order.currency,
         name: BRAND.appName,
-        description: 'JEE Tracker Pro — Lifetime Unlock',
+        description: 'JEEmetry Premium — Lifetime Access (₹499)',
         order_id: order.orderId,
         prefill: {
           name: profile?.fullName || '',
           email: user?.email || '',
         },
-        theme: { color: '#FF8A3D' },
+        modal: {
+          ondismiss: () => {
+            setPaymentState('IDLE');
+            setMessage('Checkout closed before payment completion.');
+          },
+        },
+        theme: { color: '#91A394' },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
+          setPaymentState('PENDING');
           try {
             await apiFetch('/licensing/verify-purchase', {
               method: 'POST',
@@ -142,38 +167,48 @@ export function SettingsPage() {
                 razorpaySignature: response.razorpay_signature,
               }),
             });
-            setMessage('Payment verified! Your JEE Tracker Pro license is now active.');
+            setPaymentState('SUCCESS');
+            setMessage('Payment verified! JEEmetry Premium is now active on your account.');
             await refreshMe();
             await load();
           } catch (err) {
+            setPaymentState('FAILED');
             setError(err instanceof Error ? err.message : 'Payment verification failed');
           }
         },
       });
+      setPaymentState('PENDING');
       rzp.open();
     } catch (err) {
+      setPaymentState('FAILED');
       setError(err instanceof Error ? err.message : 'Unable to start Razorpay checkout');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleUpiSubmit = async (e: FormEvent) => {
+  const handleDeviceTransfer = async (e: FormEvent) => {
     e.preventDefault();
-    setMessage('');
     setError('');
+    setMessage('');
     setSubmitting(true);
     try {
-      const res = await apiFetch<{ message: string }>('/licensing/upi-submit', {
+      const dev = await getOrCreateDeviceId();
+      await apiFetch('/licensing/device-transfer', {
         method: 'POST',
-        body: JSON.stringify({ utrNumber, payerUpi }),
+        body: JSON.stringify({
+          confirmEmail,
+          reason: transferReason,
+          ...dev,
+        }),
       });
-      setMessage(res.message);
-      setUtrNumber('');
-      setPayerUpi('');
+      setTransferModal(false);
+      setConfirmEmail('');
+      setMessage('Device transferred securely. Previous session has been revoked.');
+      await refreshMe();
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to submit UTR');
+      setError(err instanceof Error ? err.message : 'Device transfer failed');
     } finally {
       setSubmitting(false);
     }
@@ -194,12 +229,6 @@ export function SettingsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No active purchase found yet');
     }
-  };
-
-  const copyUpi = async () => {
-    if (!status?.upiId) return;
-    await navigator.clipboard.writeText(status.upiId);
-    setMessage(`Copied UPI ID: ${status.upiId}`);
   };
 
   const revokeDevice = async (deviceId: string) => {
@@ -231,14 +260,60 @@ export function SettingsPage() {
           <div>
             <h2 style={{ fontSize: 18, fontWeight: 700 }}>Workspace Theme</h2>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 3 }}>
-              Switch between Cloud Grey, Midnight Forest, and Warm Academic. Saved automatically.
+              Switch between Dark Graphite, Cloud Grey, Midnight Forest, and Warm Academic.
             </p>
           </div>
           <ClayBadge tone="sage">
-            {theme === 'cloud' ? 'Cloud Grey' : theme === 'forest' ? 'Midnight Forest' : 'Warm Academic'}
+            {theme === 'graphite'
+              ? 'Dark Graphite'
+              : theme === 'cloud'
+                ? 'Cloud Grey'
+                : theme === 'forest'
+                  ? 'Midnight Forest'
+                  : 'Warm Academic'}
           </ClayBadge>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+          <button
+            type="button"
+            onClick={() => setTheme('graphite')}
+            style={{
+              textAlign: 'left',
+              padding: '14px 16px',
+              borderRadius: 14,
+              border: theme === 'graphite' ? '2px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+              background: theme === 'graphite' ? 'var(--bg-elevated)' : 'var(--bg-inset)',
+              color: 'var(--text-primary)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            <span
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: '#202321',
+                border: '1px solid #3A423C',
+                color: '#91A394',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Moon size={18} />
+            </span>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>Dark Graphite</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
+                Charcoal & muted sage
+              </div>
+            </div>
+          </button>
+
           <button
             type="button"
             onClick={() => setTheme('cloud')}
@@ -366,166 +441,159 @@ export function SettingsPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ShieldCheck size={20} color="var(--accent-gold)" />
-              <h2 style={{ fontSize: 18, fontWeight: 700 }}>Account License Status</h2>
+              <ShieldCheck size={20} color="var(--accent-primary)" />
+              <h2 style={{ fontSize: 18, fontWeight: 700 }}>My Premium Account</h2>
             </div>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
-              Free tier includes 1st chapter per subject, 10 starter PYQs, 3 tasks, and 2 goals.
+              One-time ₹{status?.priceInr ?? 499} purchase · Lifetime access · Strict 1 active device per account.
             </p>
           </div>
-          <ClayBadge tone={status?.isPremium ? 'gold' : 'neutral'}>
-            {status?.isPremium ? 'PRO ACTIVE' : `FREE TIER · ₹${status?.priceInr ?? 99} PRO`}
+          <ClayBadge tone={status?.isPremium ? 'mint' : status?.deviceConflict ? 'coral' : 'neutral'}>
+            {status?.isPremium
+              ? 'PREMIUM ACTIVE'
+              : status?.deviceConflict
+                ? 'DEVICE CONFLICT'
+                : `FREE TIER · ₹${status?.priceInr ?? 499}`}
           </ClayBadge>
         </div>
 
-        {status?.isPremium ? (
+        {status?.deviceConflict ? (
+          <div className="clay-inset" style={{ marginTop: 16, padding: 16, border: '1px solid var(--status-error-border)', background: 'var(--status-error-bg)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--status-error-fg)', fontWeight: 700, fontSize: 14 }}>
+              <AlertTriangle size={18} /> Your premium account is already active on another device.
+            </div>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6 }}>
+              Active device: <strong>{status.activeDevice?.device_name}</strong> ({status.activeDevice?.platform}). Log out from that device or request a secure device transfer below.
+            </p>
+            <div style={{ marginTop: 12 }}>
+              <ClayButton onClick={() => setTransferModal(true)}>
+                Request Device Transfer
+              </ClayButton>
+            </div>
+          </div>
+        ) : status?.isPremium ? (
           <div className="clay-inset" style={{ marginTop: 16, padding: 14, display: 'flex', alignItems: 'center', gap: 10, color: 'var(--accent-mint)' }}>
             <CheckCircle2 size={18} />
             <span style={{ fontSize: 14, fontWeight: 600 }}>
-              All JEE chapters, PYQ engine, visual heatmaps, challenges, and unlimited tasks are unlocked.
+              JEEmetry Premium is active on this device. Order: {status.entitlement?.order_id}
             </span>
           </div>
-        ) : status?.pendingRequest ? (
-          <div className="clay-inset" style={{ marginTop: 16, padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Clock size={18} color="var(--accent-gold)" />
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--accent-gold)' }}>
-                  Payment Verification Pending
-                </div>
-                <div className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                  UTR: {status.pendingRequest.utr_number} &middot; ₹{status.pendingRequest.amount_inr}
-                </div>
-              </div>
-            </div>
-            <ClayButton variant="ghost" onClick={() => void handleRestore()}>
-              <RefreshCw size={15} /> Check Status
-            </ClayButton>
-          </div>
         ) : (
-          /* Razorpay + Direct UPI Payment Gateway */
           <div className="clay-inset" style={{ marginTop: 16, padding: 18 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <QrCode size={18} color="var(--accent-gold)" />
-                <span style={{ fontWeight: 700, fontSize: 15 }}>
-                  Pay ₹{status?.priceInr ?? 99} to Unlock Pro
-                </span>
-              </div>
+              <span style={{ fontWeight: 700, fontSize: 16 }}>
+                Upgrade to JEEmetry Premium — ₹{status?.priceInr ?? 499}
+              </span>
               <ClayBadge tone="mint">
-                <Lock size={11} /> TLS Encrypted &middot; Zero Card/PIN Storage
+                <Lock size={11} /> Server-Verified Checkout
               </ClayBadge>
             </div>
 
-            {status?.paymentGatewayConfigured && (
-              <div style={{ marginBottom: 16, paddingBottom: 16, borderBottom: '1px solid var(--border-subtle)' }}>
-                <ClayButton
-                  type="button"
-                  variant="primary"
-                  disabled={submitting}
-                  onClick={() => void handleRazorpayCheckout()}
-                  fullWidth
-                >
-                  <CreditCard size={16} /> Pay ₹{status.priceInr} Instant via Razorpay (UPI / Cards / NetBanking)
-                </ClayButton>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', marginTop: 6 }}>
-                  Instant HMAC-verified activation — or use Direct UPI QR below
-                </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 14, fontSize: 13 }}>
+              <div className="clay-card" style={{ padding: 12 }}>
+                <div style={{ fontWeight: 700, marginBottom: 4 }}>Free Account</div>
+                <div style={{ color: 'var(--text-secondary)' }}>Syllabus tracking, daily tasks, focus timer, and personal journal.</div>
+              </div>
+              <div className="clay-card" style={{ padding: 12, borderColor: 'var(--accent-primary)' }}>
+                <div style={{ fontWeight: 700, color: 'var(--accent-primary)', marginBottom: 4 }}>₹499 Lifetime Premium</div>
+                <div style={{ color: 'var(--text-secondary)' }}>Full readiness intelligence, spaced revisions, mock &amp; PYQ diagnostics, and cloud backup.</div>
+              </div>
+            </div>
+
+            {paymentState === 'PENDING' && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--accent-gold)', fontSize: 13, marginBottom: 12 }}>
+                <Clock size={15} /> Verifying payment with Razorpay...
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 18, alignItems: 'center' }}>
-              <div style={{ textAlign: 'center' }}>
-                {qrDataUrl && (
-                  <img
-                    src={qrDataUrl}
-                    alt="UPI Payment QR Code"
-                    style={{
-                      width: 176,
-                      height: 176,
-                      borderRadius: 16,
-                      padding: 8,
-                      background: '#FFFEFA',
-                      border: '1px solid #E6DDCB',
-                    }}
-                  />
-                )}
-                <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent-gold)' }}>
-                    {status?.upiId}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void copyUpi()}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: 'var(--text-secondary)',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      fontSize: 12,
-                    }}
-                  >
-                    <Copy size={13} /> Copy
-                  </button>
-                </div>
-                {status?.upiPayUri && (
-                  <a
-                    href={status.upiPayUri}
-                    style={{ display: 'inline-block', marginTop: 10, textDecoration: 'none' }}
-                  >
-                    <ClayButton type="button" variant="gold">
-                      <ExternalLink size={15} /> Pay ₹{status.priceInr} in UPI App
-                    </ClayButton>
-                  </a>
-                )}
+            {status?.paymentGatewayConfigured ? (
+              <ClayButton
+                type="button"
+                variant="primary"
+                disabled={submitting}
+                onClick={() => void handleRazorpayCheckout()}
+                fullWidth
+              >
+                <CreditCard size={16} /> Purchase Premium for ₹{status.priceInr} (UPI Intent / QR / Cards)
+              </ClayButton>
+            ) : (
+              <div style={{ padding: 12, borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', fontSize: 13, color: 'var(--text-secondary)' }}>
+                <strong>Merchant Gateway Setup Required:</strong> {status?.merchantConfigNotice}
               </div>
+            )}
 
-              <form onSubmit={handleUpiSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                  After paying ₹{status?.priceInr ?? 99} to <strong>{status?.upiId}</strong>, enter your 12-digit UTR / Transaction ID below:
-                </div>
-                <input
-                  className="clay-input mono"
-                  required
-                  minLength={8}
-                  maxLength={30}
-                  placeholder="UTR / UPI Ref No. (e.g. 434512890123)"
-                  value={utrNumber}
-                  onChange={(e) => setUtrNumber(e.target.value)}
-                />
-                <input
-                  className="clay-input"
-                  placeholder="Your UPI ID (optional, e.g. name@okaxis)"
-                  value={payerUpi}
-                  onChange={(e) => setPayerUpi(e.target.value)}
-                />
-                <ClayButton type="submit" variant="mint" disabled={submitting}>
-                  {submitting ? 'Submitting...' : 'Submit Payment for Verification'}
-                </ClayButton>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                  Protected by server-side UTR verification. Read our{' '}
-                  <Link to="/privacy" style={{ color: 'var(--accent-violet)' }}>
-                    Privacy Policy &amp; Refund Terms
-                  </Link>
-                  .
-                </div>
-              </form>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 10 }}>
+              Payments are verified exclusively on the server via Razorpay signatures and webhooks. Read our{' '}
+              <Link to="/privacy" style={{ color: 'var(--accent-primary)' }}>
+                Privacy Policy &amp; Refund Terms
+              </Link>.
             </div>
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+        <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
           <ClayButton variant="ghost" onClick={() => void handleRestore()}>
             <RefreshCw size={15} /> Restore Purchase
           </ClayButton>
+          {status?.hasAccountEntitlement && !status?.deviceConflict && (
+            <ClayButton variant="ghost" onClick={() => setTransferModal(true)}>
+              Transfer Active Device
+            </ClayButton>
+          )}
         </div>
 
         {message && <div style={{ color: 'var(--accent-mint)', fontSize: 13, marginTop: 10 }}>{message}</div>}
         {error && <div style={{ color: 'var(--accent-coral)', fontSize: 13, marginTop: 10 }}>{error}</div>}
       </ClayCard>
+
+      {/* Transaction History */}
+      {(status?.transactions?.length ?? 0) > 0 && (
+        <ClayCard>
+          <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>Transaction History</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {status!.transactions.map((tx) => (
+              <div key={tx.id} className="clay-inset" style={{ padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <div>
+                  <div className="mono" style={{ fontSize: 13, fontWeight: 600 }}>
+                    ₹{tx.amount_inr} · {tx.order_id}
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                    {new Date(tx.purchased_at).toLocaleString()} {tx.failure_reason ? `· ${tx.failure_reason}` : ''}
+                  </div>
+                </div>
+                <ClayBadge tone={tx.status === 'ACTIVE' ? 'mint' : tx.status === 'FAILED' || tx.status === 'REFUNDED' ? 'coral' : 'gold'}>
+                  {tx.status}
+                </ClayBadge>
+              </div>
+            ))}
+          </div>
+        </ClayCard>
+      )}
+
+      <ResponsiveModal open={transferModal} onClose={() => setTransferModal(false)} title="Secure Device Transfer" maxWidth={440}>
+        <form onSubmit={handleDeviceTransfer} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+            Confirm your account email to revoke the previous device and bind JEEmetry Premium to this device. Limited to 3 resets per 30 days.
+          </p>
+          <input
+            type="email"
+            required
+            className="clay-input"
+            placeholder="Confirm your account email"
+            value={confirmEmail}
+            onChange={(e) => setConfirmEmail(e.target.value)}
+          />
+          <input
+            className="clay-input"
+            placeholder="Reason (e.g. Lost phone / new laptop)"
+            value={transferReason}
+            onChange={(e) => setTransferReason(e.target.value)}
+          />
+          <ClayButton type="submit" disabled={submitting}>
+            {submitting ? 'Transferring...' : 'Revoke Old Device & Activate Here'}
+          </ClayButton>
+        </form>
+      </ResponsiveModal>
 
       {/* Registered Devices */}
       <ClayCard>
