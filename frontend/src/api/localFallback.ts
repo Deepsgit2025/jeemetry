@@ -374,56 +374,55 @@ export async function handleLocalApi<T>(
     return { user: { id: user.id, email: user.email, created_at: user.created_at }, profile, isPremium: premium } as T;
   }
 
-  // Licensing & UPI
+  // Licensing & YouPI-PG (₹399)
   if (cleanPath === '/licensing/status') {
     const ent = db.entitlements.find((e) => e.user_id === user.id && e.status === 'ACTIVE') ?? null;
     const pending = db.entitlements.find((e) => e.user_id === user.id && e.status === 'PENDING') ?? null;
+    const rejected = db.entitlements.find((e) => e.user_id === user.id && (String(e.status) === 'REJECTED' || e.status === 'REVOKED')) ?? null;
     const upiId = '9644570828@fam';
-    const upiPayUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('JEE Tracker')}&am=99&cu=INR&tn=${encodeURIComponent(`JEEPro-${user.id.slice(0, 8)}`)}`;
     return {
       isPremium: Boolean(ent),
+      hasAccountEntitlement: Boolean(ent),
+      deviceConflict: false,
+      currentDeviceId: 'browser',
+      activeDevice: null,
       entitlement: ent,
-      pendingRequest: pending,
-      priceInr: 99,
+      activeYoupiOrder: null,
+      pendingVerification: pending,
+      rejectedPayment: rejected,
+      transactions: db.entitlements.filter((e) => e.user_id === user.id),
+      auditLogs: [],
+      priceInr: 399,
       currency: 'INR',
       upiId,
-      upiPayUri,
-      maxDevices: 2,
+      maxDevices: 1,
       activeDeviceCount: 1,
       devices: [{ id: 'local-dev', device_id: 'browser', device_name: 'This Browser', platform: 'WEB', last_seen_at: new Date().toISOString() }],
+      youpiConfigured: false,
       paymentGatewayConfigured: false,
+      merchantConfigNotice:
+        'Connect VITE_API_URL to your Node.js backend server to enable server-verified ₹399 YouPI-PG / Razorpay orders and manual bank reconciliation.',
     } as T;
   }
 
-  if (cleanPath === '/licensing/upi-submit' && method === 'POST') {
-    const utr = String(body.utrNumber || '').trim().toUpperCase();
-    if (utr.length < 8) err(400, 'Enter a valid UTR / Transaction ID');
-    const id = crypto.randomUUID();
-    db.entitlements.push({
-      id,
-      user_id: user.id,
-      plan_code: 'PRO_LIFETIME',
-      provider: 'UPI_DIRECT',
-      utr_number: utr,
-      payer_upi: String(body.payerUpi || ''),
-      amount_inr: 99,
-      status: 'PENDING',
-      purchased_at: new Date().toISOString(),
-      verified_at: null,
-      admin_note: null,
-    });
-    saveDb(db);
-    return {
-      id,
-      status: 'PENDING',
-      utrNumber: utr,
-      message: 'UPI payment submitted. Approve it in /__admin-vault to unlock Pro.',
-    } as T;
+  if (cleanPath === '/licensing/youpi/create-order' && method === 'POST') {
+    err(
+      501,
+      'Payment server is not connected (VITE_API_URL is not configured on this static host). Connect your Node.js backend + YouPI-PG server to create verified ₹399 orders.',
+    );
+  }
+
+  if (cleanPath === '/licensing/youpi/submit-utr' && method === 'POST') {
+    err(501, 'Payment server is not connected. Cannot submit UTR without a verified backend order.');
+  }
+
+  if (cleanPath === '/licensing/youpi/cancel' && method === 'POST') {
+    return { cancelled: true } as T;
   }
 
   if (cleanPath === '/licensing/restore' && method === 'POST') {
     const ent = db.entitlements.find((e) => e.user_id === user.id && e.status === 'ACTIVE');
-    if (!ent) err(404, 'No active purchase entitlement found yet.');
+    if (!ent) err(404, 'No active ₹399 JEEmetry Premium entitlement found yet.');
     return { restored: true, entitlement: ent } as T;
   }
 

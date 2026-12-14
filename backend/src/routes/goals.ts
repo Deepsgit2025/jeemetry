@@ -113,7 +113,7 @@ goalsRouter.post('/', (req: AuthenticatedRequest, res) => {
     ).cnt;
     if (activeCount >= 3) {
       res.status(403).json({
-        error: 'Free plan allows up to 3 active study goals. Unlock JEEmetry Premium (₹499) for unlimited goals.',
+        error: 'Free plan allows up to 3 active study goals. Unlock JEEmetry Premium (₹399) for unlimited goals.',
         code: 'PREMIUM_REQUIRED',
       });
       return;

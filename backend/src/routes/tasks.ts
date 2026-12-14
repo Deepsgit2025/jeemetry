@@ -220,7 +220,7 @@ tasksRouter.post('/', (req: AuthenticatedRequest, res) => {
     ).cnt;
     if (activeCount >= 5) {
       res.status(403).json({
-        error: 'Free plan allows up to 5 active tasks. Unlock JEEmetry Premium (₹499) for unlimited tasks.',
+        error: 'Free plan allows up to 5 active tasks. Unlock JEEmetry Premium (₹399) for unlimited tasks.',
         code: 'PREMIUM_REQUIRED',
       });
       return;
@@ -229,7 +229,7 @@ tasksRouter.post('/', (req: AuthenticatedRequest, res) => {
   const d = parsed.data;
   if (d.jeeTopicId && !req.isPremium) {
     res.status(403).json({
-      error: 'Linking tasks to specific JEE Syllabus topics requires JEEmetry Premium (₹499).',
+      error: 'Linking tasks to specific JEE Syllabus topics requires JEEmetry Premium (₹399).',
       code: 'PREMIUM_REQUIRED',
     });
     return;

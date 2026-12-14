@@ -5,7 +5,7 @@
   "supportEmail": "support@jeemetry.example.com",
   "websiteUrl": "https://jeemetry.gautampura.workers.dev",
   "currency": "INR",
-  "priceInr": 499,
+  "priceInr": 399,
   "upiId": "9644570828@fam",
   "maxDevicesPerAccount": 1,
   "androidApplicationId": "com.jeetracker.app"

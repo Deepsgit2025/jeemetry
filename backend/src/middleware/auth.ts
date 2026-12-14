@@ -72,7 +72,7 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
 export function requirePremium(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
   if (!req.userId || !req.isPremium) {
     res.status(403).json({
-      error: 'JEEmetry Premium (₹499 one-time) is required for this feature.',
+      error: 'JEEmetry Premium (₹399 one-time) is required for this feature.',
       code: 'PREMIUM_REQUIRED',
     });
     return;

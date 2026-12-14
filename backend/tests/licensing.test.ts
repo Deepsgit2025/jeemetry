@@ -78,14 +78,14 @@ test('₹499 Razorpay verification, webhook idempotency, refund revocation, and 
   const now = new Date().toISOString();
   db.prepare(
     `INSERT INTO payment_orders (id, user_id, provider, order_id, amount_paise, currency, status, created_at, updated_at)
-     VALUES ('ord-row-1', ?, 'RAZORPAY', 'order_test_499', 49900, 'INR', 'CREATED', ?, ?)`,
+     VALUES ('ord-row-1', ?, 'RAZORPAY', 'order_test_399', 39900, 'INR', 'CREATED', ?, ?)`,
   ).run(userA.id, now, now);
 
   // 1. Invalid signature rejected
   const badSig = await api('/api/licensing/verify-purchase', {
     method: 'POST',
     body: JSON.stringify({
-      razorpayOrderId: 'order_test_499',
+      razorpayOrderId: 'order_test_399',
       razorpayPaymentId: 'pay_test_1',
       razorpaySignature: 'bad_signature',
     }),
@@ -94,23 +94,23 @@ test('₹499 Razorpay verification, webhook idempotency, refund revocation, and 
 
   // 2. Order ownership mismatch rejected (Student B cannot verify Student A's order)
   const validSig = createHmac('sha256', 'rzp_test_secret_456')
-    .update('order_test_499|pay_test_1')
+    .update('order_test_399|pay_test_1')
     .digest('hex');
   const wrongOwner = await api('/api/licensing/verify-purchase', {
     method: 'POST',
     body: JSON.stringify({
-      razorpayOrderId: 'order_test_499',
+      razorpayOrderId: 'order_test_399',
       razorpayPaymentId: 'pay_test_1',
       razorpaySignature: validSig,
     }),
   }, tokenB);
   assert.equal(wrongOwner.status, 403);
 
-  // 3. Successful verification activates ₹499 entitlement
+  // 3. Successful verification activates ₹399 entitlement
   const verifyOk = await api<{ verified: boolean }>('/api/licensing/verify-purchase', {
     method: 'POST',
     body: JSON.stringify({
-      razorpayOrderId: 'order_test_499',
+      razorpayOrderId: 'order_test_399',
       razorpayPaymentId: 'pay_test_1',
       razorpaySignature: validSig,
     }),
@@ -121,7 +121,7 @@ test('₹499 Razorpay verification, webhook idempotency, refund revocation, and 
   // 4. Duplicate webhook idempotency & amount mismatch
   const badAmtWebhook = JSON.stringify({
     event: 'payment.captured',
-    payload: { payment: { entity: { id: 'pay_test_2', order_id: 'order_test_499', amount: 9900, currency: 'INR' } } },
+    payload: { payment: { entity: { id: 'pay_test_2', order_id: 'order_test_399', amount: 9900, currency: 'INR' } } },
   });
   const badAmtSig = createHmac('sha256', 'rzp_webhook_secret_789').update(badAmtWebhook).digest('hex');
   const whBadAmt = await api('/api/licensing/webhook', {
@@ -133,7 +133,7 @@ test('₹499 Razorpay verification, webhook idempotency, refund revocation, and 
 
   const okWebhook = JSON.stringify({
     event: 'payment.captured',
-    payload: { payment: { entity: { id: 'pay_test_1', order_id: 'order_test_499', amount: 49900, currency: 'INR' } } },
+    payload: { payment: { entity: { id: 'pay_test_1', order_id: 'order_test_399', amount: 39900, currency: 'INR' } } },
   });
   const okWhSig = createHmac('sha256', 'rzp_webhook_secret_789').update(okWebhook).digest('hex');
   const wh1 = await api('/api/licensing/webhook', {
@@ -206,7 +206,7 @@ test('₹499 Razorpay verification, webhook idempotency, refund revocation, and 
   // 8. Refund webhook revokes premium entitlement
   const refundWebhook = JSON.stringify({
     event: 'refund.processed',
-    payload: { refund: { entity: { id: 'rfnd_1', payment_id: 'pay_test_1', amount: 49900 } } },
+    payload: { refund: { entity: { id: 'rfnd_1', payment_id: 'pay_test_1', amount: 39900 } } },
   });
   const refundSig = createHmac('sha256', 'rzp_webhook_secret_789').update(refundWebhook).digest('hex');
   const whRefund = await api('/api/licensing/webhook', {

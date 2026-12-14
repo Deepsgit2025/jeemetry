@@ -101,7 +101,7 @@ test('full student workflow: register, onboard, challenge, goals, focus, analyti
   );
   assert.equal(licStatus.status, 200);
   assert.equal(licStatus.data.upiId, '9644570828@fam');
-  assert.equal(licStatus.data.priceInr, 499);
+  assert.equal(licStatus.data.priceInr, 399);
   assert.equal(licStatus.data.maxDevices, 1);
 
   // Secret Admin Panel: wrong key rejected, valid key works

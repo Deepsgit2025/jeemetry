@@ -7,8 +7,8 @@ import { hasRealPremiumEntitlement, requireAuth, type AuthenticatedRequest } fro
 
 export const licensingRouter = Router();
 
-const PRICE_INR = 499;
-const PRICE_PAISE = 49900;
+const PRICE_INR = 399;
+const PRICE_PAISE = 39900;
 const MAX_DEVICE_RESETS_30D = 3;
 const CHECKOUT_TTL_MS = 15 * 60_000;
 
@@ -624,7 +624,7 @@ licensingRouter.post('/create-order', async (req: AuthenticatedRequest, res) => 
     });
 
     if (!response.ok) {
-      res.status(502).json({ error: 'Failed to create ₹499 order with Razorpay merchant gateway' });
+      res.status(502).json({ error: 'Failed to create ₹399 order with Razorpay merchant gateway' });
       return;
     }
 
@@ -694,7 +694,7 @@ licensingRouter.post('/verify-purchase', async (req: AuthenticatedRequest, res) 
   }
 
   if (orderRow.amount_paise !== PRICE_PAISE || orderRow.currency !== 'INR') {
-    res.status(400).json({ error: 'Payment amount mismatch (expected ₹499 INR)' });
+    res.status(400).json({ error: 'Payment amount mismatch (expected ₹399 INR)' });
     return;
   }
 
@@ -793,7 +793,7 @@ licensingRouter.post('/restore', (req: AuthenticatedRequest, res) => {
     .get(userId) as { id: string; plan_code: string; purchased_at: string; activated_at: string } | undefined;
 
   if (!entitlement) {
-    res.status(404).json({ error: 'No active ₹499 JEEmetry Premium entitlement found for this account.' });
+    res.status(404).json({ error: 'No active ₹399 JEEmetry Premium entitlement found for this account.' });
     return;
   }
 

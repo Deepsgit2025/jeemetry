@@ -42,7 +42,7 @@ export function ProGate({
       <h2 style={{ fontSize: 20, fontWeight: 800 }}>{title}</h2>
       <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 8 }}>{description}</p>
       <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent-gold)', marginTop: 12 }}>
-        ₹499 one-time &middot; Lifetime access &middot; Single-device protection
+        ₹399 one-time &middot; Lifetime access &middot; Single-device protection
       </div>
       <div style={{ marginTop: 18 }}>
         <Link to="/settings" style={{ textDecoration: 'none' }}>

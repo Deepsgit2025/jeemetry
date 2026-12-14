@@ -14,6 +14,6 @@ export const BRAND: BrandConfig = {
   tagline: 'Precision preparation for JEE Main & Advanced',
   supportEmail: 'support@jeemetry.example.com',
   currency: 'INR',
-  priceInr: 499,
+  priceInr: 399,
   maxDevicesPerAccount: 1,
 };

@@ -7,6 +7,7 @@ import {
   Cloud,
   CreditCard,
   Laptop,
+  Loader2,
   Lock,
   Moon,
   RefreshCw,
@@ -119,6 +120,9 @@ export function SettingsPage() {
   const [paymentState, setPaymentState] = useState<'IDLE' | 'PENDING' | 'SUCCESS' | 'FAILED'>('IDLE');
   const [transferModal, setTransferModal] = useState(false);
   const [youpiModal, setYoupiModal] = useState(false);
+  const [youpiModalState, setYoupiModalState] = useState<'LOADING' | 'READY' | 'PENDING' | 'SUCCESS' | 'ERROR'>('LOADING');
+  const [youpiOrder, setYoupiOrder] = useState<LicensingStatus['activeYoupiOrder']>(null);
+  const [youpiError, setYoupiError] = useState('');
   const [youpiQr, setYoupiQr] = useState('');
   const [utrInput, setUtrInput] = useState('');
   const [payerUpiInput, setPayerUpiInput] = useState('');
@@ -133,6 +137,7 @@ export function SettingsPage() {
     const res = await apiFetch<LicensingStatus>('/licensing/status');
     setStatus(res);
     if (res.activeYoupiOrder?.upi_uri) {
+      setYoupiOrder(res.activeYoupiOrder);
       const qr = await QRCode.toDataURL(res.activeYoupiOrder.upi_uri, { width: 200, margin: 1 });
       setYoupiQr(qr);
     }
@@ -141,17 +146,26 @@ export function SettingsPage() {
   const handleOpenYoupiCheckout = async () => {
     setError('');
     setMessage('');
+    setYoupiError('');
+    setYoupiModalState('LOADING');
+    setYoupiModal(true);
     setSubmitting(true);
     try {
-      const order = await apiFetch<{ upi_uri: string }>('/licensing/youpi/create-order', { method: 'POST' });
-      if (order.upi_uri) {
-        const qr = await QRCode.toDataURL(order.upi_uri, { width: 200, margin: 1 });
-        setYoupiQr(qr);
+      const order = await apiFetch<NonNullable<LicensingStatus['activeYoupiOrder']>>(
+        '/licensing/youpi/create-order',
+        { method: 'POST' },
+      );
+      if (!order?.order_id || !order?.upi_uri) {
+        throw new Error('Payment server returned an incomplete checkout payload.');
       }
+      const qr = await QRCode.toDataURL(order.upi_uri, { width: 200, margin: 1 });
+      setYoupiQr(qr);
+      setYoupiOrder(order);
+      setYoupiModalState('READY');
       await load();
-      setYoupiModal(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to start YouPI-PG checkout');
+      setYoupiError(err instanceof Error ? err.message : 'Unable to start YouPI-PG checkout');
+      setYoupiModalState('ERROR');
     } finally {
       setSubmitting(false);
     }
@@ -159,38 +173,41 @@ export function SettingsPage() {
 
   const handleSubmitYoupiUtr = async (e: FormEvent) => {
     e.preventDefault();
-    if (!status?.activeYoupiOrder?.order_id) return;
-    setError('');
-    setMessage('');
+    const targetOrderId = youpiOrder?.order_id || status?.activeYoupiOrder?.order_id;
+    if (!targetOrderId) return;
+    setYoupiError('');
     setSubmitting(true);
     try {
       const res = await apiFetch<{ message: string }>('/licensing/youpi/submit-utr', {
         method: 'POST',
         body: JSON.stringify({
-          orderId: status.activeYoupiOrder.order_id,
+          orderId: targetOrderId,
           utrNumber: utrInput,
           payerUpi: payerUpiInput,
         }),
       });
-      setYoupiModal(false);
       setUtrInput('');
       setPayerUpiInput('');
       setMessage(res.message);
+      setYoupiModalState('PENDING');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'UTR submission failed');
+      setYoupiError(err instanceof Error ? err.message : 'UTR submission failed');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleCancelYoupi = async () => {
-    if (!status?.activeYoupiOrder?.order_id) return;
-    await apiFetch('/licensing/youpi/cancel', {
-      method: 'POST',
-      body: JSON.stringify({ orderId: status.activeYoupiOrder.order_id }),
-    });
+    const targetOrderId = youpiOrder?.order_id || status?.activeYoupiOrder?.order_id;
+    if (targetOrderId) {
+      await apiFetch('/licensing/youpi/cancel', {
+        method: 'POST',
+        body: JSON.stringify({ orderId: targetOrderId }),
+      }).catch(() => {});
+    }
     setYoupiModal(false);
+    setYoupiOrder(null);
     setMessage('Checkout cancelled.');
     await load();
   };
@@ -232,7 +249,7 @@ export function SettingsPage() {
         amount: order.amount,
         currency: order.currency,
         name: BRAND.appName,
-        description: 'JEEmetry Premium — Lifetime Access (₹499)',
+        description: 'JEEmetry Premium — Lifetime Access (₹399)',
         order_id: order.orderId,
         prefill: {
           name: profile?.fullName || '',
@@ -538,7 +555,7 @@ export function SettingsPage() {
               <h2 style={{ fontSize: 18, fontWeight: 700 }}>My Premium Account</h2>
             </div>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
-              One-time ₹{status?.priceInr ?? 499} purchase · Lifetime access · Strict 1 active device per account.
+              One-time ₹{status?.priceInr ?? 399} purchase · Lifetime access · Strict 1 active device per account.
             </p>
           </div>
           <ClayBadge tone={status?.isPremium ? 'mint' : status?.deviceConflict ? 'coral' : 'neutral'}>
@@ -546,7 +563,7 @@ export function SettingsPage() {
               ? 'PREMIUM ACTIVE'
               : status?.deviceConflict
                 ? 'DEVICE CONFLICT'
-                : `FREE TIER · ₹${status?.priceInr ?? 499}`}
+                : `FREE TIER · ₹${status?.priceInr ?? 399}`}
           </ClayBadge>
         </div>
 
@@ -591,7 +608,7 @@ export function SettingsPage() {
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
               <span style={{ fontWeight: 700, fontSize: 16 }}>
-                Upgrade to JEEmetry Premium — ₹{status?.priceInr ?? 499}
+                Upgrade to JEEmetry Premium — ₹{status?.priceInr ?? 399}
               </span>
               <ClayBadge tone="mint">
                 <Lock size={11} /> Server-Verified Checkout
@@ -601,11 +618,11 @@ export function SettingsPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 14, fontSize: 13 }}>
               <div className="clay-card" style={{ padding: 12 }}>
                 <div style={{ fontWeight: 700, marginBottom: 4 }}>Free Account</div>
-                <div style={{ color: 'var(--text-secondary)' }}>Syllabus tracking, daily tasks, focus timer, and personal journal.</div>
+                <div style={{ color: 'var(--text-secondary)' }}>Up to 5 tasks, 3 goals, focus timer, and personal journal.</div>
               </div>
               <div className="clay-card" style={{ padding: 12, borderColor: 'var(--accent-primary)' }}>
-                <div style={{ fontWeight: 700, color: 'var(--accent-primary)', marginBottom: 4 }}>₹499 Lifetime Premium</div>
-                <div style={{ color: 'var(--text-secondary)' }}>Full readiness intelligence, spaced revisions, mock &amp; PYQ diagnostics, and cloud backup.</div>
+                <div style={{ fontWeight: 700, color: 'var(--accent-primary)', marginBottom: 4 }}>₹{status?.priceInr ?? 399} Lifetime Premium</div>
+                <div style={{ color: 'var(--text-secondary)' }}>Full syllabus, PYQ diagnostics, smart revisions, mistake notebook, and intelligence.</div>
               </div>
             </div>
 
@@ -635,7 +652,7 @@ export function SettingsPage() {
               onClick={() => void handleOpenYoupiCheckout()}
               fullWidth
             >
-              <CreditCard size={16} /> Pay ₹{status?.priceInr ?? 499} via YouPI-PG (UPI QR + Reconciliation)
+              <CreditCard size={16} /> Pay ₹{status?.priceInr ?? 399} via YouPI-PG (UPI QR + Reconciliation)
             </ClayButton>
 
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 10 }}>
@@ -686,31 +703,63 @@ export function SettingsPage() {
         </ClayCard>
       )}
 
-      <ResponsiveModal open={youpiModal} onClose={() => setYoupiModal(false)} title="YouPI-PG ₹499 UPI Checkout" maxWidth={460}>
-        {status?.activeYoupiOrder && (
+      <ResponsiveModal open={youpiModal} onClose={() => setYoupiModal(false)} title={`YouPI-PG ₹${status?.priceInr ?? 399} UPI Checkout`} maxWidth={460}>
+        {youpiModalState === 'LOADING' ? (
+          <div style={{ textAlign: 'center', padding: '28px 12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+            <Loader2 size={28} color="var(--accent-primary)" className="animate-spin" />
+            <div style={{ fontSize: 15, fontWeight: 600 }}>Preparing secure payment...</div>
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Creating your unique ₹399 order on the server.</div>
+          </div>
+        ) : youpiModalState === 'ERROR' ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '8px 0' }}>
+            <div style={{ padding: 14, borderRadius: 12, background: 'var(--status-error-bg)', border: '1px solid var(--status-error-border)', color: 'var(--status-error-fg)', fontSize: 13 }}>
+              <strong>Checkout Unavailable:</strong> {youpiError || 'Unable to initialize payment session.'}
+            </div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <ClayButton type="button" variant="ghost" onClick={() => setYoupiModal(false)}>Close</ClayButton>
+              <ClayButton type="button" onClick={() => void handleOpenYoupiCheckout()}>Retry</ClayButton>
+            </div>
+          </div>
+        ) : youpiModalState === 'PENDING' ? (
+          <div style={{ textAlign: 'center', padding: '20px 10px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+            <Clock size={30} color="var(--accent-gold)" />
+            <div style={{ fontSize: 16, fontWeight: 700 }}>Waiting for payment confirmation...</div>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+              Your UTR has been recorded for ₹{status?.priceInr ?? 399}. Premium unlocks as soon as the receiving bank transaction is reconciled.
+            </p>
+            <ClayButton type="button" onClick={() => setYoupiModal(false)}>Done</ClayButton>
+          </div>
+        ) : youpiOrder ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ textAlign: 'center' }}>
-              {youpiQr && (
+              {youpiQr ? (
                 <img
                   src={youpiQr}
                   alt="YouPI-PG UPI QR"
                   style={{ width: 184, height: 184, borderRadius: 14, padding: 8, background: '#FFFFFF', border: '1px solid var(--border-subtle)' }}
                 />
+              ) : (
+                <div style={{ padding: 14, borderRadius: 10, background: 'var(--bg-inset)', fontSize: 12, color: 'var(--text-secondary)' }}>
+                  QR image unavailable; use the UPI app link below.
+                </div>
               )}
-              <div className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 8 }}>
-                Order: {status.activeYoupiOrder.order_id} &middot; ₹499 INR
+              <div className="mono" style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginTop: 10 }}>
+                ₹399 INR &middot; Merchant: {status?.upiId ?? '9644570828@fam'}
+              </div>
+              <div className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 3 }}>
+                Order: {youpiOrder.order_id}
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                Expires: {new Date(status.activeYoupiOrder.expires_at).toLocaleTimeString()}
+                Expires: {new Date(youpiOrder.expires_at).toLocaleTimeString()}
               </div>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 10, flexWrap: 'wrap' }}>
-                <a href={status.activeYoupiOrder.upi_uri} style={{ textDecoration: 'none' }}>
+                <a href={youpiOrder.upi_uri} style={{ textDecoration: 'none' }}>
                   <ClayButton type="button" variant="ghost" style={{ fontSize: 12, padding: '7px 12px' }}>
                     Open UPI App
                   </ClayButton>
                 </a>
-                {status.activeYoupiOrder.checkout_url && (
-                  <a href={status.activeYoupiOrder.checkout_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
+                {youpiOrder.checkout_url && (
+                  <a href={youpiOrder.checkout_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
                     <ClayButton type="button" variant="ghost" style={{ fontSize: 12, padding: '7px 12px' }}>
                       YouPI Checkout Page
                     </ClayButton>
@@ -718,6 +767,12 @@ export function SettingsPage() {
                 )}
               </div>
             </div>
+
+            {youpiError && (
+              <div style={{ padding: 10, borderRadius: 10, background: 'var(--status-error-bg)', color: 'var(--status-error-fg)', fontSize: 12 }}>
+                {youpiError}
+              </div>
+            )}
 
             <form onSubmit={handleSubmitYoupiUtr} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <input
@@ -744,6 +799,13 @@ export function SettingsPage() {
                 </ClayButton>
               </div>
             </form>
+          </div>
+        ) : (
+          <div style={{ padding: 16, textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
+            No active checkout session found. Click Retry to create a new ₹399 order.
+            <div style={{ marginTop: 12 }}>
+              <ClayButton type="button" onClick={() => void handleOpenYoupiCheckout()}>Retry</ClayButton>
+            </div>
           </div>
         )}
       </ResponsiveModal>

@@ -75,8 +75,8 @@ test('YouPI-PG ₹499 checkout, duplicate order protection, UTR validation, OBSE
     tokenA,
   );
   assert.equal(ord1.status, 201);
-  assert.equal(ord1.data.amount_paise, 49900);
-  assert.ok(ord1.data.upi_uri.includes('am=499'));
+  assert.equal(ord1.data.amount_paise, 39900);
+  assert.ok(ord1.data.upi_uri.includes('am=399'));
 
   const ord2 = await api<{ order_id: string; reused: boolean }>(
     '/api/licensing/youpi/create-order',
@@ -111,7 +111,7 @@ test('YouPI-PG ₹499 checkout, duplicate order protection, UTR validation, OBSE
   assert.equal(dupUtrB.status, 409);
 
   // 5. OBSERVED_SUCCESS webhook does NOT activate premium!
-  const obsPayload = JSON.stringify({ event: 'OBSERVED_SUCCESS', referenceId: ord1.data.order_id, amount: 49900, currency: 'INR' });
+  const obsPayload = JSON.stringify({ event: 'OBSERVED_SUCCESS', referenceId: ord1.data.order_id, amount: 39900, currency: 'INR' });
   const obsSig = createHmac('sha256', 'youpi_wh_secret_123').update(obsPayload).digest('hex');
   const whObs = await api('/api/licensing/youpi/webhook', {
     method: 'POST',
