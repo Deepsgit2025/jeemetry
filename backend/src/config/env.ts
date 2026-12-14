@@ -37,6 +37,10 @@ export const env = {
   razorpayKeyId: process.env.RAZORPAY_KEY_ID ?? '',
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET ?? '',
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET ?? '',
+  youpiPgUrl: process.env.YOUPI_PG_URL ?? '',
+  youpiMerchantId: process.env.YOUPI_PG_MERCHANT_ID ?? '',
+  youpiApiKey: process.env.YOUPI_PG_API_KEY ?? '',
+  youpiWebhookSecret: process.env.YOUPI_PG_WEBHOOK_SECRET ?? '',
   brand: {
     ...brandJson,
     internalName: process.env.APP_NAME || brandJson.internalName,

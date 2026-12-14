@@ -89,33 +89,68 @@ adminRouter.get('/payments', (_req, res) => {
 adminRouter.post('/payments/:id/approve', (req, res) => {
   const db = getDb();
   const id = String(req.params.id);
-  const note = typeof req.body?.note === 'string' ? req.body.note.trim() : 'Verified by admin';
+  const bankRefConfirmed = req.body?.bankRefConfirmed === true;
+  if (!bankRefConfirmed) {
+    res.status(400).json({ error: 'Confirm matching bank statement entry (bankRefConfirmed: true) before approving.' });
+    return;
+  }
+  const note = typeof req.body?.note === 'string' && req.body.note.trim()
+    ? req.body.note.trim()
+    : 'Reconciled against receiving bank statement';
   const now = new Date().toISOString();
 
   const row = db
-    .prepare('SELECT id, user_id, utr_number, status FROM purchase_entitlements WHERE id = ?')
-    .get(id) as { id: string; user_id: string; utr_number: string | null; status: string } | undefined;
+    .prepare('SELECT id, user_id, order_id, utr_number, status FROM purchase_entitlements WHERE id = ?')
+    .get(id) as { id: string; user_id: string; order_id: string; utr_number: string | null; status: string } | undefined;
 
   if (!row) {
     res.status(404).json({ error: 'Payment record not found' });
     return;
   }
 
-  db.prepare(
-    `UPDATE purchase_entitlements
-     SET status = 'ACTIVE', verified_at = ?, admin_note = ?
-     WHERE id = ?`,
-  ).run(now, note, id);
+  if (row.status === 'ACTIVE') {
+    res.json({ approved: true, alreadyApproved: true, id });
+    return;
+  }
 
-  db.prepare(
-    `INSERT INTO notifications (id, user_id, title, body, kind, is_read, created_at)
-     VALUES (?, ?, 'Pro License Activated', ?, 'LICENSE', 0, ?)`,
-  ).run(
-    randomUUID(),
-    row.user_id,
-    `Your ₹${env.brand.priceInr} payment${row.utr_number ? ` (UTR ${row.utr_number})` : ''} has been verified. All Pro features are now unlocked!`,
-    now,
-  );
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.prepare(
+      `UPDATE purchase_entitlements
+       SET status = 'ACTIVE', verified_at = ?, activated_at = ?, admin_note = ?
+       WHERE id = ?`,
+    ).run(now, now, note, id);
+
+    db.prepare(
+      `UPDATE payment_orders
+       SET status = 'PAID', reconciliation_status = 'RECONCILED', updated_at = ?
+       WHERE order_id = ? AND user_id = ?`,
+    ).run(now, row.order_id, row.user_id);
+
+    db.prepare(
+      `INSERT INTO admin_audit_logs (id, admin_action, target_payment_id, user_id, bank_ref_confirmed, note, created_at)
+       VALUES (?, 'APPROVE_RECONCILED', ?, ?, 1, ?, ?)`,
+    ).run(randomUUID(), id, row.user_id, note, now);
+
+    db.prepare(
+      `INSERT INTO security_audit_logs (id, user_id, action, device_id, details, created_at)
+       VALUES (?, ?, 'ADMIN_PAYMENT_APPROVED', NULL, ?, ?)`,
+    ).run(randomUUID(), row.user_id, `Order ${row.order_id} reconciled (UTR: ${row.utr_number ?? 'N/A'})`, now);
+
+    db.prepare(
+      `INSERT INTO notifications (id, user_id, title, body, kind, is_read, created_at)
+       VALUES (?, ?, 'Premium License Activated', ?, 'LICENSE', 0, ?)`,
+    ).run(
+      randomUUID(),
+      row.user_id,
+      `Your ₹${env.brand.priceInr} payment${row.utr_number ? ` (UTR ${row.utr_number})` : ''} has been reconciled. JEEmetry Premium is now unlocked!`,
+      now,
+    );
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 
   res.json({ approved: true, id });
 });
@@ -126,33 +161,58 @@ adminRouter.post('/payments/:id/reject', (req, res) => {
   const note =
     typeof req.body?.note === 'string' && req.body.note.trim()
       ? req.body.note.trim()
-      : 'UTR could not be matched with UPI statement';
+      : 'UTR could not be matched with receiving bank statement';
   const now = new Date().toISOString();
 
   const row = db
-    .prepare('SELECT id, user_id, utr_number FROM purchase_entitlements WHERE id = ?')
-    .get(id) as { id: string; user_id: string; utr_number: string | null } | undefined;
+    .prepare('SELECT id, user_id, order_id, utr_number FROM purchase_entitlements WHERE id = ?')
+    .get(id) as { id: string; user_id: string; order_id: string; utr_number: string | null } | undefined;
 
   if (!row) {
     res.status(404).json({ error: 'Payment record not found' });
     return;
   }
 
-  db.prepare(
-    `UPDATE purchase_entitlements SET status = 'REVOKED', admin_note = ? WHERE id = ?`,
-  ).run(note, id);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.prepare(
+      `UPDATE purchase_entitlements SET status = 'REJECTED', failure_reason = ?, admin_note = ? WHERE id = ?`,
+    ).run(note, note, id);
 
-  db.prepare(
-    `INSERT INTO notifications (id, user_id, title, body, kind, is_read, created_at)
-     VALUES (?, ?, 'Payment Verification Failed', ?, 'LICENSE', 0, ?)`,
-  ).run(
-    randomUUID(),
-    row.user_id,
-    `Your payment submission${row.utr_number ? ` (UTR ${row.utr_number})` : ''} was rejected: ${note}`,
-    now,
-  );
+    db.prepare(
+      `UPDATE payment_orders SET status = 'FAILED', reconciliation_status = 'REJECTED', updated_at = ?
+       WHERE order_id = ? AND user_id = ?`,
+    ).run(now, row.order_id, row.user_id);
+
+    db.prepare(
+      `INSERT INTO admin_audit_logs (id, admin_action, target_payment_id, user_id, bank_ref_confirmed, note, created_at)
+       VALUES (?, 'REJECT_PAYMENT', ?, ?, 0, ?, ?)`,
+    ).run(randomUUID(), id, row.user_id, note, now);
+
+    db.prepare(
+      `INSERT INTO notifications (id, user_id, title, body, kind, is_read, created_at)
+       VALUES (?, ?, 'Payment Verification Failed', ?, 'LICENSE', 0, ?)`,
+    ).run(
+      randomUUID(),
+      row.user_id,
+      `Your payment submission${row.utr_number ? ` (UTR ${row.utr_number})` : ''} was rejected: ${note}`,
+      now,
+    );
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 
   res.json({ rejected: true, id });
+});
+
+adminRouter.get('/audit-logs', (_req, res) => {
+  const db = getDb();
+  const logs = db
+    .prepare('SELECT * FROM admin_audit_logs ORDER BY created_at DESC LIMIT 100')
+    .all();
+  res.json({ logs });
 });
 
 adminRouter.get('/users', (_req, res) => {

@@ -18,16 +18,27 @@ interface AdminOverview {
   totalAttempts: number;
 }
 
+interface AdminAudit {
+  id: string;
+  admin_action: string;
+  target_payment_id: string;
+  user_id: string;
+  bank_ref_confirmed: number;
+  note: string;
+  created_at: string;
+}
+
 interface AdminPayment {
   id: string;
   user_id: string;
+  order_id: string;
   email: string;
   full_name: string | null;
   provider: string;
   utr_number: string | null;
   payer_upi: string | null;
   amount_inr: number;
-  status: 'PENDING' | 'ACTIVE' | 'REVOKED';
+  status: 'PENDING' | 'ACTIVE' | 'REJECTED' | 'REVOKED' | 'FAILED' | 'REFUNDED';
   purchased_at: string;
   verified_at: string | null;
   admin_note: string | null;
@@ -54,7 +65,9 @@ export function AdminVaultPage() {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [payments, setPayments] = useState<AdminPayment[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [tab, setTab] = useState<'PAYMENTS' | 'USERS'>('PAYMENTS');
+  const [auditLogs, setAuditLogs] = useState<AdminAudit[]>([]);
+  const [bankChecked, setBankChecked] = useState<Record<string, boolean>>({});
+  const [tab, setTab] = useState<'PAYMENTS' | 'USERS' | 'AUDIT'>('PAYMENTS');
 
   const adminFetch = useCallback(
     async <T,>(path: string, options: RequestInit = {}, keyOverride?: string): Promise<T> => {
@@ -82,14 +95,16 @@ export function AdminVaultPage() {
 
   const loadAll = useCallback(
     async (keyOverride?: string) => {
-      const [ov, pay, usr] = await Promise.all([
+      const [ov, pay, usr, aud] = await Promise.all([
         adminFetch<AdminOverview>('/overview', {}, keyOverride),
         adminFetch<{ payments: AdminPayment[] }>('/payments', {}, keyOverride),
         adminFetch<{ users: AdminUser[] }>('/users', {}, keyOverride),
+        adminFetch<{ logs: AdminAudit[] }>('/audit-logs', {}, keyOverride).catch(() => ({ logs: [] })),
       ]);
       setOverview(ov);
       setPayments(pay.payments);
       setUsers(usr.users);
+      setAuditLogs(aud.logs ?? []);
     },
     [adminFetch],
   );
@@ -130,7 +145,15 @@ export function AdminVaultPage() {
   };
 
   const approvePayment = async (id: string) => {
-    await adminFetch(`/payments/${id}/approve`, { method: 'POST', body: JSON.stringify({}) });
+    if (!bankChecked[id]) {
+      setError('Check "Bank statement entry confirmed" before approving.');
+      return;
+    }
+    setError('');
+    await adminFetch(`/payments/${id}/approve`, {
+      method: 'POST',
+      body: JSON.stringify({ bankRefConfirmed: true, note: 'Reconciled against receiving bank statement' }),
+    });
     await loadAll();
   };
 
@@ -257,16 +280,39 @@ export function AdminVaultPage() {
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <ClayButton variant={tab === 'PAYMENTS' ? 'primary' : 'ghost'} onClick={() => setTab('PAYMENTS')}>
-            <Wallet size={15} /> UPI Payments ({payments.length})
+            <Wallet size={15} /> Reconciliation ({payments.length})
           </ClayButton>
           <ClayButton variant={tab === 'USERS' ? 'primary' : 'ghost'} onClick={() => setTab('USERS')}>
             <Users size={15} /> Students ({users.length})
           </ClayButton>
+          <ClayButton variant={tab === 'AUDIT' ? 'primary' : 'ghost'} onClick={() => setTab('AUDIT')}>
+            Audit History ({auditLogs.length})
+          </ClayButton>
         </div>
 
-        {tab === 'PAYMENTS' ? (
+        {error && <div style={{ color: 'var(--accent-coral)', fontSize: 13 }}>{error}</div>}
+
+        {tab === 'AUDIT' ? (
+          <ClayCard>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {auditLogs.length === 0 ? (
+                <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>No admin reconciliation actions recorded yet.</p>
+              ) : (
+                auditLogs.map((a) => (
+                  <div key={a.id} className="clay-inset" style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                    <div>
+                      <div className="mono" style={{ fontSize: 12, fontWeight: 700 }}>{a.admin_action} · Payment {a.target_payment_id.slice(0, 8)}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{a.note} · User {a.user_id.slice(0, 8)}</div>
+                    </div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{new Date(a.created_at).toLocaleString()}</div>
+                  </div>
+                ))
+              )}
+            </div>
+          </ClayCard>
+        ) : tab === 'PAYMENTS' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {payments.length === 0 ? (
               <ClayCard>
@@ -288,21 +334,31 @@ export function AdminVaultPage() {
                         {p.full_name || p.email} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({p.email})</span>
                       </div>
                       <div className="mono" style={{ fontSize: 12, color: 'var(--accent-violet)', marginTop: 3 }}>
-                        UTR: {p.utr_number || 'N/A'} {p.payer_upi ? `· From: ${p.payer_upi}` : ''}
+                        Order: {p.order_id} &middot; UTR: {p.utr_number || 'N/A'} {p.payer_upi ? `· From: ${p.payer_upi}` : ''}
                       </div>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                        Submitted {new Date(p.purchased_at).toLocaleString()}
+                        Account: {p.user_id.slice(0, 12)} &middot; Submitted {new Date(p.purchased_at).toLocaleString()}
                       </div>
                     </div>
 
                     {p.status === 'PENDING' && (
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <ClayButton variant="mint" onClick={() => void approvePayment(p.id)}>
-                          <Check size={15} /> Approve Pro
-                        </ClayButton>
-                        <ClayButton variant="ghost" onClick={() => void rejectPayment(p.id)} style={{ color: 'var(--accent-coral)' }}>
-                          <X size={15} /> Reject
-                        </ClayButton>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
+                        <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(bankChecked[p.id])}
+                            onChange={(e) => setBankChecked({ ...bankChecked, [p.id]: e.target.checked })}
+                          />
+                          Bank statement entry confirmed
+                        </label>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <ClayButton variant="mint" onClick={() => void approvePayment(p.id)}>
+                            <Check size={15} /> Approve Pro
+                          </ClayButton>
+                          <ClayButton variant="ghost" onClick={() => void rejectPayment(p.id)} style={{ color: 'var(--accent-coral)' }}>
+                            <X size={15} /> Reject
+                          </ClayButton>
+                        </div>
                       </div>
                     )}
                   </div>

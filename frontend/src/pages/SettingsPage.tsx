@@ -15,6 +15,7 @@ import {
   Sun,
   Trash2,
 } from 'lucide-react';
+import QRCode from 'qrcode';
 import { apiFetch, getOrCreateDeviceId } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
@@ -46,6 +47,33 @@ interface LicensingStatus {
   upiId: string;
   maxDevices: number;
   activeDeviceCount: number;
+  activeYoupiOrder: {
+    order_id: string;
+    amount_paise: number;
+    currency: string;
+    checkout_url: string | null;
+    upi_uri: string;
+    expires_at: string;
+    reconciliation_status: string;
+    submitted_utr?: string | null;
+  } | null;
+  pendingVerification: {
+    id: string;
+    order_id: string;
+    utr_number: string;
+    amount_inr: number;
+    status: string;
+    purchased_at: string;
+  } | null;
+  rejectedPayment: {
+    id: string;
+    order_id: string;
+    utr_number: string;
+    amount_inr: number;
+    status: string;
+    failure_reason: string;
+  } | null;
+  youpiConfigured: boolean;
   paymentGatewayConfigured: boolean;
   merchantConfigNotice: string | null;
   entitlement: {
@@ -90,6 +118,10 @@ export function SettingsPage() {
   const [status, setStatus] = useState<LicensingStatus | null>(null);
   const [paymentState, setPaymentState] = useState<'IDLE' | 'PENDING' | 'SUCCESS' | 'FAILED'>('IDLE');
   const [transferModal, setTransferModal] = useState(false);
+  const [youpiModal, setYoupiModal] = useState(false);
+  const [youpiQr, setYoupiQr] = useState('');
+  const [utrInput, setUtrInput] = useState('');
+  const [payerUpiInput, setPayerUpiInput] = useState('');
   const [confirmEmail, setConfirmEmail] = useState('');
   const [transferReason, setTransferReason] = useState('Switched to new browser/device');
   const [message, setMessage] = useState('');
@@ -100,7 +132,68 @@ export function SettingsPage() {
   const load = useCallback(async () => {
     const res = await apiFetch<LicensingStatus>('/licensing/status');
     setStatus(res);
+    if (res.activeYoupiOrder?.upi_uri) {
+      const qr = await QRCode.toDataURL(res.activeYoupiOrder.upi_uri, { width: 200, margin: 1 });
+      setYoupiQr(qr);
+    }
   }, []);
+
+  const handleOpenYoupiCheckout = async () => {
+    setError('');
+    setMessage('');
+    setSubmitting(true);
+    try {
+      const order = await apiFetch<{ upi_uri: string }>('/licensing/youpi/create-order', { method: 'POST' });
+      if (order.upi_uri) {
+        const qr = await QRCode.toDataURL(order.upi_uri, { width: 200, margin: 1 });
+        setYoupiQr(qr);
+      }
+      await load();
+      setYoupiModal(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to start YouPI-PG checkout');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSubmitYoupiUtr = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!status?.activeYoupiOrder?.order_id) return;
+    setError('');
+    setMessage('');
+    setSubmitting(true);
+    try {
+      const res = await apiFetch<{ message: string }>('/licensing/youpi/submit-utr', {
+        method: 'POST',
+        body: JSON.stringify({
+          orderId: status.activeYoupiOrder.order_id,
+          utrNumber: utrInput,
+          payerUpi: payerUpiInput,
+        }),
+      });
+      setYoupiModal(false);
+      setUtrInput('');
+      setPayerUpiInput('');
+      setMessage(res.message);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'UTR submission failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCancelYoupi = async () => {
+    if (!status?.activeYoupiOrder?.order_id) return;
+    await apiFetch('/licensing/youpi/cancel', {
+      method: 'POST',
+      body: JSON.stringify({ orderId: status.activeYoupiOrder.order_id }),
+    });
+    setYoupiModal(false);
+    setMessage('Checkout cancelled.');
+    await load();
+  };
 
   useEffect(() => {
     void load();
@@ -478,8 +571,24 @@ export function SettingsPage() {
               JEEmetry Premium is active on this device. Order: {status.entitlement?.order_id}
             </span>
           </div>
+        ) : status?.pendingVerification ? (
+          <div className="clay-inset" style={{ marginTop: 16, padding: 16, border: '1px solid var(--border-highlight)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--accent-gold)', fontWeight: 700, fontSize: 15 }}>
+              <Clock size={18} /> Payment Pending Bank Reconciliation
+            </div>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6 }}>
+              Order <span className="mono">{status.pendingVerification.order_id}</span> &middot; UTR{' '}
+              <span className="mono">{status.pendingVerification.utr_number}</span> &middot; ₹{status.pendingVerification.amount_inr}.
+              Premium activates after admin verifies the receiving bank transaction.
+            </p>
+          </div>
         ) : (
           <div className="clay-inset" style={{ marginTop: 16, padding: 18 }}>
+            {status?.rejectedPayment && (
+              <div style={{ padding: 10, borderRadius: 10, background: 'var(--status-error-bg)', color: 'var(--status-error-fg)', fontSize: 13, marginBottom: 12 }}>
+                Previous submission ({status.rejectedPayment.utr_number}) was rejected: {status.rejectedPayment.failure_reason}
+              </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
               <span style={{ fontWeight: 700, fontSize: 16 }}>
                 Upgrade to JEEmetry Premium — ₹{status?.priceInr ?? 499}
@@ -506,21 +615,28 @@ export function SettingsPage() {
               </div>
             )}
 
-            {status?.paymentGatewayConfigured ? (
+            {status?.paymentGatewayConfigured && (
               <ClayButton
                 type="button"
                 variant="primary"
                 disabled={submitting}
                 onClick={() => void handleRazorpayCheckout()}
                 fullWidth
+                style={{ marginBottom: 10 }}
               >
-                <CreditCard size={16} /> Purchase Premium for ₹{status.priceInr} (UPI Intent / QR / Cards)
+                <CreditCard size={16} /> Purchase Premium for ₹{status.priceInr} (Razorpay)
               </ClayButton>
-            ) : (
-              <div style={{ padding: 12, borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', fontSize: 13, color: 'var(--text-secondary)' }}>
-                <strong>Merchant Gateway Setup Required:</strong> {status?.merchantConfigNotice}
-              </div>
             )}
+
+            <ClayButton
+              type="button"
+              variant={status?.paymentGatewayConfigured ? 'ghost' : 'primary'}
+              disabled={submitting}
+              onClick={() => void handleOpenYoupiCheckout()}
+              fullWidth
+            >
+              <CreditCard size={16} /> Pay ₹{status?.priceInr ?? 499} via YouPI-PG (UPI QR + Reconciliation)
+            </ClayButton>
 
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 10 }}>
               Payments are verified exclusively on the server via Razorpay signatures and webhooks. Read our{' '}
@@ -569,6 +685,68 @@ export function SettingsPage() {
           </div>
         </ClayCard>
       )}
+
+      <ResponsiveModal open={youpiModal} onClose={() => setYoupiModal(false)} title="YouPI-PG ₹499 UPI Checkout" maxWidth={460}>
+        {status?.activeYoupiOrder && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ textAlign: 'center' }}>
+              {youpiQr && (
+                <img
+                  src={youpiQr}
+                  alt="YouPI-PG UPI QR"
+                  style={{ width: 184, height: 184, borderRadius: 14, padding: 8, background: '#FFFFFF', border: '1px solid var(--border-subtle)' }}
+                />
+              )}
+              <div className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 8 }}>
+                Order: {status.activeYoupiOrder.order_id} &middot; ₹499 INR
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                Expires: {new Date(status.activeYoupiOrder.expires_at).toLocaleTimeString()}
+              </div>
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 10, flexWrap: 'wrap' }}>
+                <a href={status.activeYoupiOrder.upi_uri} style={{ textDecoration: 'none' }}>
+                  <ClayButton type="button" variant="ghost" style={{ fontSize: 12, padding: '7px 12px' }}>
+                    Open UPI App
+                  </ClayButton>
+                </a>
+                {status.activeYoupiOrder.checkout_url && (
+                  <a href={status.activeYoupiOrder.checkout_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
+                    <ClayButton type="button" variant="ghost" style={{ fontSize: 12, padding: '7px 12px' }}>
+                      YouPI Checkout Page
+                    </ClayButton>
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmitYoupiUtr} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <input
+                className="clay-input mono"
+                required
+                minLength={10}
+                maxLength={24}
+                placeholder="Enter 12-digit UPI UTR / Reference No."
+                value={utrInput}
+                onChange={(e) => setUtrInput(e.target.value)}
+              />
+              <input
+                className="clay-input"
+                placeholder="Your UPI ID (optional)"
+                value={payerUpiInput}
+                onChange={(e) => setPayerUpiInput(e.target.value)}
+              />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <ClayButton type="button" variant="ghost" onClick={() => void handleCancelYoupi()}>
+                  Cancel
+                </ClayButton>
+                <ClayButton type="submit" disabled={submitting} fullWidth>
+                  {submitting ? 'Submitting...' : 'Submit UTR for Verification'}
+                </ClayButton>
+              </div>
+            </form>
+          </div>
+        )}
+      </ResponsiveModal>
 
       <ResponsiveModal open={transferModal} onClose={() => setTransferModal(false)} title="Secure Device Transfer" maxWidth={440}>
         <form onSubmit={handleDeviceTransfer} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

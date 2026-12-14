@@ -506,6 +506,16 @@ export function initSchema(): void {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS admin_audit_logs (
+      id TEXT PRIMARY KEY,
+      admin_action TEXT NOT NULL,
+      target_payment_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      bank_ref_confirmed INTEGER NOT NULL DEFAULT 0,
+      note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+
     CREATE INDEX IF NOT EXISTS idx_mistakes_user ON mistake_notebook(user_id, is_resolved, category);
     CREATE INDEX IF NOT EXISTS idx_orders_user ON payment_orders(user_id, order_id);
     CREATE INDEX IF NOT EXISTS idx_audit_user ON security_audit_logs(user_id, created_at);
@@ -545,6 +555,12 @@ export function initSchema(): void {
   safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN activated_at TEXT`);
   safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN refunded_at TEXT`);
   safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN failure_reason TEXT NOT NULL DEFAULT ''`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN expires_at TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN youpi_payment_id TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN checkout_url TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN upi_uri TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN submitted_utr TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN reconciliation_status TEXT NOT NULL DEFAULT 'CREATED'`);
   safeAlter(`ALTER TABLE test_reviews ADD COLUMN physics_marks REAL NOT NULL DEFAULT 0`);
   safeAlter(`ALTER TABLE test_reviews ADD COLUMN chemistry_marks REAL NOT NULL DEFAULT 0`);
   safeAlter(`ALTER TABLE test_reviews ADD COLUMN math_marks REAL NOT NULL DEFAULT 0`);
@@ -556,6 +572,12 @@ export function initSchema(): void {
   safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN activated_at TEXT`);
   safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN refunded_at TEXT`);
   safeAlter(`ALTER TABLE purchase_entitlements ADD COLUMN failure_reason TEXT NOT NULL DEFAULT ''`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN expires_at TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN youpi_payment_id TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN checkout_url TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN upi_uri TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN submitted_utr TEXT`);
+  safeAlter(`ALTER TABLE payment_orders ADD COLUMN reconciliation_status TEXT NOT NULL DEFAULT 'CREATED'`);
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS journey_milestone_dates (
