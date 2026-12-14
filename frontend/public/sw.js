@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jeemetry-shell-v1';
+const CACHE_NAME = 'jeemetry-shell-v2';
 const STATIC_ASSETS = ['/', '/index.html', '/offline.html', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

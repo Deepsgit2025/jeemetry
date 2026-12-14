@@ -817,9 +817,10 @@ export function SettingsPage() {
 
       <div
         onClick={handleVersionTap}
+        className="mono"
         style={{ textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', cursor: 'default', userSelect: 'none', paddingTop: 6 }}
       >
-        JEE Tracker v1.0.0
+        {BRAND.appName} v{__APP_VERSION__} &middot; Commit {__BUILD_COMMIT_SHA__} &middot; Built {new Date(__BUILD_TIMESTAMP__).toLocaleString()}
       </div>
     </div>
   );
