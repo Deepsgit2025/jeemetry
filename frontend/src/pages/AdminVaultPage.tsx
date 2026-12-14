@@ -11,8 +11,13 @@ interface AdminOverview {
   upiId: string;
   priceInr: number;
   totalUsers: number;
+  freeUsers?: number;
   activePro: number;
   pendingPayments: number;
+  verifiedPayments?: number;
+  failedPayments?: number;
+  refundedPayments?: number;
+  deviceTransfers?: number;
   totalRevenueInr: number;
   totalTasks: number;
   totalAttempts: number;
@@ -263,6 +268,24 @@ export function AdminVaultPage() {
             <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Verified Revenue</div>
             <div className="mono" style={{ fontSize: 26, fontWeight: 800, color: 'var(--accent-mint)', marginTop: 4 }}>
               ₹{overview?.totalRevenueInr ?? 0}
+            </div>
+          </ClayCard>
+          <ClayCard padding="16px">
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Free / Premium Users</div>
+            <div className="mono" style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }}>
+              {overview?.freeUsers ?? 0} / {overview?.activePro ?? 0}
+            </div>
+          </ClayCard>
+          <ClayCard padding="16px">
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Failed / Refunded</div>
+            <div className="mono" style={{ fontSize: 22, fontWeight: 800, color: 'var(--accent-coral)', marginTop: 4 }}>
+              {overview?.failedPayments ?? 0} / {overview?.refundedPayments ?? 0}
+            </div>
+          </ClayCard>
+          <ClayCard padding="16px">
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Device Transfers</div>
+            <div className="mono" style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }}>
+              {overview?.deviceTransfers ?? 0}
             </div>
           </ClayCard>
           <ClayCard padding="16px">

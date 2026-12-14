@@ -45,6 +45,26 @@ adminRouter.get('/overview', (_req, res) => {
       .prepare(`SELECT COUNT(*) as cnt FROM purchase_entitlements WHERE status = 'PENDING'`)
       .get() as { cnt: number }
   ).cnt;
+  const verifiedPayments = (
+    db
+      .prepare(`SELECT COUNT(*) as cnt FROM purchase_entitlements WHERE status = 'ACTIVE'`)
+      .get() as { cnt: number }
+  ).cnt;
+  const failedPayments = (
+    db
+      .prepare(`SELECT COUNT(*) as cnt FROM purchase_entitlements WHERE status IN ('FAILED', 'REJECTED')`)
+      .get() as { cnt: number }
+  ).cnt;
+  const refundedPayments = (
+    db
+      .prepare(`SELECT COUNT(*) as cnt FROM purchase_entitlements WHERE status = 'REFUNDED'`)
+      .get() as { cnt: number }
+  ).cnt;
+  const deviceTransfers = (
+    db
+      .prepare(`SELECT COUNT(*) as cnt FROM security_audit_logs WHERE action = 'DEVICE_TRANSFER'`)
+      .get() as { cnt: number }
+  ).cnt;
   const totalRevenueInr = (
     db
       .prepare(
@@ -61,8 +81,13 @@ adminRouter.get('/overview', (_req, res) => {
     upiId: env.brand.upiId,
     priceInr: env.brand.priceInr,
     totalUsers,
+    freeUsers: Math.max(0, totalUsers - activePro),
     activePro,
     pendingPayments,
+    verifiedPayments,
+    failedPayments,
+    refundedPayments,
+    deviceTransfers,
     totalRevenueInr,
     totalTasks,
     totalAttempts,

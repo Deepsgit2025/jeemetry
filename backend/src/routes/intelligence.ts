@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/client.js';
-import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { requireAuth, requirePremium, type AuthenticatedRequest } from '../middleware/auth.js';
 
 export const intelligenceRouter = Router();
 intelligenceRouter.use(requireAuth);
+intelligenceRouter.use(requirePremium);
 
 function addDaysIso(dateStr: string, days: number): string {
   const d = new Date(`${dateStr.slice(0, 10)}T00:00:00Z`);

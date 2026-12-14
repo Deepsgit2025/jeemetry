@@ -68,6 +68,18 @@ test('intelligence features A-F: readiness, planner, PYQ diagnostics, revisions,
   assert.equal(regB.status, 201);
   const tokenB = regB.data.accessToken;
 
+  // Activate ₹499 entitlement for Intel A so premium intelligence routes are authorized
+  const { getDb } = await import('../dist/db/client.js');
+  const db = getDb();
+  const now = new Date().toISOString();
+  for (const em of ['intel.a@example.com', 'intel.b@example.com']) {
+    const u = db.prepare('SELECT id FROM users WHERE email = ?').get(em) as { id: string };
+    db.prepare(
+      `INSERT INTO purchase_entitlements (id, user_id, plan_code, provider, order_id, payment_id, amount_inr, status, purchased_at, verified_at, activated_at)
+       VALUES (?, ?, 'PRO_LIFETIME', 'RAZORPAY', ?, ?, 499, 'ACTIVE', ?, ?, ?)`,
+    ).run(`ent-${u.id}`, u.id, `ord-${u.id}`, `pay-${u.id}`, now, now, now);
+  }
+
   // F. Configure Target
   const tPut = await api<{ target: { targetScore: number; physicsTargetPct: number } }>(
     '/api/intelligence/target',

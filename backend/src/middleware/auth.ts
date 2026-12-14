@@ -69,7 +69,13 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
   }
 }
 
-export function requirePremium(_req: AuthenticatedRequest, _res: Response, next: NextFunction): void {
-  // Existing free-user study progress routes remain accessible; premium entitlements are enforced on /licensing, /auth/me, and premium checkout flows.
+export function requirePremium(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+  if (!req.userId || !req.isPremium) {
+    res.status(403).json({
+      error: 'JEEmetry Premium (₹499 one-time) is required for this feature.',
+      code: 'PREMIUM_REQUIRED',
+    });
+    return;
+  }
   next();
 }

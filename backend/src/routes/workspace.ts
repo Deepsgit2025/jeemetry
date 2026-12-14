@@ -2,10 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/client.js';
-import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { requireAuth, requirePremium, type AuthenticatedRequest } from '../middleware/auth.js';
 
 export const workspaceRouter = Router();
 workspaceRouter.use(requireAuth);
+workspaceRouter.use('/notes', requirePremium);
+workspaceRouter.use('/dependencies', requirePremium);
+workspaceRouter.use('/tests', requirePremium);
+workspaceRouter.use('/mistakes', requirePremium);
 
 /* 1. PERSONAL STUDY JOURNAL */
 const journalSchema = z.object({

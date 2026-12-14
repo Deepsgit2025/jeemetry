@@ -21,6 +21,7 @@ import {
   HelpCircle,
   LayoutDashboard,
   ListTodo,
+  Lock,
   Menu,
   MessageSquareWarning,
   Moon,
@@ -76,8 +77,21 @@ const MOBILE_NAV = [
   { to: '/intelligence', label: 'Intelligence', icon: Brain },
 ];
 
+const PREMIUM_ROUTES = new Set([
+  '/syllabus',
+  '/pyq',
+  '/analytics',
+  '/intelligence',
+  '/challenges',
+  '/rewards',
+  '/mistakes',
+  '/notes',
+  '/dependencies',
+  '/test-reviews',
+]);
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const { profile } = useAuth();
+  const { profile, isPremium } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -175,7 +189,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                       strokeWidth={1.75}
                       color={isActive ? 'var(--nav-active-icon)' : 'var(--nav-icon)'}
                     />
-                    <span>{item.label}</span>
+                    <span style={{ flex: 1 }}>{item.label}</span>
+                    {!isPremium && PREMIUM_ROUTES.has(item.to) && (
+                      <Lock size={12} color="var(--text-muted)" />
+                    )}
                   </>
                 )}
               </NavLink>
@@ -352,7 +369,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                       strokeWidth={1.75}
                       color={isActive ? 'var(--nav-active-icon)' : 'var(--nav-icon)'}
                     />
-                    <span>{item.label}</span>
+                    <span style={{ flex: 1 }}>{item.label}</span>
+                    {!isPremium && PREMIUM_ROUTES.has(item.to) && (
+                      <Lock size={12} color="var(--text-muted)" />
+                    )}
                   </>
                 )}
               </NavLink>

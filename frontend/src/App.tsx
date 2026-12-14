@@ -6,6 +6,7 @@ import { Capacitor } from '@capacitor/core';
 import { initOfflineAutoSync } from './api/client';
 import { ClerkSyncBridge } from './components/auth/ClerkSyncBridge';
 import { AppShell } from './components/layout/AppShell';
+import { RequirePremiumView } from './components/ui/ProGate';
 import { CLERK_PUBLISHABLE_KEY } from './config/clerk';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -121,24 +122,24 @@ function AppRoutes() {
         <Routes location={location} key={location.pathname}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/tasks" element={<TasksPage />} />
-        <Route path="/syllabus" element={<SyllabusPage />} />
-        <Route path="/syllabus/chapter/:chapterId" element={<ChapterDetailPage />} />
-        <Route path="/syllabus/topic/:topicId" element={<TopicDetailPage />} />
-        <Route path="/pyq" element={<PyqPage />} />
+        <Route path="/syllabus" element={<RequirePremiumView title="Complete JEE Syllabus Explorer"><SyllabusPage /></RequirePremiumView>} />
+        <Route path="/syllabus/chapter/:chapterId" element={<RequirePremiumView title="Chapter Progress & Mastery"><ChapterDetailPage /></RequirePremiumView>} />
+        <Route path="/syllabus/topic/:topicId" element={<RequirePremiumView title="Topic Mastery & PYQ Challenge"><TopicDetailPage /></RequirePremiumView>} />
+        <Route path="/pyq" element={<RequirePremiumView title="Complete PYQ Engine"><PyqPage /></RequirePremiumView>} />
         <Route path="/goals" element={<GoalsPage />} />
-        <Route path="/challenges" element={<ChallengesPage />} />
+        <Route path="/challenges" element={<RequirePremiumView title="Smart Challenges"><ChallengesPage /></RequirePremiumView>} />
         <Route path="/focus" element={<FocusPage />} />
         <Route path="/analytics" element={<AnalyticsPage />} />
-        <Route path="/intelligence" element={<IntelligencePage />} />
-        <Route path="/rewards" element={<RewardsPage />} />
-        <Route path="/journey" element={<RewardsPage />} />
+        <Route path="/intelligence" element={<RequirePremiumView title="JEEmetry Preparation Intelligence"><IntelligencePage /></RequirePremiumView>} />
+        <Route path="/rewards" element={<RequirePremiumView title="Badges & Achievement Showcase"><RewardsPage /></RequirePremiumView>} />
+        <Route path="/journey" element={<RequirePremiumView title="JEEmetry Journey & Badges"><RewardsPage /></RequirePremiumView>} />
         <Route path="/journal" element={<JournalPage />} />
         <Route path="/doubts" element={<DoubtsPage />} />
-        <Route path="/mistakes" element={<MistakesPage />} />
+        <Route path="/mistakes" element={<RequirePremiumView title="Intelligent Mistake Notebook"><MistakesPage /></RequirePremiumView>} />
         <Route path="/library" element={<LibraryPage />} />
-        <Route path="/notes" element={<NotesPage />} />
-        <Route path="/dependencies" element={<DependencyMapPage />} />
-        <Route path="/test-reviews" element={<TestReviewPage />} />
+        <Route path="/notes" element={<RequirePremiumView title="Topic-Wise Personal Notes"><NotesPage /></RequirePremiumView>} />
+        <Route path="/dependencies" element={<RequirePremiumView title="Chapter Dependency Map"><DependencyMapPage /></RequirePremiumView>} />
+        <Route path="/test-reviews" element={<RequirePremiumView title="Mock Test Analytics"><TestReviewPage /></RequirePremiumView>} />
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/reminders" element={<RemindersPage />} />
         <Route path="/backup" element={<BackupExportPage />} />

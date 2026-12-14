@@ -218,9 +218,9 @@ tasksRouter.post('/', (req: AuthenticatedRequest, res) => {
         .prepare(`SELECT COUNT(*) as cnt FROM tasks WHERE user_id = ? AND status != 'COMPLETED'`)
         .get(req.userId!) as { cnt: number }
     ).cnt;
-    if (activeCount >= 3) {
+    if (activeCount >= 5) {
       res.status(403).json({
-        error: 'Free tier allows up to 3 active custom tasks. Upgrade to Pro (₹99) for unlimited tasks.',
+        error: 'Free plan allows up to 5 active tasks. Unlock JEEmetry Premium (₹499) for unlimited tasks.',
         code: 'PREMIUM_REQUIRED',
       });
       return;
@@ -229,7 +229,7 @@ tasksRouter.post('/', (req: AuthenticatedRequest, res) => {
   const d = parsed.data;
   if (d.jeeTopicId && !req.isPremium) {
     res.status(403).json({
-      error: 'Linking tasks to specific JEE Syllabus topics is a Pro feature (₹99).',
+      error: 'Linking tasks to specific JEE Syllabus topics requires JEEmetry Premium (₹499).',
       code: 'PREMIUM_REQUIRED',
     });
     return;

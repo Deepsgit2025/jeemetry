@@ -7,7 +7,6 @@ import { grantReward, touchStudyStreak } from '../services/rewards.js';
 
 export const goalsRouter = Router();
 goalsRouter.use(requireAuth);
-goalsRouter.use(requirePremium);
 
 const goalCreateSchema = z.object({
   title: z.string().min(2).max(120),
@@ -112,9 +111,9 @@ goalsRouter.post('/', (req: AuthenticatedRequest, res) => {
         .prepare(`SELECT COUNT(*) as cnt FROM goals WHERE user_id = ? AND status = 'ACTIVE'`)
         .get(req.userId!) as { cnt: number }
     ).cnt;
-    if (activeCount >= 2) {
+    if (activeCount >= 3) {
       res.status(403).json({
-        error: 'Free tier allows up to 2 active goals. Upgrade to Pro (₹99) for unlimited goals.',
+        error: 'Free plan allows up to 3 active study goals. Unlock JEEmetry Premium (₹499) for unlimited goals.',
         code: 'PREMIUM_REQUIRED',
       });
       return;
