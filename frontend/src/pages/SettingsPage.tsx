@@ -164,8 +164,13 @@ export function SettingsPage() {
       setYoupiModalState('READY');
       await load();
     } catch (err) {
-      setYoupiError(err instanceof Error ? err.message : 'Unable to start YouPI-PG checkout');
+      const msg = err instanceof Error ? err.message : 'Unable to start YouPI-PG checkout';
+      setYoupiError(msg);
       setYoupiModalState('ERROR');
+      if (msg.toLowerCase().includes('already active')) {
+        void load();
+        void refreshMe();
+      }
     } finally {
       setSubmitting(false);
     }

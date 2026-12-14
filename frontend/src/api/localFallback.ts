@@ -88,8 +88,8 @@ function saveDb(db: LocalDb) {
   localStorage.setItem(STORE_KEY, JSON.stringify(db));
 }
 
-function isPremiumUser(_db: LocalDb, _userId: string): boolean {
-  return true;
+function isPremiumUser(db: LocalDb, userId: string): boolean {
+  return db.entitlements.some((e) => e.user_id === userId && e.status === 'ACTIVE');
 }
 
 function getAllQuestions(db: LocalDb) {
