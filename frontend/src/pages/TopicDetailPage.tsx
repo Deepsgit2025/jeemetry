@@ -6,6 +6,7 @@ import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
 import { useAuth } from '../context/AuthContext';
+import { useMood } from '../context/MoodContext';
 import type { Question, RewardGrant, TopicProgress, TopicStatus } from '../types';
 
 interface TopicDetailData {
@@ -40,9 +41,11 @@ interface ChallengeResult {
 export function TopicDetailPage() {
   const { topicId } = useParams<{ topicId: string }>();
   const { showReward } = useAuth();
+  const { recordMoodActivity } = useMood();
   const [topic, setTopic] = useState<TopicDetailData | null>(null);
   const [attempts, setAttempts] = useState<Array<Record<string, unknown>>>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [challengeQuestions, setChallengeQuestions] = useState<Question[] | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -59,12 +62,18 @@ export function TopicDetailPage() {
   const [noteSaveState, setNoteSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
 
   const loadTopic = useCallback(async () => {
-    if (!topicId) return;
+    if (!topicId) {
+      setLoading(false);
+      setTopic(null);
+      return;
+    }
+    setLoading(true);
+    setLoadError(null);
     try {
       const res = await apiFetch<{
         topic: TopicDetailData;
         attempts: Array<Record<string, unknown>>;
-      }>(`/syllabus/topics/${topicId}`);
+      }>(`/syllabus/topics/${encodeURIComponent(topicId)}`);
       setTopic(res.topic);
       setAttempts(res.attempts);
       const noteRes = await apiFetch<{
@@ -74,12 +83,20 @@ export function TopicDetailPage() {
           examples?: string;
           observations?: string;
         } | null;
-      }>(`/workspace/notes/topic/${topicId}`).catch(() => ({ note: null }));
+      }>(`/workspace/notes/topic/${encodeURIComponent(res.topic.id)}`).catch(() => ({ note: null }));
       if (noteRes.note) {
         setNoteContent(noteRes.note.content_markdown ?? '');
         setNoteFormulas(noteRes.note.formulas ?? '');
         setNoteExamples(noteRes.note.examples ?? '');
         setNoteObservations(noteRes.note.observations ?? '');
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to load topic';
+      if (msg.toLowerCase().includes('not found') || msg.includes('404')) {
+        setTopic(null);
+        setLoadError(null);
+      } else {
+        setLoadError(msg);
       }
     } finally {
       setLoading(false);
@@ -181,6 +198,9 @@ export function TopicDetailPage() {
         },
       );
       setChallengeResult(res);
+      if (res.passed) {
+        recordMoodActivity(`topic:${topic.id}`, 1);
+      }
       if (res.reward) {
         showReward(res.reward);
       }
@@ -196,11 +216,38 @@ export function TopicDetailPage() {
     return <div style={{ padding: '40px 0', color: 'var(--text-secondary)' }}>Loading topic...</div>;
   }
 
+  if (loadError) {
+    return (
+      <ClayCard style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Could not load topic</h2>
+        <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0 }}>{loadError}</p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <ClayButton onClick={() => void loadTopic()}>
+            <RefreshCw size={15} /> Retry
+          </ClayButton>
+          <Link to="/chapters" style={{ textDecoration: 'none' }}>
+            <ClayButton variant="secondary">Return to Chapters</ClayButton>
+          </Link>
+        </div>
+      </ClayCard>
+    );
+  }
+
   if (!topic) {
     return (
-      <ClayCard>
-        <p>Topic not found.</p>
-        <Link to="/syllabus" style={{ color: 'var(--accent-violet)' }}>Back to Syllabus</Link>
+      <ClayCard style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Topic unavailable</h2>
+        <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0 }}>
+          We could not find a syllabus topic matching this link. Choose a topic from your chapters or syllabus below.
+        </p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Link to="/chapters" style={{ textDecoration: 'none' }}>
+            <ClayButton>Browse Chapters</ClayButton>
+          </Link>
+          <Link to="/syllabus" style={{ textDecoration: 'none' }}>
+            <ClayButton variant="secondary">Open Syllabus Search</ClayButton>
+          </Link>
+        </div>
       </ClayCard>
     );
   }

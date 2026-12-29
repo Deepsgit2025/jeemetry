@@ -159,6 +159,18 @@ export function IntelligencePage() {
   const [pyqData, setPyqData] = useState<PyqAnalytics | null>(null);
   const [perfData, setPerfData] = useState<PerformanceData | null>(null);
   const [weeklyInsights, setWeeklyInsights] = useState<WeeklyInsightsData | null>(null);
+  const [mockReviews, setMockReviews] = useState<
+    Array<{
+      id: string;
+      test_name: string;
+      test_date: string;
+      total_score?: number;
+      max_score?: number;
+      physics_marks?: number;
+      chemistry_marks?: number;
+      math_marks?: number;
+    }>
+  >([]);
 
   const [targetModal, setTargetModal] = useState(false);
   const [targetForm, setTargetForm] = useState({
@@ -180,13 +192,25 @@ export function IntelligencePage() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [rRes, pRes, revRes, pyqRes, perfRes, wRes] = await Promise.all([
+      const [rRes, pRes, revRes, pyqRes, perfRes, wRes, tRes] = await Promise.all([
         apiFetch<ReadinessData>('/intelligence/readiness'),
         apiFetch<{ recommendations: PlanRec[] }>('/intelligence/planner'),
         apiFetch<{ revisions: RevisionItem[]; overdueCount: number }>('/intelligence/revisions'),
         apiFetch<PyqAnalytics>('/intelligence/pyq-analytics'),
         apiFetch<PerformanceData>('/intelligence/performance'),
         apiFetch<WeeklyInsightsData>('/intelligence/weekly-insights'),
+        apiFetch<{
+          reviews: Array<{
+            id: string;
+            test_name: string;
+            test_date: string;
+            total_score?: number;
+            max_score?: number;
+            physics_marks?: number;
+            chemistry_marks?: number;
+            math_marks?: number;
+          }>;
+        }>('/workspace/tests').catch(() => ({ reviews: [] })),
       ]);
       setReadiness(rRes);
       setTargetForm(rRes.target);
@@ -196,6 +220,7 @@ export function IntelligencePage() {
       setPyqData(pyqRes);
       setPerfData(perfRes);
       setWeeklyInsights(wRes);
+      setMockReviews(tRes.reviews ?? []);
     } finally {
       setLoading(false);
     }
@@ -286,6 +311,7 @@ export function IntelligencePage() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 7,
+                minHeight: 44,
                 padding: '8px 14px',
                 borderRadius: 10,
                 border: active ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
@@ -305,6 +331,46 @@ export function IntelligencePage() {
       {/* TAB 1: READINESS & TARGET PROGRESS */}
       {tab === 'READINESS' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Real-Marks Score Predictor (explicitly labelled as estimate) */}
+          <ClayCard>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <h2 style={{ fontSize: 17, fontWeight: 700 }}>Estimated JEE Score Predictor</h2>
+                  <ClayBadge tone="gold">Estimate Only</ClayBadge>
+                </div>
+                <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
+                  Derived strictly from your logged mock test marks (normalized to 300). Not an official NTA score or rank guarantee.
+                </p>
+              </div>
+              {(() => {
+                const scored = mockReviews.filter((r) => (r.max_score ?? 0) > 0 && typeof r.total_score === 'number');
+                if (scored.length === 0) {
+                  return (
+                    <div className="clay-inset" style={{ padding: '10px 14px', fontSize: 13, color: 'var(--text-secondary)' }}>
+                      No mock test marks logged yet — complete a Custom Paper or log a mock test to calculate an estimate.
+                    </div>
+                  );
+                }
+                const recent = scored.slice(0, 5);
+                const avgNorm = Math.round(
+                  recent.reduce((acc, r) => acc + ((r.total_score ?? 0) / Math.max(1, r.max_score ?? 300)) * 300, 0) /
+                    recent.length,
+                );
+                return (
+                  <div style={{ textAlign: 'right' }}>
+                    <div className="mono" style={{ fontSize: 28, fontWeight: 800, color: 'var(--accent-gold)' }}>
+                      ~{avgNorm} / 300
+                    </div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                      Based on last {recent.length} mock test{recent.length > 1 ? 's' : ''}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </ClayCard>
+
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 16 }}>
             <ClayCard spotlight>
               <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>

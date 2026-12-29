@@ -976,13 +976,194 @@ export async function handleLocalApi<T>(
     return { subjects } as T;
   }
 
+  // Single topic lookup, progress update, and 2-PYQ challenge in localFallback
+  const topicMatch = cleanPath.match(/^\/syllabus\/topics\/([^/]+)(\/progress|\/challenge\/start|\/challenge\/submit)?$/);
+  if (topicMatch) {
+    let decodedId = topicMatch[1];
+    try {
+      decodedId = decodeURIComponent(topicMatch[1]);
+    } catch {
+      // keep raw
+    }
+    const targetLower = decodedId.trim().toLowerCase();
+    const targetSlug = targetLower.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+    let foundSubject: (typeof syllabusData.subjects)[number] | null = null;
+    let foundChapter: (typeof syllabusData.subjects)[number]['chapters'][number] | null = null;
+    let foundTopic: (typeof syllabusData.subjects)[number]['chapters'][number]['topics'][number] | null = null;
+
+    for (const s of syllabusData.subjects) {
+      for (const c of s.chapters) {
+        for (const t of c.topics) {
+          const tSlug = t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          if (
+            t.id.toLowerCase() === targetLower ||
+            t.name.toLowerCase() === targetLower ||
+            tSlug === targetSlug
+          ) {
+            foundSubject = s;
+            foundChapter = c;
+            foundTopic = t;
+            break;
+          }
+        }
+        if (foundTopic) break;
+      }
+      if (foundTopic) break;
+    }
+
+    if (!foundTopic || !foundChapter || !foundSubject) {
+      err(404, 'Topic not found');
+    }
+
+    const userProg = db.topicProgress[user.id] || (db.topicProgress[user.id] = {});
+    const curProg = (userProg[foundTopic.id] as Record<string, unknown> | undefined) || {
+      status: 'NOT_STARTED',
+      completionPct: 0,
+      checklistDone: [],
+      questionsAttempted: 0,
+      correctAnswers: 0,
+      accuracyPct: 0,
+      timeSpentSeconds: 0,
+      lastStudiedAt: null,
+      challengeUnlockedAt: null,
+    };
+
+    const subRoute = topicMatch[2] || '';
+    if (!subRoute && method === 'GET') {
+      const attempts = db.attempts.filter((a) => a.user_id === user.id && a.topic_id === foundTopic.id);
+      return {
+        topic: {
+          ...foundTopic,
+          chapterId: foundChapter.id,
+          chapterName: foundChapter.name,
+          subjectId: foundSubject.id,
+          subjectName: foundSubject.name,
+          subjectCode: foundSubject.code,
+          progress: curProg,
+        },
+        attempts,
+      } as T;
+    }
+
+    if (subRoute === '/progress' && method === 'PATCH') {
+      const b = body as { checklistDone?: number[]; status?: string };
+      const checklistDone = Array.isArray(b.checklistDone)
+        ? b.checklistDone
+        : (curProg.checklistDone as number[]) || [];
+      const totalChecklist = Math.max(1, foundTopic.checklist.length);
+      const nextStatus =
+        b.status ||
+        (checklistDone.length > 0 && curProg.status === 'NOT_STARTED'
+          ? 'LEARNING'
+          : (curProg.status as string));
+      const completionPct =
+        nextStatus === 'MASTERED'
+          ? 100
+          : Math.min(90, Math.round((checklistDone.length / totalChecklist) * 80));
+      userProg[foundTopic.id] = {
+        ...curProg,
+        checklistDone,
+        status: nextStatus,
+        completionPct,
+        lastStudiedAt: new Date().toISOString(),
+      };
+      saveDb(db);
+      return { progress: userProg[foundTopic.id] } as T;
+    }
+
+    if (subRoute === '/challenge/start' && method === 'POST') {
+      const b = body as { excludeQuestionIds?: string[] };
+      const excl = new Set(b.excludeQuestionIds ?? []);
+      const allQ = getAllQuestions(db);
+      let pool = allQ.filter((q) => q.topicId === foundTopic.id && !excl.has(q.id));
+      if (pool.length < 2) {
+        pool = allQ.filter((q) => q.topicId.startsWith(foundSubject.id) && !excl.has(q.id));
+      }
+      if (pool.length < 2) pool = allQ.slice(0, 2);
+      return { questions: pool.slice(0, 2) } as T;
+    }
+
+    if (subRoute === '/challenge/submit' && method === 'POST') {
+      const b = body as { answers: Array<{ questionId: string; studentAnswer: string; timeTakenSeconds: number }> };
+      const allQ = getAllQuestions(db);
+      const results = (b.answers ?? []).map((ans) => {
+        const q = allQ.find((x) => x.id === ans.questionId) || allQ[0];
+        const isCorrect =
+          ans.studentAnswer.trim().toLowerCase() === String(q?.correctAnswer ?? '').trim().toLowerCase();
+        db.attempts.push({
+          id: crypto.randomUUID(),
+          user_id: user.id,
+          question_id: ans.questionId,
+          topic_id: foundTopic.id,
+          student_answer: ans.studentAnswer,
+          correct_answer: q?.correctAnswer ?? '',
+          is_correct: isCorrect ? 1 : 0,
+          time_taken_seconds: ans.timeTakenSeconds,
+          attempt_number: 1,
+          created_at: new Date().toISOString(),
+        });
+        return {
+          questionId: ans.questionId,
+          studentAnswer: ans.studentAnswer,
+          correctAnswer: String(q?.correctAnswer ?? ''),
+          isCorrect,
+          explanation: String(q?.explanation ?? ''),
+          attemptNumber: 1,
+          timeTakenSeconds: ans.timeTakenSeconds,
+        };
+      });
+      const correctCount = results.filter((r) => r.isCorrect).length;
+      const passed = correctCount >= 2;
+      const prevAtt = Number(curProg.questionsAttempted || 0);
+      const prevCor = Number(curProg.correctAnswers || 0);
+      const nextAtt = prevAtt + results.length;
+      const nextCor = prevCor + correctCount;
+      userProg[foundTopic.id] = {
+        ...curProg,
+        status: passed ? 'MASTERED' : 'PRACTICING',
+        completionPct: passed ? 100 : Math.max(Number(curProg.completionPct || 0), 60),
+        questionsAttempted: nextAtt,
+        correctAnswers: nextCor,
+        accuracyPct: nextAtt > 0 ? Math.round((nextCor / nextAtt) * 100) : 0,
+        lastStudiedAt: new Date().toISOString(),
+        challengeUnlockedAt: passed ? new Date().toISOString() : curProg.challengeUnlockedAt,
+      };
+      saveDb(db);
+      return { passed, correctCount, results, reward: null } as T;
+    }
+  }
+
   if (cleanPath === '/questions') {
     const allQ = getAllQuestions(db);
     const subId = query.get('subjectId');
-    const filtered = subId
-      ? allQ.filter((q) => q.topicId.startsWith(subId))
-      : allQ;
-    return { questions: filtered.slice(0, 60) } as T;
+    const chapId = query.get('chapterId');
+    const exType = query.get('examType');
+    const exYear = query.get('examYear');
+    const diff = query.get('difficulty');
+    const search = (query.get('search') || '').trim().toLowerCase();
+
+    const topicToChapter = new Map<string, string>();
+    const topicToSubject = new Map<string, string>();
+    for (const s of syllabusData.subjects) {
+      for (const c of s.chapters) {
+        for (const t of c.topics) {
+          topicToChapter.set(t.id, c.id);
+          topicToSubject.set(t.id, s.id);
+        }
+      }
+    }
+
+    const filtered = allQ.filter((q) => {
+      if (subId && topicToSubject.get(q.topicId) !== subId) return false;
+      if (chapId && topicToChapter.get(q.topicId) !== chapId) return false;
+      if (exType && q.examType !== exType) return false;
+      if (exYear && String(q.examYear ?? '') !== exYear) return false;
+      if (diff && q.difficulty !== diff) return false;
+      if (search && !q.prompt.toLowerCase().includes(search)) return false;
+      return true;
+    });
+    return { questions: filtered.slice(0, 150) } as T;
   }
 
   if (cleanPath === '/challenges') {

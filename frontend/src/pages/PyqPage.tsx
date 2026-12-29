@@ -5,14 +5,18 @@ import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
 import { useAuth } from '../context/AuthContext';
+import { useMood } from '../context/MoodContext';
 import type { Question, RewardGrant, Subject } from '../types';
 
 export function PyqPage() {
   const { showReward } = useAuth();
+  const { recordMoodActivity } = useMood();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [subjectId, setSubjectId] = useState('');
+  const [chapterId, setChapterId] = useState('');
   const [examType, setExamType] = useState('');
+  const [examYear, setExamYear] = useState('');
   const [difficulty, setDifficulty] = useState('');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [search, setSearch] = useState('');
@@ -36,7 +40,9 @@ export function PyqPage() {
     setLoading(true);
     const params = new URLSearchParams();
     if (subjectId) params.set('subjectId', subjectId);
+    if (chapterId) params.set('chapterId', chapterId);
     if (examType) params.set('examType', examType);
+    if (examYear) params.set('examYear', examYear);
     if (difficulty) params.set('difficulty', difficulty);
     if (bookmarkedOnly) params.set('bookmarkedOnly', 'true');
     if (search.trim()) params.set('search', search.trim());
@@ -47,7 +53,11 @@ export function PyqPage() {
     } finally {
       setLoading(false);
     }
-  }, [subjectId, examType, difficulty, bookmarkedOnly, search]);
+  }, [subjectId, chapterId, examType, examYear, difficulty, bookmarkedOnly, search]);
+
+  const availableChapters = subjects
+    .filter((s) => !subjectId || s.id === subjectId)
+    .flatMap((s) => s.chapters.map((c) => ({ id: c.id, name: `${s.code}: ${c.name}` })));
 
   useEffect(() => {
     void loadQuestions();
@@ -75,6 +85,7 @@ export function PyqPage() {
         explanation: res.explanation,
       },
     }));
+    recordMoodActivity(`pyq:${q.id}`, 1);
 
     if (res.unlockedAchievements.length > 0) {
       showReward({
@@ -174,18 +185,48 @@ export function PyqPage() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <select className="clay-select" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+          <select
+            className="clay-select"
+            aria-label="Filter by subject"
+            value={subjectId}
+            onChange={(e) => {
+              setSubjectId(e.target.value);
+              setChapterId('');
+            }}
+          >
             <option value="">All Subjects</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>
-          <select className="clay-select" value={examType} onChange={(e) => setExamType(e.target.value)}>
+          <select
+            className="clay-select"
+            aria-label="Filter by chapter"
+            value={chapterId}
+            onChange={(e) => setChapterId(e.target.value)}
+          >
+            <option value="">All Chapters</option>
+            {availableChapters.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+          <select
+            className="clay-select"
+            aria-label="Filter by exam year"
+            value={examYear}
+            onChange={(e) => setExamYear(e.target.value)}
+          >
+            <option value="">All Years (2018–2026)</option>
+            {[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map((yr) => (
+              <option key={yr} value={String(yr)}>{yr}</option>
+            ))}
+          </select>
+          <select className="clay-select" aria-label="Filter by exam type" value={examType} onChange={(e) => setExamType(e.target.value)}>
             <option value="">All Exams</option>
             <option value="JEE_MAIN">JEE Main</option>
             <option value="JEE_ADVANCED">JEE Advanced</option>
           </select>
-          <select className="clay-select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+          <select className="clay-select" aria-label="Filter by difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
             <option value="">All Difficulties</option>
             <option value="EASY">Easy</option>
             <option value="MEDIUM">Medium</option>
@@ -205,7 +246,11 @@ export function PyqPage() {
         <div style={{ color: 'var(--text-secondary)' }}>Loading questions...</div>
       ) : questions.length === 0 ? (
         <ClayCard>
-          <p style={{ color: 'var(--text-secondary)' }}>No questions match your current filters.</p>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            {examYear
+              ? `No verified questions tagged for ${examYear} yet. Use "Import PYQ Dataset" above to add verified ${examYear} PYQs.`
+              : 'No questions match your current filters.'}
+          </p>
         </ClayCard>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -231,6 +276,11 @@ export function PyqPage() {
                       background: 'transparent',
                       border: 'none',
                       cursor: 'pointer',
+                      minWidth: 44,
+                      minHeight: 44,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       color: q.isBookmarked ? 'var(--accent-gold)' : 'var(--text-muted)',
                     }}
                   >

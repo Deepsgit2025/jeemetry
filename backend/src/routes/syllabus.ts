@@ -166,26 +166,51 @@ syllabusRouter.get('/', (req: AuthenticatedRequest, res) => {
 syllabusRouter.get('/topics/:topicId', (req: AuthenticatedRequest, res) => {
   const db = getDb();
   const userId = req.userId!;
-  const topicId = String(req.params.topicId);
+  const rawParam = String(req.params.topicId ?? '');
+  let decodedId = rawParam.trim();
+  try {
+    decodedId = decodeURIComponent(rawParam).trim();
+  } catch {
+    // keep raw trimmed param
+  }
 
-  const topic = db
+  let topic = db
     .prepare(
       `SELECT t.*, c.name as chapter_name, c.subject_id, s.name as subject_name, s.code as subject_code
        FROM topics t
        JOIN chapters c ON c.id = t.chapter_id
        JOIN subjects s ON s.id = c.subject_id
-       WHERE t.id = ?`,
+       WHERE LOWER(t.id) = LOWER(?)`,
     )
-    .get(topicId) as Record<string, unknown> | undefined;
+    .get(decodedId) as Record<string, unknown> | undefined;
+
+  if (!topic) {
+    const slug = decodedId.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const allTopics = db
+      .prepare(
+        `SELECT t.*, c.name as chapter_name, c.subject_id, s.name as subject_name, s.code as subject_code
+         FROM topics t
+         JOIN chapters c ON c.id = t.chapter_id
+         JOIN subjects s ON s.id = c.subject_id`,
+      )
+      .all() as Array<Record<string, unknown>>;
+    topic = allTopics.find(
+      (t) =>
+        String(t.name).toLowerCase() === decodedId.toLowerCase() ||
+        String(t.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === slug,
+    );
+  }
 
   if (!topic) {
     res.status(404).json({ error: 'Topic not found' });
     return;
   }
 
+  const canonicalId = String(topic.id);
+
   const progress = db
     .prepare('SELECT * FROM user_topic_progress WHERE user_id = ? AND topic_id = ?')
-    .get(userId, topicId) as Record<string, unknown> | undefined;
+    .get(userId, canonicalId) as Record<string, unknown> | undefined;
 
   const attempts = db
     .prepare(
@@ -195,7 +220,7 @@ syllabusRouter.get('/topics/:topicId', (req: AuthenticatedRequest, res) => {
        WHERE qa.user_id = ? AND qa.topic_id = ?
        ORDER BY qa.created_at DESC LIMIT 20`,
     )
-    .all(userId, topicId);
+    .all(userId, canonicalId);
 
   const attempted = Number(progress?.questions_attempted ?? 0);
   const correct = Number(progress?.correct_answers ?? 0);

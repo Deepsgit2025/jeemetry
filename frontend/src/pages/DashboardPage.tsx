@@ -8,6 +8,7 @@ import {
   Check,
   CheckCircle2,
   Circle,
+  Clock,
   Compass,
   Flame,
   ListTodo,
@@ -20,6 +21,7 @@ import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
 import { SponsoredAdCard } from '../components/ui/SponsoredAdCard';
 import { useAuth } from '../context/AuthContext';
+import { useSimpleFocus } from '../context/FocusTimerContext';
 import type { AnalyticsOverview, CustomTask, Goal, RewardGrant, Subject } from '../types';
 
 interface EvaluationSummary {
@@ -76,6 +78,7 @@ function getClassificationTone(level?: string): BadgeTone {
 
 export function DashboardPage() {
   const { profile, showReward } = useAuth();
+  const { openModal } = useSimpleFocus();
   const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationSummary | null>(null);
   const [motivation, setMotivation] = useState<{ milestones: string[] } | null>(null);
@@ -167,11 +170,14 @@ export function DashboardPage() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <ClayButton variant="secondary" onClick={openModal} style={{ minHeight: 44 }}>
+              <Clock size={15} /> Focus
+            </ClayButton>
             <Link to="/progress" style={{ textDecoration: 'none' }}>
-              <ClayButton variant="secondary">View Full Evaluation</ClayButton>
+              <ClayButton variant="secondary" style={{ minHeight: 44 }}>View Full Evaluation</ClayButton>
             </Link>
             <Link to="/pyq" style={{ textDecoration: 'none' }}>
-              <ClayButton>
+              <ClayButton style={{ minHeight: 44 }}>
                 Practise PYQs <ArrowRight size={15} />
               </ClayButton>
             </Link>

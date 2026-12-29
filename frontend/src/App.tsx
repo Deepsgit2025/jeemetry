@@ -8,7 +8,10 @@ import { ClerkSyncBridge } from './components/auth/ClerkSyncBridge';
 import { AppShell } from './components/layout/AppShell';
 import { CLERK_PUBLISHABLE_KEY } from './config/clerk';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { FocusTimerProvider } from './context/FocusTimerContext';
+import { MoodProvider } from './context/MoodContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { SimpleFocusModal } from './components/focus/SimpleFocusModal';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LandingPage } from './pages/LandingPage';
@@ -147,8 +150,8 @@ function AppRoutes() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#000000',
-          color: '#B3B3B3',
+          background: 'var(--bg-primary)',
+          color: 'var(--text-secondary)',
           fontWeight: 600,
         }}
       >
@@ -188,6 +191,8 @@ function AppRoutes() {
             <Route path="/chapters" element={<ChaptersPage />} />
             <Route path="/syllabus/chapter/:chapterId" element={<ChapterDetailPage />} />
             <Route path="/syllabus/topic/:topicId" element={<TopicDetailPage />} />
+            <Route path="/topics/:topicId" element={<TopicDetailPage />} />
+            <Route path="/topic/:topicId" element={<TopicDetailPage />} />
             <Route path="/study-plan" element={<StudyPlanPage />} />
             <Route path="/tasks" element={<TasksPage />} />
             <Route path="/pyq" element={<PyqPage />} />
@@ -218,6 +223,7 @@ function AppRoutes() {
           </Routes>
         </Suspense>
       </AppShell>
+      <SimpleFocusModal />
     </MotionConfig>
   );
 }
@@ -285,8 +291,12 @@ export function App() {
       <AppErrorBoundary>
         <BrowserRouter>
           <AuthProvider>
-            {hasClerkKey && <ClerkSyncBridge />}
-            <AppRoutes />
+            <MoodProvider>
+              <FocusTimerProvider>
+                {hasClerkKey && <ClerkSyncBridge />}
+                <AppRoutes />
+              </FocusTimerProvider>
+            </MoodProvider>
           </AuthProvider>
         </BrowserRouter>
       </AppErrorBoundary>

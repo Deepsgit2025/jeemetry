@@ -156,6 +156,7 @@ export function AuthPage({ initialMode = 'LOGIN' }: { initialMode?: Mode }) {
                   setError('');
                 }}
                 style={{
+                  minHeight: 44,
                   padding: '9px 12px',
                   borderRadius: 7,
                   border: 'none',
@@ -175,6 +176,7 @@ export function AuthPage({ initialMode = 'LOGIN' }: { initialMode?: Mode }) {
                   setError('');
                 }}
                 style={{
+                  minHeight: 44,
                   padding: '9px 12px',
                   borderRadius: 7,
                   border: 'none',

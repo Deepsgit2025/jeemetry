@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayBadge, type BadgeTone } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
@@ -42,6 +42,16 @@ export function ChaptersPage() {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   useEffect(() => {
     apiFetch<{ subjects: Subject[] }>('/syllabus')
@@ -187,40 +197,115 @@ export function ChaptersPage() {
           <div style={{ fontSize: 15, fontWeight: 600 }}>No chapters match your filters</div>
         </ClayCard>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: 14 }}>
           {filtered.map((ch) => {
             const st = getChapterStatus(ch);
+            const isExpanded = expandedIds.has(ch.id);
+            const panelId = `chapter-details-${ch.id}`;
+            const remaining = Math.max(0, ch.totalTopics - ch.masteredTopics);
             return (
-              <Link key={ch.id} to={`/syllabus/chapter/${ch.id}`} style={{ textDecoration: 'none' }}>
-                <ClayCard interactive style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <BookOpen size={16} color="#FFFFFF" style={{ flexShrink: 0 }} />
-                      <span style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF' }}>{ch.name}</span>
-                      <ClayBadge tone={st.tone}>{st.label}</ClayBadge>
-                    </div>
+              <ClayCard key={ch.id} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
+                    <BookOpen size={16} color="#FFFFFF" style={{ flexShrink: 0 }} />
+                    <span style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF' }}>{ch.name}</span>
                   </div>
+                  <ClayBadge tone={st.tone}>{st.label}</ClayBadge>
+                </div>
 
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <ClayBadge tone="neutral">{ch.subjectName}</ClayBadge>
-                    <ClayBadge tone={getDifficultyTone(ch.difficulty)}>{ch.difficulty || 'MEDIUM'}</ClayBadge>
-                    <ClayBadge tone={ch.examScope === 'BOTH' ? 'teal' : 'advanced'}>
-                      {getExamLabel(ch.examScope)}
-                    </ClayBadge>
-                    {ch.classLevel && <ClayBadge tone="neutral">{ch.classLevel}</ClayBadge>}
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#B3B3B3', marginBottom: 6 }}>
+                    <span>{ch.masteredTopics}/{ch.totalTopics} topics completed</span>
+                    <span className="mono" style={{ fontWeight: 700, color: '#FFFFFF' }}>{ch.completionPct}%</span>
                   </div>
+                  <div className="clay-progress-track" style={{ height: 6 }}>
+                    <div className="clay-progress-fill" style={{ width: `${ch.completionPct}%`, background: '#FFFFFF' }} />
+                  </div>
+                </div>
 
-                  <div style={{ marginTop: 'auto', paddingTop: 6 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#B3B3B3', marginBottom: 6 }}>
-                      <span>{ch.masteredTopics}/{ch.totalTopics} topics verified (2+ PYQs)</span>
-                      <span className="mono" style={{ fontWeight: 700, color: '#FFFFFF' }}>{ch.completionPct}%</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <Link to={`/syllabus/chapter/${ch.id}`} style={{ textDecoration: 'none' }}>
+                    <ClayButton style={{ minHeight: 44, padding: '8px 14px', fontSize: 13 }}>
+                      Continue <ArrowRight size={14} />
+                    </ClayButton>
+                  </Link>
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    aria-controls={panelId}
+                    onClick={() => toggleExpand(ch.id)}
+                    style={{
+                      minHeight: 44,
+                      padding: '8px 10px',
+                      background: 'transparent',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 10,
+                      color: 'var(--text-secondary)',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                  >
+                    {isExpanded ? 'Hide details' : 'More details'}
+                    {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                  </button>
+                </div>
+
+                {isExpanded && (
+                  <div
+                    id={panelId}
+                    style={{
+                      paddingTop: 10,
+                      borderTop: '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 10,
+                    }}
+                  >
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                      <ClayBadge tone="neutral">{ch.subjectName}</ClayBadge>
+                      <ClayBadge tone={getDifficultyTone(ch.difficulty)}>{ch.difficulty || 'MEDIUM'}</ClayBadge>
+                      <ClayBadge tone={ch.examScope === 'BOTH' ? 'teal' : 'advanced'}>
+                        {getExamLabel(ch.examScope)}
+                      </ClayBadge>
+                      {ch.classLevel && <ClayBadge tone="neutral">{ch.classLevel}</ClayBadge>}
                     </div>
-                    <div className="clay-progress-track" style={{ height: 6 }}>
-                      <div className="clay-progress-fill" style={{ width: `${ch.completionPct}%`, background: '#FFFFFF' }} />
+                    <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                      Completed: {ch.masteredTopics} &middot; Remaining: {remaining}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {ch.topics.map((t) => (
+                        <Link
+                          key={t.id}
+                          to={`/syllabus/topic/${t.id}`}
+                          style={{
+                            minHeight: 44,
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            background: 'var(--bg-inset)',
+                            border: '1px solid var(--border-subtle)',
+                            textDecoration: 'none',
+                            color: 'var(--text-primary)',
+                            fontSize: 13,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 8,
+                          }}
+                        >
+                          <span>{t.name}</span>
+                          <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                            {t.progress.status === 'MASTERED' ? 'Mastered' : `${t.progress.completionPct}%`}
+                          </span>
+                        </Link>
+                      ))}
                     </div>
                   </div>
-                </ClayCard>
-              </Link>
+                )}
+              </ClayCard>
             );
           })}
         </div>

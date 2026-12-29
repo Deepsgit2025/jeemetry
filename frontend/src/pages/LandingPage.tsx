@@ -108,16 +108,22 @@ export function LandingPage() {
             <JeemetryLogo size={32} />
           </Link>
 
-          <nav style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-            <a href="#features" style={{ fontSize: 14, fontWeight: 500, color: '#B3B3B3', textDecoration: 'none' }}>
+          <nav style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+            <a href="#features" style={{ fontSize: 14, fontWeight: 500, color: '#B3B3B3', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
               Features
             </a>
-            <a href="#how-it-works" style={{ fontSize: 14, fontWeight: 500, color: '#B3B3B3', textDecoration: 'none' }}>
+            <a href="#for-parents" style={{ fontSize: 14, fontWeight: 500, color: '#B3B3B3', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+              For Parents
+            </a>
+            <a href="#how-it-works" style={{ fontSize: 14, fontWeight: 500, color: '#B3B3B3', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
               How it works
             </a>
             <Link
               to="/login"
               style={{
+                minHeight: 44,
+                display: 'inline-flex',
+                alignItems: 'center',
                 fontSize: 14,
                 fontWeight: 600,
                 color: '#FFFFFF',
@@ -133,6 +139,7 @@ export function LandingPage() {
             <Link
               to="/register"
               style={{
+                minHeight: 44,
                 fontSize: 14,
                 fontWeight: 600,
                 color: '#000000',
@@ -333,6 +340,50 @@ export function LandingPage() {
               <CheckCircle2 size={18} color="#77B69A" style={{ flexShrink: 0 }} />
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* For Parents */}
+      <section
+        id="for-parents"
+        style={{
+          padding: '56px 24px',
+          borderTop: '1px solid #262626',
+          background: '#000000',
+        }}
+      >
+        <div style={{ maxWidth: 1140, margin: '0 auto' }}>
+          <div style={{ maxWidth: 640, marginBottom: 28 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#D8AE70', marginBottom: 8 }}>
+              For Parents
+            </div>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif", fontSize: 28, fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+              Honest visibility into your child&apos;s JEE preparation
+            </h2>
+            <p style={{ fontSize: 14, color: '#B3B3B3', marginTop: 8, lineHeight: 1.6 }}>
+              JEEMetry is a structured study &amp; verification workspace that replaces guesswork with measurable daily progress.
+            </p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}>
+            <div style={{ background: '#111111', border: '1px solid #262626', borderRadius: 10, padding: 20 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF' }}>What JEEMetry Is</div>
+              <p style={{ fontSize: 13, color: '#B3B3B3', marginTop: 8, lineHeight: 1.6 }}>
+                A unified tracker for Physics, Chemistry, and Mathematics syllabus coverage, PYQ practice, short notes, and mock test analysis.
+              </p>
+            </div>
+            <div style={{ background: '#111111', border: '1px solid #262626', borderRadius: 10, padding: 20 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF' }}>Why It Helps</div>
+              <p style={{ fontSize: 13, color: '#B3B3B3', marginTop: 8, lineHeight: 1.6 }}>
+                Students cannot mark a topic mastered just by ticking a box — they must solve two verified PYQs correctly, surfacing real weak chapters early.
+              </p>
+            </div>
+            <div style={{ background: '#111111', border: '1px solid #262626', borderRadius: 10, padding: 20 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF' }}>How to Start</div>
+              <p style={{ fontSize: 13, color: '#B3B3B3', marginTop: 8, lineHeight: 1.6 }}>
+                Create a private student account in 60 seconds, complete the 7-step diagnostic setup, and review readiness and weekly habits together.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

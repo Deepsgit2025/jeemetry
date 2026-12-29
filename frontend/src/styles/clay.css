@@ -584,6 +584,13 @@ button, input, select, textarea {
     border-radius: 22px 22px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
+
+  .clay-btn,
+  .clay-select,
+  .clay-input,
+  .sidebar-link {
+    min-height: 44px;
+  }
 }
 
 /* Subtle Reward Celebration Animation */
