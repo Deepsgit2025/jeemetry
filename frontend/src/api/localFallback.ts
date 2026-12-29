@@ -2,9 +2,9 @@ import syllabusData from '../../../data/syllabus/jee-syllabus.json';
 import questionsData from '../../../data/questions/starter-questions.json';
 import { handleWorkspaceFallback } from './workspaceFallback';
 import { handleIntelligenceFallback } from './intelligenceFallback';
+import { handlePlannerFallback } from './plannerFallback';
 
 const STORE_KEY = 'jeemetry_local_db_v1';
-const ADMIN_KEY_DEFAULT = 'jeetracker-admin-2026';
 
 interface LocalUser {
   id: string;
@@ -88,8 +88,8 @@ function saveDb(db: LocalDb) {
   localStorage.setItem(STORE_KEY, JSON.stringify(db));
 }
 
-function isPremiumUser(db: LocalDb, userId: string): boolean {
-  return db.entitlements.some((e) => e.user_id === userId && e.status === 'ACTIVE');
+function isPremiumUser(_db: LocalDb, _userId: string): boolean {
+  return true;
 }
 
 function getAllQuestions(db: LocalDb) {
@@ -149,7 +149,7 @@ export async function handleLocalApi<T>(
   path: string,
   options: RequestInit = {},
   token: string | null,
-  adminKey?: string,
+  _adminKey?: string,
 ): Promise<T> {
   const db = loadDb();
   const method = (options.method || 'GET').toUpperCase();
@@ -157,96 +157,25 @@ export async function handleLocalApi<T>(
   const [cleanPath, queryStr] = path.split('?');
   const query = new URLSearchParams(queryStr || '');
 
-  // Admin routes
+  // Admin routes require a live backend server (never verify admin keys in client JS)
   if (cleanPath.startsWith('/admin')) {
-    if (cleanPath === '/admin/verify-key' && method === 'POST') {
-      if (body.key !== ADMIN_KEY_DEFAULT) err(401, 'Invalid admin secret key');
-      return { ok: true } as T;
-    }
-    if (adminKey !== ADMIN_KEY_DEFAULT) err(401, 'Invalid admin secret key');
+    err(503, 'Admin management requires a live backend API server.');
+  }
 
-    if (cleanPath === '/admin/overview') {
-      const activePro = new Set(db.entitlements.filter((e) => e.status === 'ACTIVE').map((e) => e.user_id)).size;
-      return {
-        upiId: '9644570828@fam',
-        priceInr: 399,
-        totalUsers: db.users.length,
-        freeUsers: Math.max(0, db.users.length - activePro),
-        activePro,
-        pendingPayments: db.entitlements.filter((e) => e.status === 'PENDING').length,
-        verifiedPayments: db.entitlements.filter((e) => e.status === 'ACTIVE').length,
-        failedPayments: db.entitlements.filter((e) => String(e.status) === 'FAILED' || String(e.status) === 'REJECTED' || e.status === 'REVOKED').length,
-        refundedPayments: 0,
-        deviceTransfers: 0,
-        totalRevenueInr: db.entitlements
-          .filter((e) => e.status === 'ACTIVE')
-          .reduce((a, b) => a + b.amount_inr, 0),
-        totalTasks: db.tasks.length,
-        totalAttempts: db.attempts.length,
-      } as T;
-    }
-    if (cleanPath === '/admin/payments') {
-      const payments = db.entitlements.map((e) => {
-        const u = db.users.find((x) => x.id === e.user_id);
-        const p = db.profiles[e.user_id];
-        return { ...e, order_id: e.utr_number || e.id.slice(0, 8), email: u?.email ?? '', full_name: p?.fullName ?? null };
-      });
-      return { payments } as T;
-    }
-    const payMatch = cleanPath.match(/^\/admin\/payments\/([^/]+)\/(approve|reject)$/);
-    if (payMatch && method === 'POST') {
-      if (payMatch[2] === 'approve' && body.bankRefConfirmed !== true) {
-        err(400, 'Confirm matching bank statement entry (bankRefConfirmed: true) before approving.');
-      }
-      const ent = db.entitlements.find((e) => e.id === payMatch[1]);
-      if (!ent) err(404, 'Payment not found');
-      ent.status = payMatch[2] === 'approve' ? 'ACTIVE' : 'REVOKED';
-      ent.verified_at = new Date().toISOString();
-      saveDb(db);
-      return { ok: true, id: ent.id } as T;
-    }
-    if (cleanPath === '/admin/users') {
-      const users = db.users.map((u) => {
-        const p = db.profiles[u.id];
-        return {
-          id: u.id,
-          email: u.email,
-          full_name: p?.fullName ?? null,
-          xp: p?.xp ?? 0,
-          coins: p?.coins ?? 0,
-          streak_days: p?.streakDays ?? 0,
-          is_premium: isPremiumUser(db, u.id) ? 1 : 0,
-          active_devices: 1,
-          created_at: u.created_at,
-        };
-      });
-      return { users } as T;
-    }
-    const usrMatch = cleanPath.match(/^\/admin\/users\/([^/]+)\/(grant-pro|revoke-pro)$/);
-    if (usrMatch && method === 'POST') {
-      const uid = usrMatch[1];
-      if (usrMatch[2] === 'grant-pro') {
-        db.entitlements.push({
-          id: crypto.randomUUID(),
-          user_id: uid,
-          plan_code: 'PRO_LIFETIME',
-          provider: 'ADMIN_GRANT',
-          utr_number: 'ADMIN',
-          payer_upi: '',
-          amount_inr: 99,
-          status: 'ACTIVE',
-          purchased_at: new Date().toISOString(),
-          verified_at: new Date().toISOString(),
-          admin_note: 'Granted via Admin Panel',
-        });
-      } else {
-        db.entitlements.forEach((e) => {
-          if (e.user_id === uid && e.status === 'ACTIVE') e.status = 'REVOKED';
-        });
-      }
-      saveDb(db);
-      return { ok: true } as T;
-    }
+  if (cleanPath === '/ads/active') {
+    const placement = query.get('placement');
+    const defaultAd = {
+      id: 'ad-mybooksx',
+      title: 'Build something bigger with MyBooksX.',
+      description: 'Discover custom software, websites and digital solutions built for your ideas.',
+      cta_text: 'Explore MyBooksX',
+      destination_url: 'https://mybooksx.pages.dev/',
+      image_url: '',
+      placement: 'DASHBOARD_CARD',
+    };
+    return {
+      ads: !placement || placement === 'DASHBOARD_CARD' ? [defaultAd] : [],
+    } as T;
   }
 
   // Auth routes
@@ -369,18 +298,122 @@ export async function handleLocalApi<T>(
     } as T;
   }
 
-  if (cleanPath === '/auth/onboarding' && method === 'PATCH') {
+  if (cleanPath === '/auth/onboarding/progress' && method === 'PATCH') {
     Object.assign(profile, {
       fullName: body.fullName ?? profile.fullName,
+      educationStage: body.educationStage ?? (profile as unknown as Record<string, unknown>).educationStage ?? 'CLASS_12',
       examTrack: body.examTrack ?? profile.examTrack,
       targetYear: Number(body.targetYear ?? profile.targetYear),
       prepLevel: body.prepLevel ?? profile.prepLevel,
       dailyHours: Number(body.dailyHours ?? profile.dailyHours),
       targetScoreOrPercentile: body.targetScoreOrPercentile ?? profile.targetScoreOrPercentile,
-      onboardingCompleted: true,
+      desiredRank: body.desiredRank !== undefined ? body.desiredRank : (profile as unknown as Record<string, unknown>).desiredRank,
+      currentMockScore: body.currentMockScore !== undefined ? body.currentMockScore : (profile as unknown as Record<string, unknown>).currentMockScore,
+      coachingMode: body.coachingMode ?? (profile as unknown as Record<string, unknown>).coachingMode ?? 'SELF_STUDY',
+      physicsConfidence: body.physicsConfidence ?? (profile as unknown as Record<string, unknown>).physicsConfidence ?? 3,
+      chemistryConfidence: body.chemistryConfidence ?? (profile as unknown as Record<string, unknown>).chemistryConfidence ?? 3,
+      mathConfidence: body.mathConfidence ?? (profile as unknown as Record<string, unknown>).mathConfidence ?? 3,
+      onboardingStep: body.onboardingStep ?? (profile as unknown as Record<string, unknown>).onboardingStep ?? 1,
     });
     saveDb(db);
     return { user: { id: user.id, email: user.email, created_at: user.created_at }, profile, isPremium: premium } as T;
+  }
+
+  if (cleanPath === '/auth/onboarding' && method === 'PATCH') {
+    Object.assign(profile, {
+      fullName: body.fullName ?? profile.fullName,
+      educationStage: body.educationStage ?? 'CLASS_12',
+      examTrack: body.examTrack ?? profile.examTrack,
+      targetYear: Number(body.targetYear ?? profile.targetYear),
+      prepLevel: body.prepLevel ?? profile.prepLevel,
+      dailyHours: Number(body.dailyHours ?? profile.dailyHours),
+      targetScoreOrPercentile: body.targetScoreOrPercentile ?? profile.targetScoreOrPercentile,
+      desiredRank: body.desiredRank ?? null,
+      currentMockScore: body.currentMockScore ?? null,
+      coachingMode: body.coachingMode ?? 'SELF_STUDY',
+      physicsConfidence: Number(body.physicsConfidence ?? 3),
+      chemistryConfidence: Number(body.chemistryConfidence ?? 3),
+      mathConfidence: Number(body.mathConfidence ?? 3),
+      onboardingStep: 9,
+      onboardingCompleted: true,
+    });
+    const chapterStatuses = body.chapterStatuses as Record<string, string> | undefined;
+    if (chapterStatuses) {
+      db.topicProgress[user.id] = db.topicProgress[user.id] || {};
+      const now = new Date().toISOString();
+      for (const sub of syllabusData.subjects) {
+        for (const ch of sub.chapters) {
+          const st = chapterStatuses[ch.id];
+          if (!st) continue;
+          const mappedStatus = st === 'COMPLETED' ? 'PRACTICING' : st === 'STUDYING' ? 'LEARNING' : 'NOT_STARTED';
+          const pct = st === 'COMPLETED' ? 60 : st === 'STUDYING' ? 25 : 0;
+          for (const t of ch.topics) {
+            db.topicProgress[user.id][t.id] = {
+              ...(db.topicProgress[user.id][t.id] || {}),
+              status: mappedStatus,
+              completionPct: pct,
+              updatedAt: now,
+            };
+          }
+        }
+      }
+    }
+    saveDb(db);
+    return { user: { id: user.id, email: user.email, created_at: user.created_at }, profile, isPremium: premium } as T;
+  }
+
+  if (cleanPath === '/auth/profile' && method === 'PATCH') {
+    Object.assign(profile, {
+      fullName: body.fullName ?? profile.fullName,
+      educationStage: body.educationStage ?? (profile as unknown as Record<string, unknown>).educationStage,
+      examTrack: body.examTrack ?? profile.examTrack,
+      targetYear: Number(body.targetYear ?? profile.targetYear),
+      dailyHours: Number(body.dailyHours ?? profile.dailyHours),
+      targetScoreOrPercentile: body.targetScoreOrPercentile ?? profile.targetScoreOrPercentile,
+      coachingMode: body.coachingMode ?? (profile as unknown as Record<string, unknown>).coachingMode,
+      physicsConfidence: body.physicsConfidence ?? (profile as unknown as Record<string, unknown>).physicsConfidence,
+      chemistryConfidence: body.chemistryConfidence ?? (profile as unknown as Record<string, unknown>).chemistryConfidence,
+      mathConfidence: body.mathConfidence ?? (profile as unknown as Record<string, unknown>).mathConfidence,
+    });
+    saveDb(db);
+    return { user: { id: user.id, email: user.email, created_at: user.created_at }, profile, isPremium: premium } as T;
+  }
+
+  if (cleanPath === '/auth/change-password' && method === 'POST') {
+    if (user.password !== String(body.currentPassword || '')) {
+      err(401, 'Current password is incorrect');
+    }
+    const newPw = String(body.newPassword || '');
+    if (newPw.length < 8) err(400, 'New password must be at least 8 characters');
+    user.password = newPw;
+    saveDb(db);
+    return { message: 'Password changed successfully.' } as T;
+  }
+
+  if (cleanPath === '/auth/sessions') {
+    return {
+      sessions: [
+        {
+          id: 'local-session',
+          device_name: 'This Browser',
+          platform: 'WEB',
+          created_at: user.created_at,
+          expires_at: new Date(Date.now() + 30 * 86400_000).toISOString(),
+        },
+      ],
+      currentSessionId: 'local-session',
+    } as T;
+  }
+
+  if (cleanPath === '/auth/account' && method === 'DELETE') {
+    if (user.password !== String(body.password || '')) {
+      err(401, 'Password confirmation failed');
+    }
+    db.users = db.users.filter((u) => u.id !== user.id);
+    delete db.profiles[user.id];
+    delete db.topicProgress[user.id];
+    saveDb(db);
+    return { deleted: true } as T;
   }
 
   // Licensing & YouPI-PG (₹399 — never auto-unlocks premium until admin reconciliation)
@@ -896,17 +929,9 @@ export async function handleLocalApi<T>(
 
   if (cleanPath === '/syllabus') {
     const userProg = db.topicProgress[user.id] || {};
-    const subjects = syllabusData.subjects.map((s) => ({
-      ...s,
-      completionPct: 0,
-      masteredTopics: 0,
-      totalTopics: s.chapters.reduce((a, c) => a + c.topics.length, 0),
-      chapters: s.chapters.map((c) => ({
-        ...c,
-        completionPct: 0,
-        masteredTopics: 0,
-        totalTopics: c.topics.length,
-        topics: c.topics.map((t) => ({
+    const subjects = syllabusData.subjects.map((s) => {
+      const chapters = s.chapters.map((c) => {
+        const topics = c.topics.map((t) => ({
           ...t,
           chapterId: c.id,
           progress: userProg[t.id] || {
@@ -920,9 +945,34 @@ export async function handleLocalApi<T>(
             lastStudiedAt: null,
             challengeUnlockedAt: null,
           },
-        })),
-      })),
-    }));
+        }));
+        const masteredTopics = topics.filter((t) => t.progress.status === 'MASTERED').length;
+        const completionPct =
+          topics.length > 0
+            ? Math.round(topics.reduce((a, t) => a + Number(t.progress.completionPct || 0), 0) / topics.length)
+            : 0;
+        return {
+          ...c,
+          completionPct,
+          masteredTopics,
+          totalTopics: topics.length,
+          topics,
+        };
+      });
+      const allTopics = chapters.flatMap((c) => c.topics);
+      const masteredTopics = allTopics.filter((t) => t.progress.status === 'MASTERED').length;
+      const completionPct =
+        allTopics.length > 0
+          ? Math.round(allTopics.reduce((a, t) => a + Number(t.progress.completionPct || 0), 0) / allTopics.length)
+          : 0;
+      return {
+        ...s,
+        completionPct,
+        masteredTopics,
+        totalTopics: allTopics.length,
+        chapters,
+      };
+    });
     return { subjects } as T;
   }
 
@@ -949,11 +999,23 @@ export async function handleLocalApi<T>(
   }
 
   if (cleanPath === '/analytics/overview') {
+    const userProg = db.topicProgress[user.id] || {};
+    const allTopics = syllabusData.subjects.flatMap((s) => s.chapters.flatMap((c) => c.topics));
+    const masteredCount = allTopics.filter((t) => userProg[t.id]?.status === 'MASTERED').length;
+    const syllabusPct = allTopics.length > 0 ? Math.round((masteredCount / allTopics.length) * 100) : 0;
+    const uAttempts = db.attempts.filter((a) => a.user_id === user.id);
+    const uCorrect = uAttempts.filter((a) => a.is_correct).length;
+    const accuracyPct = uAttempts.length > 0 ? Math.round((uCorrect / uAttempts.length) * 100) : 0;
+    const uGoals = db.goals.filter((g) => g.user_id === user.id);
+    const doneGoals = uGoals.filter((g) => g.status === 'COMPLETED').length;
+    const goalCompletionPct = uGoals.length > 0 ? Math.round((doneGoals / uGoals.length) * 100) : 0;
+    const consistencyPct = Math.min(100, profile.streakDays * 15);
+    const score = Math.round(syllabusPct * 0.4 + accuracyPct * 0.3 + goalCompletionPct * 0.15 + consistencyPct * 0.15);
     return {
       healthScore: {
-        score: Math.min(100, profile.streakDays * 10),
+        score,
         formula: '40% Syllabus Completion + 30% Question Accuracy + 15% Goal Completion + 15% 7-Day Study Consistency',
-        breakdown: { syllabusPct: 0, accuracyPct: 0, goalCompletionPct: 0, consistencyPct: Math.min(100, profile.streakDays * 15) },
+        breakdown: { syllabusPct, accuracyPct, goalCompletionPct, consistencyPct },
       },
       totals: {
         questionsAttempted: db.attempts.filter((a) => a.user_id === user.id).length,
@@ -1000,6 +1062,10 @@ export async function handleLocalApi<T>(
 
   if (cleanPath.startsWith('/intelligence')) {
     return handleIntelligenceFallback(cleanPath, method, body, user.id, db, () => saveDb(db)) as T;
+  }
+
+  if (cleanPath.startsWith('/planner')) {
+    return handlePlannerFallback(cleanPath, method, body, user.id, db) as T;
   }
 
   return {} as T;

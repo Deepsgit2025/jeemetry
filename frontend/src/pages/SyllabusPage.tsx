@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Lock, Search } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronDown, ChevronRight, Search } from 'lucide-react';
 import { apiFetch } from '../api/client';
-import { ClayBadge } from '../components/ui/ClayBadge';
+import { ClayBadge, type BadgeTone } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
-import { ProGate } from '../components/ui/ProGate';
-import { useAuth } from '../context/AuthContext';
 import type { Subject, TopicStatus } from '../types';
 
 const STATUS_LABELS: Record<TopicStatus, string> = {
@@ -17,10 +15,17 @@ const STATUS_LABELS: Record<TopicStatus, string> = {
   MASTERED: 'Mastered',
 };
 
+function getDifficultyTone(diff?: string): BadgeTone {
+  if (diff === 'EASY') return 'mint';
+  if (diff === 'HARD') return 'coral';
+  return 'intermediate';
+}
+
 export function SyllabusPage() {
-  const { isPremium } = useAuth();
+  const [searchParams] = useSearchParams();
+  const initialSubject = searchParams.get('subject') ?? 'phy';
   const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [activeSubjectId, setActiveSubjectId] = useState<string>('phy');
+  const [activeSubjectId, setActiveSubjectId] = useState<string>(initialSubject);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | TopicStatus>('ALL');
   const [sortBy, setSortBy] = useState<'ORDER' | 'COMPLETION_ASC' | 'COMPLETION_DESC'>('ORDER');
@@ -28,10 +33,6 @@ export function SyllabusPage() {
   const [expandedChapterIds, setExpandedChapterIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    if (!isPremium) {
-      setLoading(false);
-      return;
-    }
     apiFetch<{ subjects: Subject[] }>('/syllabus')
       .then((res) => {
         setSubjects(res.subjects);
@@ -40,7 +41,7 @@ export function SyllabusPage() {
         }
       })
       .finally(() => setLoading(false));
-  }, [isPremium]);
+  }, []);
 
   const currentSubject = subjects.find((s) => s.id === activeSubjectId) ?? subjects[0];
 
@@ -88,26 +89,24 @@ export function SyllabusPage() {
     return list;
   }, [currentSubject, search, statusFilter, sortBy]);
 
-  if (!isPremium) {
-    return (
-      <ProGate
-        title="Complete JEE Main & Advanced Syllabus (Pro)"
-        description="Unlock all Physics, Chemistry, and Mathematics chapters, study checklists, and 2-question verification challenges for ₹399."
-      />
-    );
-  }
-
   if (loading) {
     return <div style={{ padding: '40px 0', color: 'var(--text-secondary)' }}>Loading JEE syllabus...</div>;
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <h1 style={{ fontSize: 26, fontWeight: 800 }}>JEE Syllabus Tracker</h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
-          Subject &rarr; Chapter &rarr; Topic &rarr; Subtopic hierarchy for JEE Main & Advanced.
-        </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>JEE Syllabus Tracker</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4, marginBottom: 0 }}>
+            Verified NTA JEE Main &amp; IIT JEE Advanced hierarchy: Subject &rarr; Chapter &rarr; Topic &rarr; Subtopic.
+          </p>
+        </div>
+        <Link to="/chapters" style={{ textDecoration: 'none' }}>
+          <ClayButton variant="secondary" style={{ fontSize: 13 }}>
+            Open Chapter Library
+          </ClayButton>
+        </Link>
       </div>
 
       {/* Subject Tabs */}
@@ -119,7 +118,8 @@ export function SyllabusPage() {
               variant={sub.id === activeSubjectId ? 'primary' : 'ghost'}
               onClick={() => setActiveSubjectId(sub.id)}
             >
-              {sub.name}
+              <span>{sub.name}</span>
+              <ClayBadge tone="neutral">{sub.chapters.length} chapters</ClayBadge>
               <span className="mono" style={{ opacity: 0.85, fontSize: 12 }}>
                 {sub.completionPct}%
               </span>
@@ -226,12 +226,20 @@ export function SyllabusPage() {
                         <span style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: 16 }}>
                           {ch.name}
                         </span>
-                        <ClayBadge tone={ch.weightageTag === 'HIGH' ? 'gold' : 'neutral'}>
-                          {ch.weightageTag}
+                        <ClayBadge tone={ch.weightageTag === 'HIGH' ? 'terracotta' : 'neutral'}>
+                          {ch.weightageTag} weightage
                         </ClayBadge>
-                        {ch.isLocked && (
-                          <ClayBadge tone="gold">
-                            <Lock size={11} /> PRO
+                        {ch.difficulty && (
+                          <ClayBadge tone={getDifficultyTone(ch.difficulty)}>
+                            {ch.difficulty}
+                          </ClayBadge>
+                        )}
+                        {ch.classLevel && (
+                          <ClayBadge tone="neutral">{ch.classLevel}</ClayBadge>
+                        )}
+                        {ch.examScope !== 'BOTH' && (
+                          <ClayBadge tone="beginner">
+                            {ch.examScope === 'JEE_MAIN' ? 'JEE Main Only' : 'JEE Adv Only'}
                           </ClayBadge>
                         )}
                       </div>
@@ -240,9 +248,9 @@ export function SyllabusPage() {
                       </div>
                     </div>
                   </button>
-                  <Link to={ch.isLocked ? '/settings' : `/syllabus/chapter/${ch.id}`} style={{ textDecoration: 'none' }}>
+                  <Link to={`/syllabus/chapter/${ch.id}`} style={{ textDecoration: 'none' }}>
                     <ClayButton variant="ghost" style={{ padding: '7px 12px', fontSize: 13 }}>
-                      {ch.isLocked ? 'Unlock Pro' : 'Chapter View'} <ChevronRight size={15} />
+                      Chapter View <ChevronRight size={15} />
                     </ClayButton>
                   </Link>
                 </div>

@@ -10,13 +10,19 @@ import './styles/clay.css';
 
 if (Capacitor.isNativePlatform()) {
   void StatusBar.setStyle({ style: Style.Dark });
-  void StatusBar.setBackgroundColor({ color: '#202321' });
+  void StatusBar.setBackgroundColor({ color: '#000000' });
   void SplashScreen.hide();
 }
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js').catch(() => {});
+// Unregister any stale service workers & caches so hashed Vite chunks never fail after a deploy
+if ('serviceWorker' in navigator) {
+  void navigator.serviceWorker.getRegistrations().then((regs) => {
+    for (const reg of regs) void reg.unregister();
+  });
+}
+if ('caches' in window) {
+  void caches.keys().then((keys) => {
+    for (const key of keys) void caches.delete(key);
   });
 }
 

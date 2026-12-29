@@ -17,12 +17,15 @@ interface SyllabusFile {
       id: string;
       name: string;
       examScope: string;
+      classLevel?: string;
+      difficulty?: string;
       weightageTag: string;
       sortOrder: number;
       topics: Array<{
         id: string;
         name: string;
         examScope: string;
+        learningObjective?: string;
         subtopics: string[];
         checklist: string[];
       }>;
@@ -312,23 +315,26 @@ export function seedDatabase(): void {
   `);
 
   const insertChapter = db.prepare(`
-    INSERT INTO chapters (id, subject_id, name, exam_scope, weightage_tag, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO chapters (id, subject_id, name, exam_scope, class_level, difficulty, weightage_tag, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       subject_id = excluded.subject_id,
       name = excluded.name,
       exam_scope = excluded.exam_scope,
+      class_level = excluded.class_level,
+      difficulty = excluded.difficulty,
       weightage_tag = excluded.weightage_tag,
       sort_order = excluded.sort_order
   `);
 
   const insertTopic = db.prepare(`
-    INSERT INTO topics (id, chapter_id, name, exam_scope, subtopics_json, checklist_json, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO topics (id, chapter_id, name, exam_scope, learning_objective, subtopics_json, checklist_json, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       chapter_id = excluded.chapter_id,
       name = excluded.name,
       exam_scope = excluded.exam_scope,
+      learning_objective = excluded.learning_objective,
       subtopics_json = excluded.subtopics_json,
       checklist_json = excluded.checklist_json,
       sort_order = excluded.sort_order
@@ -367,6 +373,8 @@ export function seedDatabase(): void {
           subject.id,
           chapter.name,
           chapter.examScope,
+          chapter.classLevel ?? 'Class 11',
+          chapter.difficulty ?? 'MEDIUM',
           chapter.weightageTag,
           chapter.sortOrder,
         );
@@ -376,6 +384,7 @@ export function seedDatabase(): void {
             chapter.id,
             topic.name,
             topic.examScope,
+            topic.learningObjective ?? '',
             JSON.stringify(topic.subtopics),
             JSON.stringify(topic.checklist),
             idx + 1,
@@ -422,5 +431,30 @@ export function seedDatabase(): void {
   } catch (err) {
     db.exec('ROLLBACK');
     throw err;
+  }
+
+  // Idempotently seed default MyBooksX advertisement if advertisements table is empty
+  const adCount = (db.prepare('SELECT COUNT(*) as cnt FROM advertisements').get() as { cnt: number }).cnt;
+  if (adCount === 0) {
+    const now = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO advertisements
+        (id, title, description, cta_text, destination_url, image_url, placement, is_active, start_date, end_date, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 1, NULL, NULL, ?, ?)`,
+    ).run(
+      'ad-mybooksx',
+      'Build something bigger with MyBooksX.',
+      'Discover custom software, websites and digital solutions.',
+      'Explore MyBooksX',
+      'https://mybooksx.pages.dev/',
+      'https://mybooksx.pages.dev/logo/mybooksx-logo.png',
+      'DASHBOARD_CARD',
+      now,
+      now,
+    );
+  } else {
+    db.prepare(
+      `UPDATE advertisements SET image_url = ? WHERE id = 'ad-mybooksx' AND (image_url IS NULL OR image_url = '')`,
+    ).run('https://mybooksx.pages.dev/logo/mybooksx-logo.png');
   }
 }

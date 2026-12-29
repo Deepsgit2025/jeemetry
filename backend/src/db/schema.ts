@@ -586,5 +586,133 @@ export function initSchema(): void {
       completed_at TEXT NOT NULL,
       PRIMARY KEY (user_id, milestone_key)
     );
+
+    CREATE TABLE IF NOT EXISTS email_verifications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      verified_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS advertisements (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      cta_text TEXT NOT NULL DEFAULT 'Learn More',
+      destination_url TEXT NOT NULL,
+      image_url TEXT NOT NULL DEFAULT '',
+      placement TEXT NOT NULL DEFAULT 'DASHBOARD_CARD',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      start_date TEXT,
+      end_date TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS student_diagnostics (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      education_json TEXT NOT NULL DEFAULT '{}',
+      background_json TEXT NOT NULL DEFAULT '{}',
+      targets_json TEXT NOT NULL DEFAULT '{}',
+      mock_json TEXT NOT NULL DEFAULT '{}',
+      subject_assessment_json TEXT NOT NULL DEFAULT '{}',
+      habits_json TEXT NOT NULL DEFAULT '{}',
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS chapter_self_assessments (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      chapter_id TEXT NOT NULL REFERENCES chapters(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'NOT_STARTED',
+      confidence INTEGER NOT NULL DEFAULT 3,
+      approx_pyq_accuracy INTEGER,
+      questions_practised INTEGER,
+      last_revision_date TEXT,
+      struggle_type TEXT NOT NULL DEFAULT 'NONE',
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, chapter_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS recommendation_actions (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      rec_key TEXT NOT NULL,
+      status TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, rec_key)
+    );
+
+    CREATE TABLE IF NOT EXISTS study_plans (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      duration_months REAL NOT NULL,
+      total_days INTEGER NOT NULL,
+      start_date TEXT NOT NULL,
+      exam_date TEXT NOT NULL,
+      daily_hours REAL NOT NULL,
+      status TEXT NOT NULL DEFAULT 'ACTIVE',
+      coverage_summary_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS study_plan_days (
+      id TEXT PRIMARY KEY,
+      plan_id TEXT NOT NULL REFERENCES study_plans(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      day_number INTEGER NOT NULL,
+      plan_date TEXT NOT NULL,
+      is_buffer_day INTEGER NOT NULL DEFAULT 0,
+      is_mock_day INTEGER NOT NULL DEFAULT 0,
+      checkin_status TEXT,
+      checkin_note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      UNIQUE(user_id, plan_date)
+    );
+
+    CREATE TABLE IF NOT EXISTS study_plan_tasks (
+      id TEXT PRIMARY KEY,
+      plan_day_id TEXT NOT NULL REFERENCES study_plan_days(id) ON DELETE CASCADE,
+      plan_id TEXT NOT NULL REFERENCES study_plans(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      subject_code TEXT NOT NULL,
+      chapter_id TEXT REFERENCES chapters(id) ON DELETE SET NULL,
+      topic_id TEXT REFERENCES topics(id) ON DELETE SET NULL,
+      task_type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      estimated_minutes INTEGER NOT NULL,
+      actual_minutes INTEGER NOT NULL DEFAULT 0,
+      priority TEXT NOT NULL DEFAULT 'MEDIUM',
+      difficulty TEXT NOT NULL DEFAULT 'MEDIUM',
+      status TEXT NOT NULL DEFAULT 'PENDING',
+      confidence_rating INTEGER,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      completed_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_plan_days_user_date ON study_plan_days(user_id, plan_date);
+    CREATE INDEX IF NOT EXISTS idx_plan_tasks_day ON study_plan_tasks(plan_day_id, sort_order);
   `);
+
+  // Security, 9-step onboarding, and profile migrations
+  safeAlter(`ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0`);
+  safeAlter(`ALTER TABLE users ADD COLUMN totp_secret TEXT`);
+  safeAlter(`ALTER TABLE users ADD COLUMN totp_enabled INTEGER NOT NULL DEFAULT 0`);
+  safeAlter(`ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'STUDENT'`);
+  safeAlter(`ALTER TABLE users ADD COLUMN failed_login_attempts INTEGER NOT NULL DEFAULT 0`);
+  safeAlter(`ALTER TABLE users ADD COLUMN locked_until TEXT`);
+
+  safeAlter(`ALTER TABLE profiles ADD COLUMN education_stage TEXT NOT NULL DEFAULT 'CLASS_12'`);
+  safeAlter(`ALTER TABLE profiles ADD COLUMN desired_rank INTEGER`);
+  safeAlter(`ALTER TABLE profiles ADD COLUMN current_mock_score INTEGER`);
+  safeAlter(`ALTER TABLE profiles ADD COLUMN coaching_mode TEXT NOT NULL DEFAULT 'SELF_STUDY'`);
+  safeAlter(`ALTER TABLE profiles ADD COLUMN physics_confidence INTEGER NOT NULL DEFAULT 3`);
+  safeAlter(`ALTER TABLE profiles ADD COLUMN chemistry_confidence INTEGER NOT NULL DEFAULT 3`);
+  safeAlter(`ALTER TABLE profiles ADD COLUMN math_confidence INTEGER NOT NULL DEFAULT 3`);
+  safeAlter(`ALTER TABLE profiles ADD COLUMN onboarding_step INTEGER NOT NULL DEFAULT 1`);
+  safeAlter(`ALTER TABLE chapters ADD COLUMN class_level TEXT NOT NULL DEFAULT 'Class 11'`);
+  safeAlter(`ALTER TABLE chapters ADD COLUMN difficulty TEXT NOT NULL DEFAULT 'MEDIUM'`);
+  safeAlter(`ALTER TABLE topics ADD COLUMN learning_objective TEXT NOT NULL DEFAULT ''`);
 }

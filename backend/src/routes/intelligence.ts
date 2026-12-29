@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/client.js';
 import { requireAuth, requirePremium, type AuthenticatedRequest } from '../middleware/auth.js';
+import { computeStudentEvaluation } from '../services/evaluationEngine.js';
 
 export const intelligenceRouter = Router();
 intelligenceRouter.use(requireAuth);
@@ -920,4 +921,161 @@ intelligenceRouter.get('/weekly-insights', (req: AuthenticatedRequest, res) => {
       totalXp: profile?.xp ?? 0,
     },
   });
+});
+
+/* G: 7-STEP DIAGNOSTICS & ACTUAL STUDENT EVALUATION ENGINE */
+intelligenceRouter.get('/diagnostics', (req: AuthenticatedRequest, res) => {
+  const db = getDb();
+  const userId = req.userId!;
+  const diag = db
+    .prepare('SELECT * FROM student_diagnostics WHERE user_id = ?')
+    .get(userId) as Record<string, string> | undefined;
+  const chapterAssessments = db
+    .prepare('SELECT * FROM chapter_self_assessments WHERE user_id = ?')
+    .all(userId);
+
+  const parse = (raw?: string) => {
+    if (!raw) return {};
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  };
+
+  res.json({
+    education: parse(diag?.education_json),
+    background: parse(diag?.background_json),
+    targets: parse(diag?.targets_json),
+    mock: parse(diag?.mock_json),
+    subjectAssessment: parse(diag?.subject_assessment_json),
+    habits: parse(diag?.habits_json),
+    chapterAssessments,
+  });
+});
+
+intelligenceRouter.put('/diagnostics', (req: AuthenticatedRequest, res) => {
+  const db = getDb();
+  const userId = req.userId!;
+  const now = new Date().toISOString();
+
+  const existing = db
+    .prepare('SELECT * FROM student_diagnostics WHERE user_id = ?')
+    .get(userId) as Record<string, string> | undefined;
+
+  const mergeJson = (key: string, existingRaw?: string) => {
+    const incoming = req.body?.[key];
+    if (incoming === undefined) return existingRaw ?? '{}';
+    return JSON.stringify(incoming);
+  };
+
+  const eduJson = mergeJson('education', existing?.education_json);
+  const bgJson = mergeJson('background', existing?.background_json);
+  const tgtJson = mergeJson('targets', existing?.targets_json);
+  const mockJson = mergeJson('mock', existing?.mock_json);
+  const subJson = mergeJson('subjectAssessment', existing?.subject_assessment_json);
+  const habitsJson = mergeJson('habits', existing?.habits_json);
+
+  db.exec('BEGIN');
+  try {
+    db.prepare(
+      `INSERT INTO student_diagnostics
+        (user_id, education_json, background_json, targets_json, mock_json, subject_assessment_json, habits_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+        education_json = excluded.education_json,
+        background_json = excluded.background_json,
+        targets_json = excluded.targets_json,
+        mock_json = excluded.mock_json,
+        subject_assessment_json = excluded.subject_assessment_json,
+        habits_json = excluded.habits_json,
+        updated_at = excluded.updated_at`,
+    ).run(userId, eduJson, bgJson, tgtJson, mockJson, subJson, habitsJson, now);
+
+    // Chapter self-assessments (Step F) - stored separately from verified 2-PYQ topic mastery
+    const chapters = req.body?.chapterAssessments;
+    if (Array.isArray(chapters)) {
+      const upsert = db.prepare(
+        `INSERT INTO chapter_self_assessments
+          (user_id, chapter_id, status, confidence, approx_pyq_accuracy, questions_practised, last_revision_date, struggle_type, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(user_id, chapter_id) DO UPDATE SET
+          status = excluded.status,
+          confidence = excluded.confidence,
+          approx_pyq_accuracy = excluded.approx_pyq_accuracy,
+          questions_practised = excluded.questions_practised,
+          last_revision_date = excluded.last_revision_date,
+          struggle_type = excluded.struggle_type,
+          updated_at = excluded.updated_at`,
+      );
+      for (const ch of chapters) {
+        if (!ch?.chapterId) continue;
+        upsert.run(
+          userId,
+          String(ch.chapterId),
+          String(ch.status || 'NOT_STARTED'),
+          Number(ch.confidence ?? 3),
+          ch.approxPyqAccuracy !== undefined && ch.approxPyqAccuracy !== null && ch.approxPyqAccuracy !== ''
+            ? Number(ch.approxPyqAccuracy)
+            : null,
+          ch.questionsPractised !== undefined && ch.questionsPractised !== null && ch.questionsPractised !== ''
+            ? Number(ch.questionsPractised)
+            : null,
+          ch.lastRevisionDate ? String(ch.lastRevisionDate) : null,
+          String(ch.struggleType || 'NONE'),
+          now,
+        );
+      }
+    }
+
+    if (req.body?.completeOnboarding) {
+      const edu = req.body?.education || {};
+      const tgt = req.body?.targets || {};
+      const habits = req.body?.habits || {};
+      db.prepare(
+        `UPDATE profiles SET
+          full_name = COALESCE(NULLIF(?, ''), full_name),
+          education_stage = COALESCE(NULLIF(?, ''), education_stage),
+          exam_track = COALESCE(NULLIF(?, ''), exam_track),
+          target_year = COALESCE(?, target_year),
+          daily_hours = COALESCE(?, daily_hours),
+          target_score_or_percentile = COALESCE(NULLIF(?, ''), target_score_or_percentile),
+          onboarding_completed = 1,
+          onboarding_step = 7,
+          updated_at = ?
+         WHERE user_id = ?`,
+      ).run(
+        String(edu.fullName || ''),
+        String(edu.currentClass || ''),
+        String(edu.targetExam || ''),
+        edu.targetYear ? Number(edu.targetYear) : null,
+        habits.dailyStudyHours ? Number(habits.dailyStudyHours) : null,
+        tgt.desiredPercentile ? String(tgt.desiredPercentile) : '',
+        now,
+        userId,
+      );
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+
+  res.json({ saved: true });
+});
+
+intelligenceRouter.get('/evaluation', (req: AuthenticatedRequest, res) => {
+  res.json(computeStudentEvaluation(req.userId!));
+});
+
+intelligenceRouter.post('/recommendations/:key/action', (req: AuthenticatedRequest, res) => {
+  const status = req.body?.action === 'COMPLETE' ? 'COMPLETED' : 'DISMISSED';
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO recommendation_actions (user_id, rec_key, status, updated_at)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(user_id, rec_key) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at`,
+  ).run(req.userId!, String(req.params.key), status, now);
+  res.json({ ok: true, status });
 });

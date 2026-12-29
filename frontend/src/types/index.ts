@@ -1,11 +1,19 @@
 export interface UserProfile {
   userId: string;
   fullName: string;
-  examTrack: 'JEE_MAIN' | 'JEE_MAIN_ADVANCED';
+  educationStage?: 'CLASS_11' | 'CLASS_12' | 'DROPPER';
+  examTrack: 'JEE_MAIN' | 'JEE_ADVANCED' | 'JEE_MAIN_ADVANCED';
   targetYear: number;
   prepLevel: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
   dailyHours: number;
   targetScoreOrPercentile: string;
+  desiredRank?: number | null;
+  currentMockScore?: number | null;
+  coachingMode?: 'COACHING' | 'SELF_STUDY' | 'BOTH';
+  physicsConfidence?: number;
+  chemistryConfidence?: number;
+  mathConfidence?: number;
+  onboardingStep?: number;
   xp: number;
   coins: number;
   streakDays: number;
@@ -17,9 +25,30 @@ export interface AuthResponse {
   accessToken: string;
   refreshToken: string;
   sessionId: string;
-  user: { id: string; email: string; created_at: string };
+  user: {
+    id: string;
+    email: string;
+    emailVerified?: boolean;
+    totpEnabled?: boolean;
+    role?: string;
+    created_at: string;
+  };
   profile: UserProfile | null;
   isPremium: boolean;
+  devVerificationCode?: string;
+}
+
+export interface Advertisement {
+  id: string;
+  title: string;
+  description: string;
+  cta_text: string;
+  destination_url: string;
+  image_url: string;
+  placement: 'DASHBOARD_CARD' | 'SECONDARY_BANNER';
+  is_active?: number;
+  start_date?: string | null;
+  end_date?: string | null;
 }
 
 export type TopicStatus =
@@ -46,6 +75,7 @@ export interface Topic {
   chapterId: string;
   name: string;
   examScope: string;
+  learningObjective?: string;
   subtopics: string[];
   checklist: string[];
   progress: TopicProgress;
@@ -56,6 +86,8 @@ export interface Chapter {
   subjectId: string;
   name: string;
   examScope: string;
+  classLevel?: string;
+  difficulty?: string;
   weightageTag: string;
   isLocked?: boolean;
   completionPct: number;

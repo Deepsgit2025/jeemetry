@@ -1,5 +1,5 @@
-const CACHE_NAME = 'jeemetry-shell-v2';
-const STATIC_ASSETS = ['/', '/index.html', '/offline.html', '/icon.svg', '/manifest.webmanifest'];
+const CACHE_NAME = 'jeemetry-shell-v3';
+const STATIC_ASSETS = ['/offline.html', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -18,18 +18,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  // Never cache API responses or auth endpoints
   if (url.pathname.startsWith('/api') || req.method !== 'GET') return;
 
-  if (req.mode === 'navigate') {
+  // Always network-first for HTML navigation & hashed JS/CSS bundles to prevent stale chunk errors
+  if (req.mode === 'navigate' || url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          return res;
-        })
-        .catch(() => caches.match(req).then((r) => r || caches.match('/offline.html'))),
+      fetch(req).catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('/offline.html') : undefined))),
     );
     return;
   }

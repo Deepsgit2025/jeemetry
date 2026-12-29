@@ -37,26 +37,29 @@ syllabusRouter.get('/', (req: AuthenticatedRequest, res) => {
 
   const chapters = db
     .prepare(
-      'SELECT id, subject_id, name, exam_scope, weightage_tag, sort_order FROM chapters ORDER BY sort_order',
+      'SELECT id, subject_id, name, exam_scope, class_level, difficulty, weightage_tag, sort_order FROM chapters ORDER BY sort_order',
     )
     .all() as Array<{
     id: string;
     subject_id: string;
     name: string;
     exam_scope: string;
+    class_level: string;
+    difficulty: string;
     weightage_tag: string;
     sort_order: number;
   }>;
 
   const topics = db
     .prepare(
-      'SELECT id, chapter_id, name, exam_scope, subtopics_json, checklist_json, sort_order FROM topics ORDER BY sort_order',
+      'SELECT id, chapter_id, name, exam_scope, learning_objective, subtopics_json, checklist_json, sort_order FROM topics ORDER BY sort_order',
     )
     .all() as Array<{
     id: string;
     chapter_id: string;
     name: string;
     exam_scope: string;
+    learning_objective: string;
     subtopics_json: string;
     checklist_json: string;
     sort_order: number;
@@ -83,6 +86,7 @@ syllabusRouter.get('/', (req: AuthenticatedRequest, res) => {
       chapterId: t.chapter_id,
       name: t.name,
       examScope: t.exam_scope,
+      learningObjective: t.learning_objective || '',
       subtopics: JSON.parse(t.subtopics_json) as string[],
       checklist: JSON.parse(t.checklist_json) as string[],
       progress: {
@@ -123,8 +127,10 @@ syllabusRouter.get('/', (req: AuthenticatedRequest, res) => {
       subjectId: ch.subject_id,
       name: ch.name,
       examScope: ch.exam_scope,
+      classLevel: ch.class_level || 'Class 11',
+      difficulty: ch.difficulty || 'MEDIUM',
       weightageTag: ch.weightage_tag,
-      isLocked: !req.isPremium && ch.sort_order > 1,
+      isLocked: false,
       completionPct: avgPct,
       masteredTopics: masteredCount,
       totalTopics: chTopics.length,

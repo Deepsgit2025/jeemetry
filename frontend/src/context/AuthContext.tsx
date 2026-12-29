@@ -10,12 +10,19 @@ import { RewardToast } from '../components/ui/RewardToast';
 import type { AuthResponse, RewardGrant, UserProfile } from '../types';
 
 interface AuthState {
-  user: { id: string; email: string; created_at: string } | null;
+  user: {
+    id: string;
+    email: string;
+    emailVerified?: boolean;
+    totpEnabled?: boolean;
+    role?: string;
+    created_at: string;
+  } | null;
   profile: UserProfile | null;
   isPremium: boolean;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, fullName: string) => Promise<void>;
+  login: (email: string, password: string, totpCode?: string) => Promise<void>;
+  register: (email: string, password: string, fullName: string) => Promise<{ devVerificationCode?: string }>;
   googleLogin: (idToken: string) => Promise<void>;
   clerkSync: (clerkUserId: string, email: string, fullName: string) => Promise<void>;
   registerClerkSignOut: (fn: () => Promise<void>) => void;
@@ -66,16 +73,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void refreshMe();
   }, [refreshMe]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, totpCode?: string) => {
     const device = await getOrCreateDeviceId();
     const res = await apiFetch<AuthResponse>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password, ...device }),
+      body: JSON.stringify({ email, password, ...(totpCode ? { totpCode } : {}), ...device }),
     });
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(Boolean(res.isPremium));
+    setIsPremium(true);
   };
 
   const register = async (email: string, password: string, fullName: string) => {
@@ -87,7 +94,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(Boolean(res.isPremium));
+    setIsPremium(true);
+    return { devVerificationCode: res.devVerificationCode };
   };
 
   const googleLogin = async (idToken: string) => {
@@ -99,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(Boolean(res.isPremium));
+    setIsPremium(true);
   };
 
   const clerkSync = useCallback(async (clerkUserId: string, email: string, fullName: string) => {
@@ -111,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(res.accessToken, res.refreshToken);
     setUser(res.user);
     setProfile(res.profile);
-    setIsPremium(Boolean(res.isPremium));
+    setIsPremium(true);
   }, []);
 
   const registerClerkSignOut = useCallback((fn: () => Promise<void>) => {

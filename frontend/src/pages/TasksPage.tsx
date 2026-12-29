@@ -38,7 +38,7 @@ function addDaysIso(dateStr: string, days: number): string {
 }
 
 export function TasksPage() {
-  const { isPremium, showReward } = useAuth();
+  const { showReward } = useAuth();
   const [tasks, setTasks] = useState<CustomTask[]>([]);
   const [summary, setSummary] = useState<TaskDashboardSummary | null>(null);
   const [categories, setCategories] = useState<CustomCategory[]>([]);
@@ -77,21 +77,19 @@ export function TasksPage() {
 
   const load = useCallback(async () => {
     try {
-      const [tRes, cRes] = await Promise.all([
+      const [tRes, cRes, sRes] = await Promise.all([
         apiFetch<{ tasks: CustomTask[]; summary: TaskDashboardSummary }>('/tasks'),
         apiFetch<{ categories: CustomCategory[] }>('/tasks/categories'),
+        apiFetch<{ subjects: Subject[] }>('/syllabus'),
       ]);
       setTasks(tRes.tasks);
       setSummary(tRes.summary);
       setCategories(cRes.categories);
-      if (isPremium) {
-        const sRes = await apiFetch<{ subjects: Subject[] }>('/syllabus');
-        setSubjects(sRes.subjects);
-      }
+      setSubjects(sRes.subjects);
     } finally {
       setLoading(false);
     }
-  }, [isPremium]);
+  }, []);
 
   useEffect(() => {
     void load();
@@ -108,7 +106,7 @@ export function TasksPage() {
           title: title.trim(),
           description,
           categoryId: categoryId || null,
-          jeeTopicId: isPremium && jeeTopicId ? jeeTopicId : null,
+          jeeTopicId: jeeTopicId || null,
           subjectLabel,
           topicLabel,
           priority,
@@ -328,9 +326,7 @@ export function TasksPage() {
 
           {showAdvancedForm && (
             <div className="clay-inset" style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10 }}>
-              {isPremium ? (
-                <>
-                  <select
+              <select
                     className="clay-select"
                     value={jeeSubjectId}
                     onChange={(e) => {
@@ -384,16 +380,6 @@ export function TasksPage() {
                       <option key={t.id} value={t.id}>{t.name}</option>
                     ))}
                   </select>
-                </>
-              ) : (
-                <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--accent-gold)' }}>
-                  Free Tier: Up to 3 active basic tasks.{' '}
-                  <Link to="/settings" style={{ color: 'var(--accent-violet)' }}>
-                    Unlock Pro (₹99)
-                  </Link>{' '}
-                  to link tasks directly to specific JEE Syllabus topics.
-                </div>
-              )}
 
               <input
                 className="clay-input"
@@ -481,8 +467,7 @@ export function TasksPage() {
           )}
           {taskError && (
             <div style={{ fontSize: 13, color: 'var(--accent-coral)' }}>
-              {taskError}{' '}
-              <Link to="/settings" style={{ color: 'var(--accent-gold)' }}>Upgrade to Pro (₹99)</Link>
+              {taskError}
             </div>
           )}
         </form>

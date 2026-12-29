@@ -4,12 +4,11 @@ import { apiFetch } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
-import { ProGate } from '../components/ui/ProGate';
 import { useAuth } from '../context/AuthContext';
 import type { Challenge, ChallengeTemplate, RewardGrant } from '../types';
 
 export function ChallengesPage() {
-  const { isPremium, showReward } = useAuth();
+  const { showReward } = useAuth();
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [templates, setTemplates] = useState<ChallengeTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -88,15 +87,6 @@ export function ChallengesPage() {
     await apiFetch(`/challenges/${id}`, { method: 'DELETE' });
     await load();
   };
-
-  if (!isPremium) {
-    return (
-      <ProGate
-        title="Custom & Sprint Challenges (Pro)"
-        description="Create custom time-bound sprints, accept predefined JEE challenges, and earn bonus XP & coins."
-      />
-    );
-  }
 
   if (loading) {
     return <div style={{ padding: '40px 0', color: 'var(--text-secondary)' }}>Loading challenges...</div>;

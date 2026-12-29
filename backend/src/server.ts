@@ -6,6 +6,7 @@ import { getDb } from './db/client.js';
 import { initSchema } from './db/schema.js';
 import { seedDatabase } from './db/seed.js';
 import { adminRouter } from './routes/admin.js';
+import { adsRouter } from './routes/ads.js';
 import { analyticsRouter } from './routes/analytics.js';
 import { authRouter } from './routes/auth.js';
 import { challengesRouter } from './routes/challenges.js';
@@ -13,6 +14,7 @@ import { focusRouter } from './routes/focus.js';
 import { goalsRouter } from './routes/goals.js';
 import { intelligenceRouter } from './routes/intelligence.js';
 import { licensingRouter } from './routes/licensing.js';
+import { plannerRouter } from './routes/planner.js';
 import { questionsRouter } from './routes/questions.js';
 import { rewardsRouter } from './routes/rewards.js';
 import { syllabusRouter } from './routes/syllabus.js';
@@ -73,8 +75,10 @@ app.use('/api/rewards', rewardsRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/licensing', licensingRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/ads', adsRouter);
 app.use('/api/workspace', workspaceRouter);
 app.use('/api/intelligence', intelligenceRouter);
+app.use('/api/planner', plannerRouter);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('[api-error]', err);

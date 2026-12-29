@@ -4,12 +4,11 @@ import { apiFetch } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
-import { ProGate } from '../components/ui/ProGate';
 import { useAuth } from '../context/AuthContext';
 import type { Goal, RewardGrant, Subject } from '../types';
 
 export function GoalsPage() {
-  const { isPremium, showReward } = useAuth();
+  const { showReward } = useAuth();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [summary, setSummary] = useState({
     total: 0,
@@ -30,7 +29,6 @@ export function GoalsPage() {
   const [tab, setTab] = useState<'ACTIVE' | 'COMPLETED' | 'MISSED'>('ACTIVE');
 
   const load = useCallback(async () => {
-    if (!isPremium) return;
     const [gRes, sRes] = await Promise.all([
       apiFetch<{ goals: Goal[]; summary: typeof summary }>('/goals'),
       apiFetch<{ subjects: Subject[] }>('/syllabus'),
@@ -38,7 +36,7 @@ export function GoalsPage() {
     setGoals(gRes.goals);
     setSummary(gRes.summary);
     setSubjects(sRes.subjects);
-  }, [isPremium]);
+  }, []);
 
   useEffect(() => {
     void load();
@@ -93,15 +91,6 @@ export function GoalsPage() {
   };
 
   const filtered = goals.filter((g) => g.status === tab);
-
-  if (!isPremium) {
-    return (
-      <ProGate
-        title="Intelligent Goal Planner (Pro)"
-        description="Create daily, weekly, and monthly goals linked directly to JEE syllabus topics for ₹99."
-      />
-    );
-  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>

@@ -1,7 +1,27 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import { z } from 'zod';
 import { env } from '../config/env.js';
 import { getDb } from '../db/client.js';
+
+const safeHttpUrl = z
+  .string()
+  .url()
+  .refine((u) => u.startsWith('https://') || u.startsWith('http://'), {
+    message: 'Destination URL must start with https:// or http://',
+  });
+
+const adSchema = z.object({
+  title: z.string().min(2).max(120),
+  description: z.string().min(4).max(300),
+  ctaText: z.string().min(2).max(40).default('Explore'),
+  destinationUrl: safeHttpUrl,
+  imageUrl: z.string().max(500).optional().default(''),
+  placement: z.enum(['DASHBOARD_CARD', 'SECONDARY_BANNER']).default('DASHBOARD_CARD'),
+  isActive: z.boolean().default(true),
+  startDate: z.string().nullable().optional().default(null),
+  endDate: z.string().nullable().optional().default(null),
+});
 
 export const adminRouter = Router();
 
@@ -274,4 +294,91 @@ adminRouter.post('/users/:userId/revoke-pro', (req, res) => {
     String(req.params.userId),
   );
   res.json({ revoked: true });
+});
+
+/* ADVERTISING MANAGEMENT (ADMIN-ONLY) */
+adminRouter.get('/ads', (_req, res) => {
+  const db = getDb();
+  const ads = db
+    .prepare('SELECT * FROM advertisements ORDER BY created_at DESC')
+    .all();
+  res.json({ ads });
+});
+
+adminRouter.post('/ads', (req, res) => {
+  const parsed = adSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid advertisement payload' });
+    return;
+  }
+  const db = getDb();
+  const id = `ad-${randomUUID()}`;
+  const now = new Date().toISOString();
+  const d = parsed.data;
+  db.prepare(
+    `INSERT INTO advertisements
+      (id, title, description, cta_text, destination_url, image_url, placement, is_active, start_date, end_date, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    id,
+    d.title,
+    d.description,
+    d.ctaText,
+    d.destinationUrl,
+    d.imageUrl,
+    d.placement,
+    d.isActive ? 1 : 0,
+    d.startDate || null,
+    d.endDate || null,
+    now,
+    now,
+  );
+  const created = db.prepare('SELECT * FROM advertisements WHERE id = ?').get(id);
+  res.status(201).json({ ad: created });
+});
+
+adminRouter.patch('/ads/:id', (req, res) => {
+  const parsed = adSchema.partial().safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid advertisement update' });
+    return;
+  }
+  const db = getDb();
+  const id = String(req.params.id);
+  const existing = db.prepare('SELECT * FROM advertisements WHERE id = ?').get(id) as
+    | Record<string, unknown>
+    | undefined;
+  if (!existing) {
+    res.status(404).json({ error: 'Advertisement not found' });
+    return;
+  }
+  const d = parsed.data;
+  const now = new Date().toISOString();
+  db.prepare(
+    `UPDATE advertisements SET
+      title = ?, description = ?, cta_text = ?, destination_url = ?, image_url = ?,
+      placement = ?, is_active = ?, start_date = ?, end_date = ?, updated_at = ?
+     WHERE id = ?`,
+  ).run(
+    String(d.title ?? existing.title),
+    String(d.description ?? existing.description),
+    String(d.ctaText ?? existing.cta_text),
+    String(d.destinationUrl ?? existing.destination_url),
+    String(d.imageUrl ?? existing.image_url ?? ''),
+    String(d.placement ?? existing.placement),
+    d.isActive === undefined ? Number(existing.is_active) : d.isActive ? 1 : 0,
+    d.startDate === undefined ? (existing.start_date as string | null) : d.startDate || null,
+    d.endDate === undefined ? (existing.end_date as string | null) : d.endDate || null,
+    now,
+    id,
+  );
+  const updated = db.prepare('SELECT * FROM advertisements WHERE id = ?').get(id);
+  res.json({ ad: updated });
+});
+
+adminRouter.delete('/ads/:id', (req, res) => {
+  const db = getDb();
+  const id = String(req.params.id);
+  db.prepare('DELETE FROM advertisements WHERE id = ?').run(id);
+  res.json({ deleted: true });
 });

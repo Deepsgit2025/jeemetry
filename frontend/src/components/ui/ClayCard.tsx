@@ -1,4 +1,5 @@
 import { useRef, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { motion } from 'framer-motion';
 
 interface ClayCardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
@@ -9,8 +10,8 @@ interface ClayCardProps extends HTMLAttributes<HTMLDivElement> {
 
 export function ClayCard({
   children,
-  interactive = false,
-  spotlight = false,
+  interactive = true,
+  spotlight = true,
   padding = '20px',
   className = '',
   style,
@@ -29,14 +30,18 @@ export function ClayCard({
   };
 
   return (
-    <div
+    <motion.div
       ref={ref}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={interactive ? { y: -2, transition: { duration: 0.18 } } : undefined}
       onMouseMove={handleMouseMove}
       className={`clay-card ${interactive ? 'clay-card-interactive' : ''} ${spotlight ? 'spotlight-card' : ''} ${className}`}
       style={{ padding, ...style }}
-      {...rest}
+      {...(rest as Record<string, unknown>)}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }

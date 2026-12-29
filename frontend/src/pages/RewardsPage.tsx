@@ -327,12 +327,13 @@ export function RewardsPage() {
                       {b.scorePct}% · {b.detail}
                     </span>
                   </div>
-                  <AnimatedProgressBar
-                    value={b.scorePct}
-                    color={b.scorePct >= 70 ? 'var(--accent-sage)' : 'var(--accent-gold)'}
-                    height={5}
-                    style={{ marginTop: 4 }}
-                  />
+                  <div style={{ marginTop: 4 }}>
+                    <AnimatedProgressBar
+                      value={b.scorePct}
+                      color={b.scorePct >= 70 ? 'var(--accent-sage)' : 'var(--accent-gold)'}
+                      height={5}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -749,7 +750,7 @@ export function RewardsPage() {
         open={showTargetModal}
         onClose={() => setShowTargetModal(false)}
         maxWidth={480}
-        ariaLabel="Edit JEE Journey Target"
+        title="Update JEE Destination Target"
       >
         <h3 style={{ fontSize: 19, fontWeight: 700 }}>Update JEE Destination Target</h3>
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>

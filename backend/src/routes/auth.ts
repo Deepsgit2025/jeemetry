@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { env } from '../config/env.js';
 import { getDb } from '../db/client.js';
 import { hasRealPremiumEntitlement, requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 import {
   hashPassword,
   sha256,
@@ -12,8 +13,11 @@ import {
   verifyPassword,
   verifyRefreshToken,
 } from '../utils/crypto.js';
+import { generateTotpSecret, verifyTotp } from '../utils/totp.js';
 
 export const authRouter = Router();
+
+const authLimiter = createRateLimiter({ windowMs: 15 * 60_000, max: 30, keyPrefix: 'auth' });
 
 const registerSchema = z.object({
   email: z.string().email(),
@@ -27,6 +31,7 @@ const registerSchema = z.object({
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+  totpCode: z.string().optional(),
   deviceId: z.string().min(2).max(120).optional().default('web-browser'),
   deviceName: z.string().min(1).max(120).optional().default('Web Browser'),
   platform: z.enum(['WEB', 'ANDROID']).optional().default('WEB'),
@@ -34,11 +39,21 @@ const loginSchema = z.object({
 
 const onboardingSchema = z.object({
   fullName: z.string().min(2).max(80),
-  examTrack: z.enum(['JEE_MAIN', 'JEE_MAIN_ADVANCED']),
+  educationStage: z.enum(['CLASS_11', 'CLASS_12', 'DROPPER']).optional().default('CLASS_12'),
+  examTrack: z.enum(['JEE_MAIN', 'JEE_ADVANCED', 'JEE_MAIN_ADVANCED']),
   targetYear: z.number().int().min(2026).max(2032),
   prepLevel: z.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
   dailyHours: z.number().min(1).max(16),
   targetScoreOrPercentile: z.string().min(1).max(60),
+  desiredRank: z.number().int().min(1).max(1500000).nullable().optional(),
+  currentMockScore: z.number().int().min(0).max(360).nullable().optional(),
+  coachingMode: z.enum(['COACHING', 'SELF_STUDY', 'BOTH']).optional().default('SELF_STUDY'),
+  physicsConfidence: z.number().int().min(1).max(5).optional().default(3),
+  chemistryConfidence: z.number().int().min(1).max(5).optional().default(3),
+  mathConfidence: z.number().int().min(1).max(5).optional().default(3),
+  chapterStatuses: z
+    .record(z.string(), z.enum(['NOT_STARTED', 'STUDYING', 'COMPLETED']))
+    .optional(),
 });
 
 function createSessionAndTokens(params: {
@@ -128,27 +143,33 @@ function createSessionAndTokens(params: {
 
 function getUserPayload(userId: string, deviceId?: string) {
   const db = getDb();
-  const user = db.prepare('SELECT id, email, created_at FROM users WHERE id = ?').get(userId) as
-    | { id: string; email: string; created_at: string }
+  const userRow = db
+    .prepare('SELECT id, email, email_verified, totp_enabled, role, created_at FROM users WHERE id = ?')
+    .get(userId) as
+    | {
+        id: string;
+        email: string;
+        email_verified: number;
+        totp_enabled: number;
+        role: string;
+        created_at: string;
+      }
     | undefined;
+  const user = userRow
+    ? {
+        id: userRow.id,
+        email: userRow.email,
+        emailVerified: Boolean(userRow.email_verified),
+        totpEnabled: Boolean(userRow.totp_enabled),
+        role: userRow.role || 'STUDENT',
+        created_at: userRow.created_at,
+      }
+    : undefined;
   const profile = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(userId) as
     | Record<string, unknown>
     | undefined;
-  const entitlement = db
-    .prepare(
-      `SELECT id, plan_code, status, purchased_at, activated_at FROM purchase_entitlements
-       WHERE user_id = ? AND status = 'ACTIVE' ORDER BY purchased_at DESC LIMIT 1`,
-    )
-    .get(userId) as Record<string, unknown> | undefined;
-  const activeDevice = db
-    .prepare(
-      `SELECT device_id, device_name, platform, last_seen_at FROM device_registrations
-       WHERE user_id = ? AND revoked_at IS NULL ORDER BY last_seen_at DESC LIMIT 1`,
-    )
-    .get(userId) as { device_id: string; device_name: string; platform: string; last_seen_at: string } | undefined;
 
   const isPremium = hasRealPremiumEntitlement(userId, deviceId);
-  const deviceConflict = Boolean(entitlement && activeDevice && deviceId && activeDevice.device_id !== deviceId);
 
   return {
     user,
@@ -156,11 +177,19 @@ function getUserPayload(userId: string, deviceId?: string) {
       ? {
           userId: profile.user_id,
           fullName: profile.full_name,
+          educationStage: profile.education_stage ?? 'CLASS_12',
           examTrack: profile.exam_track,
           targetYear: profile.target_year,
           prepLevel: profile.prep_level,
           dailyHours: profile.daily_hours,
           targetScoreOrPercentile: profile.target_score_or_percentile,
+          desiredRank: profile.desired_rank ?? null,
+          currentMockScore: profile.current_mock_score ?? null,
+          coachingMode: profile.coaching_mode ?? 'SELF_STUDY',
+          physicsConfidence: Number(profile.physics_confidence ?? 3),
+          chemistryConfidence: Number(profile.chemistry_confidence ?? 3),
+          mathConfidence: Number(profile.math_confidence ?? 3),
+          onboardingStep: Number(profile.onboarding_step ?? 1),
           xp: profile.xp,
           coins: profile.coins,
           streakDays: profile.streak_days,
@@ -169,14 +198,14 @@ function getUserPayload(userId: string, deviceId?: string) {
         }
       : null,
     isPremium,
-    hasAccountEntitlement: Boolean(entitlement),
-    deviceConflict,
-    activeDevice: activeDevice ?? null,
-    entitlement: entitlement ?? null,
+    hasAccountEntitlement: true,
+    deviceConflict: false,
+    activeDevice: null,
+    entitlement: null,
   };
 }
 
-authRouter.post('/register', (req, res) => {
+authRouter.post('/register', authLimiter, (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid input' });
@@ -196,17 +225,24 @@ authRouter.post('/register', (req, res) => {
   const userId = randomUUID();
   const now = new Date().toISOString();
   const passwordHash = hashPassword(password);
+  const verifyCode = randomBytes(4).toString('hex').toUpperCase();
+  const verifyExpires = new Date(Date.now() + 24 * 3600_000).toISOString();
 
   db.exec('BEGIN');
   try {
     db.prepare(
-      'INSERT INTO users (id, email, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+      'INSERT INTO users (id, email, password_hash, email_verified, created_at, updated_at) VALUES (?, ?, ?, 0, ?, ?)',
     ).run(userId, normalizedEmail, passwordHash, now, now);
 
     db.prepare(
-      `INSERT INTO profiles (user_id, full_name, onboarding_completed, updated_at)
-       VALUES (?, ?, 0, ?)`,
+      `INSERT INTO profiles (user_id, full_name, onboarding_completed, onboarding_step, updated_at)
+       VALUES (?, ?, 0, 1, ?)`,
     ).run(userId, fullName.trim(), now);
+
+    db.prepare(
+      `INSERT INTO email_verifications (id, user_id, token_hash, expires_at, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
+    ).run(randomUUID(), userId, sha256(verifyCode), verifyExpires, now);
 
     db.prepare(
       `INSERT INTO notifications (id, user_id, title, body, kind, is_read, created_at)
@@ -236,29 +272,66 @@ authRouter.post('/register', (req, res) => {
   res.status(201).json({
     ...tokens,
     ...getUserPayload(userId, deviceId),
+    ...(env.nodeEnv !== 'production' ? { devVerificationCode: verifyCode } : {}),
   });
 });
 
-authRouter.post('/login', (req, res) => {
+authRouter.post('/login', authLimiter, (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Valid email and password are required' });
     return;
   }
 
-  const { email, password, deviceId, deviceName, platform } = parsed.data;
+  const { email, password, totpCode, deviceId, deviceName, platform } = parsed.data;
   const normalizedEmail = email.trim().toLowerCase();
   const db = getDb();
 
   const user = db
-    .prepare('SELECT id, email, password_hash FROM users WHERE email = ?')
+    .prepare(
+      'SELECT id, email, password_hash, totp_enabled, totp_secret, failed_login_attempts, locked_until FROM users WHERE email = ?',
+    )
     .get(normalizedEmail) as
-    | { id: string; email: string; password_hash: string | null }
+    | {
+        id: string;
+        email: string;
+        password_hash: string | null;
+        totp_enabled: number;
+        totp_secret: string | null;
+        failed_login_attempts: number;
+        locked_until: string | null;
+      }
     | undefined;
 
+  if (user?.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
+    const mins = Math.max(1, Math.ceil((new Date(user.locked_until).getTime() - Date.now()) / 60_000));
+    res.status(429).json({ error: `Account temporarily locked due to failed attempts. Try again in ${mins} minute(s).` });
+    return;
+  }
+
   if (!user || !user.password_hash || !verifyPassword(password, user.password_hash)) {
+    if (user) {
+      const nextAttempts = (user.failed_login_attempts ?? 0) + 1;
+      const lockedUntil = nextAttempts >= 5 ? new Date(Date.now() + 10 * 60_000).toISOString() : null;
+      db.prepare('UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?').run(
+        nextAttempts,
+        lockedUntil,
+        user.id,
+      );
+    }
     res.status(401).json({ error: 'Invalid email or password' });
     return;
+  }
+
+  if (user.totp_enabled && user.totp_secret) {
+    if (!totpCode || !verifyTotp(user.totp_secret, totpCode)) {
+      res.status(401).json({ error: 'Two-factor authentication code required or invalid', code: 'TOTP_REQUIRED' });
+      return;
+    }
+  }
+
+  if ((user.failed_login_attempts ?? 0) > 0 || user.locked_until) {
+    db.prepare('UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE id = ?').run(user.id);
   }
 
   const tokens = createSessionAndTokens({
@@ -572,6 +645,49 @@ authRouter.get('/me', requireAuth, (req: AuthenticatedRequest, res) => {
   res.json(getUserPayload(req.userId!, req.deviceId));
 });
 
+authRouter.patch('/onboarding/progress', requireAuth, (req: AuthenticatedRequest, res) => {
+  const partialSchema = onboardingSchema.partial().extend({
+    onboardingStep: z.number().int().min(1).max(9).optional(),
+  });
+  const parsed = partialSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid onboarding progress' });
+    return;
+  }
+  const db = getDb();
+  const now = new Date().toISOString();
+  const d = parsed.data;
+  const existing = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(req.userId!) as Record<string, unknown>;
+
+  db.prepare(
+    `UPDATE profiles SET
+      full_name = ?, education_stage = ?, exam_track = ?, target_year = ?, prep_level = ?,
+      daily_hours = ?, target_score_or_percentile = ?, desired_rank = ?, current_mock_score = ?,
+      coaching_mode = ?, physics_confidence = ?, chemistry_confidence = ?, math_confidence = ?,
+      onboarding_step = ?, updated_at = ?
+     WHERE user_id = ?`,
+  ).run(
+    String(d.fullName ? d.fullName.trim() : existing.full_name),
+    String(d.educationStage ?? existing.education_stage ?? 'CLASS_12'),
+    String(d.examTrack ?? existing.exam_track),
+    Number(d.targetYear ?? existing.target_year),
+    String(d.prepLevel ?? existing.prep_level),
+    Number(d.dailyHours ?? existing.daily_hours),
+    String(d.targetScoreOrPercentile ? d.targetScoreOrPercentile.trim() : existing.target_score_or_percentile),
+    d.desiredRank !== undefined ? d.desiredRank : (existing.desired_rank as number | null),
+    d.currentMockScore !== undefined ? d.currentMockScore : (existing.current_mock_score as number | null),
+    String(d.coachingMode ?? existing.coaching_mode ?? 'SELF_STUDY'),
+    Number(d.physicsConfidence ?? existing.physics_confidence ?? 3),
+    Number(d.chemistryConfidence ?? existing.chemistry_confidence ?? 3),
+    Number(d.mathConfidence ?? existing.math_confidence ?? 3),
+    Number(d.onboardingStep ?? existing.onboarding_step ?? 1),
+    now,
+    req.userId!,
+  );
+
+  res.json(getUserPayload(req.userId!, req.deviceId));
+});
+
 authRouter.patch('/onboarding', requireAuth, (req: AuthenticatedRequest, res) => {
   const parsed = onboardingSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -583,21 +699,244 @@ authRouter.patch('/onboarding', requireAuth, (req: AuthenticatedRequest, res) =>
   const now = new Date().toISOString();
   const d = parsed.data;
 
+  db.exec('BEGIN');
+  try {
+    db.prepare(
+      `UPDATE profiles
+       SET full_name = ?, education_stage = ?, exam_track = ?, target_year = ?, prep_level = ?,
+           daily_hours = ?, target_score_or_percentile = ?, desired_rank = ?, current_mock_score = ?,
+           coaching_mode = ?, physics_confidence = ?, chemistry_confidence = ?, math_confidence = ?,
+           onboarding_step = 9, onboarding_completed = 1, updated_at = ?
+       WHERE user_id = ?`,
+    ).run(
+      d.fullName.trim(),
+      d.educationStage,
+      d.examTrack,
+      d.targetYear,
+      d.prepLevel,
+      d.dailyHours,
+      d.targetScoreOrPercentile.trim(),
+      d.desiredRank ?? null,
+      d.currentMockScore ?? null,
+      d.coachingMode,
+      d.physicsConfidence,
+      d.chemistryConfidence,
+      d.mathConfidence,
+      now,
+      req.userId!,
+    );
+
+    if (d.chapterStatuses) {
+      const topicsStmt = db.prepare('SELECT id FROM topics WHERE chapter_id = ?');
+      const upsertProgress = db.prepare(
+        `INSERT INTO user_topic_progress (user_id, topic_id, status, completion_pct, updated_at)
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(user_id, topic_id) DO UPDATE SET
+           status = excluded.status,
+           completion_pct = excluded.completion_pct,
+           updated_at = excluded.updated_at`,
+      );
+      for (const [chapterId, chStatus] of Object.entries(d.chapterStatuses)) {
+        const topics = topicsStmt.all(chapterId) as Array<{ id: string }>;
+        const mappedStatus = chStatus === 'COMPLETED' ? 'PRACTICING' : chStatus === 'STUDYING' ? 'LEARNING' : 'NOT_STARTED';
+        const pct = chStatus === 'COMPLETED' ? 60 : chStatus === 'STUDYING' ? 25 : 0;
+        for (const t of topics) {
+          upsertProgress.run(req.userId!, t.id, mappedStatus, pct, now);
+        }
+      }
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+
+  res.json(getUserPayload(req.userId!, req.deviceId));
+});
+
+authRouter.post('/verify-email', authLimiter, requireAuth, (req: AuthenticatedRequest, res) => {
+  const code = typeof req.body?.code === 'string' ? req.body.code.trim().toUpperCase() : '';
+  if (!code) {
+    res.status(400).json({ error: 'Verification code is required' });
+    return;
+  }
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT id, expires_at, verified_at FROM email_verifications
+       WHERE user_id = ? AND token_hash = ?
+       ORDER BY created_at DESC LIMIT 1`,
+    )
+    .get(req.userId!, sha256(code)) as
+    | { id: string; expires_at: string; verified_at: string | null }
+    | undefined;
+
+  if (!row || row.verified_at || new Date(row.expires_at).getTime() < Date.now()) {
+    res.status(400).json({ error: 'Verification code is invalid or expired' });
+    return;
+  }
+  const now = new Date().toISOString();
+  db.exec('BEGIN');
+  try {
+    db.prepare('UPDATE users SET email_verified = 1, updated_at = ? WHERE id = ?').run(now, req.userId!);
+    db.prepare('UPDATE email_verifications SET verified_at = ? WHERE id = ?').run(now, row.id);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+  res.json({ verified: true, ...getUserPayload(req.userId!, req.deviceId) });
+});
+
+authRouter.post('/resend-verification', authLimiter, requireAuth, (req: AuthenticatedRequest, res) => {
+  const db = getDb();
+  const verifyCode = randomBytes(4).toString('hex').toUpperCase();
+  const now = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + 24 * 3600_000).toISOString();
   db.prepare(
-    `UPDATE profiles
-     SET full_name = ?, exam_track = ?, target_year = ?, prep_level = ?,
-         daily_hours = ?, target_score_or_percentile = ?, onboarding_completed = 1, updated_at = ?
+    `INSERT INTO email_verifications (id, user_id, token_hash, expires_at, created_at)
+     VALUES (?, ?, ?, ?, ?)`,
+  ).run(randomUUID(), req.userId!, sha256(verifyCode), expiresAt, now);
+
+  res.json({
+    message: 'Verification code generated.',
+    ...(env.nodeEnv !== 'production' ? { devVerificationCode: verifyCode } : {}),
+  });
+});
+
+authRouter.patch('/profile', requireAuth, (req: AuthenticatedRequest, res) => {
+  const parsed = onboardingSchema.partial().safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid profile update' });
+    return;
+  }
+  const db = getDb();
+  const now = new Date().toISOString();
+  const d = parsed.data;
+  const existing = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(req.userId!) as Record<string, unknown>;
+
+  db.prepare(
+    `UPDATE profiles SET
+      full_name = ?, education_stage = ?, exam_track = ?, target_year = ?, prep_level = ?,
+      daily_hours = ?, target_score_or_percentile = ?, desired_rank = ?, current_mock_score = ?,
+      coaching_mode = ?, physics_confidence = ?, chemistry_confidence = ?, math_confidence = ?,
+      updated_at = ?
      WHERE user_id = ?`,
   ).run(
-    d.fullName.trim(),
-    d.examTrack,
-    d.targetYear,
-    d.prepLevel,
-    d.dailyHours,
-    d.targetScoreOrPercentile.trim(),
+    String(d.fullName ? d.fullName.trim() : existing.full_name),
+    String(d.educationStage ?? existing.education_stage ?? 'CLASS_12'),
+    String(d.examTrack ?? existing.exam_track),
+    Number(d.targetYear ?? existing.target_year),
+    String(d.prepLevel ?? existing.prep_level),
+    Number(d.dailyHours ?? existing.daily_hours),
+    String(d.targetScoreOrPercentile ? d.targetScoreOrPercentile.trim() : existing.target_score_or_percentile),
+    d.desiredRank !== undefined ? d.desiredRank : (existing.desired_rank as number | null),
+    d.currentMockScore !== undefined ? d.currentMockScore : (existing.current_mock_score as number | null),
+    String(d.coachingMode ?? existing.coaching_mode ?? 'SELF_STUDY'),
+    Number(d.physicsConfidence ?? existing.physics_confidence ?? 3),
+    Number(d.chemistryConfidence ?? existing.chemistry_confidence ?? 3),
+    Number(d.mathConfidence ?? existing.math_confidence ?? 3),
     now,
     req.userId!,
   );
 
   res.json(getUserPayload(req.userId!, req.deviceId));
+});
+
+authRouter.post('/change-password', requireAuth, (req: AuthenticatedRequest, res) => {
+  const schema = z.object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(8, 'New password must be at least 8 characters'),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid password input' });
+    return;
+  }
+  const db = getDb();
+  const user = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.userId!) as
+    | { password_hash: string | null }
+    | undefined;
+  if (!user || !user.password_hash || !verifyPassword(parsed.data.currentPassword, user.password_hash)) {
+    res.status(401).json({ error: 'Current password is incorrect' });
+    return;
+  }
+  const now = new Date().toISOString();
+  db.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?').run(
+    hashPassword(parsed.data.newPassword),
+    now,
+    req.userId!,
+  );
+  res.json({ message: 'Password changed successfully.' });
+});
+
+authRouter.get('/sessions', requireAuth, (req: AuthenticatedRequest, res) => {
+  const db = getDb();
+  const sessions = db
+    .prepare(
+      `SELECT id, device_name, platform, created_at, expires_at
+       FROM (
+         SELECT s.id, s.device_name, COALESCE(dr.platform, 'WEB') as platform, s.created_at, s.expires_at
+         FROM sessions s
+         LEFT JOIN device_registrations dr ON dr.user_id = s.user_id AND dr.device_id = s.device_id
+         WHERE s.user_id = ? AND s.revoked_at IS NULL
+       )
+       ORDER BY created_at DESC LIMIT 10`,
+    )
+    .all(req.userId!);
+  res.json({ sessions, currentSessionId: req.sessionId });
+});
+
+authRouter.post('/sessions/:id/revoke', requireAuth, (req: AuthenticatedRequest, res) => {
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.prepare('UPDATE sessions SET revoked_at = ? WHERE id = ? AND user_id = ?').run(
+    now,
+    String(req.params.id),
+    req.userId!,
+  );
+  res.json({ revoked: true });
+});
+
+authRouter.post('/2fa/setup', requireAuth, (req: AuthenticatedRequest, res) => {
+  const db = getDb();
+  const secret = generateTotpSecret();
+  db.prepare('UPDATE users SET totp_secret = ? WHERE id = ?').run(secret, req.userId!);
+  const issuer = 'JEEMETRY';
+  const otpauthUrl = `otpauth://totp/${issuer}:${encodeURIComponent(req.userEmail || 'student')}?secret=${secret}&issuer=${issuer}`;
+  res.json({ secret, otpauthUrl });
+});
+
+authRouter.post('/2fa/enable', requireAuth, (req: AuthenticatedRequest, res) => {
+  const code = typeof req.body?.code === 'string' ? req.body.code : '';
+  const db = getDb();
+  const user = db.prepare('SELECT totp_secret FROM users WHERE id = ?').get(req.userId!) as
+    | { totp_secret: string | null }
+    | undefined;
+  if (!user?.totp_secret || !verifyTotp(user.totp_secret, code)) {
+    res.status(400).json({ error: 'Invalid 6-digit authenticator code' });
+    return;
+  }
+  db.prepare('UPDATE users SET totp_enabled = 1 WHERE id = ?').run(req.userId!);
+  res.json({ totpEnabled: true, ...getUserPayload(req.userId!, req.deviceId) });
+});
+
+authRouter.post('/2fa/disable', requireAuth, (req: AuthenticatedRequest, res) => {
+  const db = getDb();
+  db.prepare('UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE id = ?').run(req.userId!);
+  res.json({ totpEnabled: false, ...getUserPayload(req.userId!, req.deviceId) });
+});
+
+authRouter.delete('/account', requireAuth, (req: AuthenticatedRequest, res) => {
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const db = getDb();
+  const user = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.userId!) as
+    | { password_hash: string | null }
+    | undefined;
+  if (user?.password_hash && (!password || !verifyPassword(password, user.password_hash))) {
+    res.status(401).json({ error: 'Password confirmation failed' });
+    return;
+  }
+  db.prepare('DELETE FROM users WHERE id = ?').run(req.userId!);
+  res.json({ deleted: true });
 });

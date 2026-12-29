@@ -4,12 +4,11 @@ import { apiFetch } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
-import { ProGate } from '../components/ui/ProGate';
 import { useAuth } from '../context/AuthContext';
 import type { Question, RewardGrant, Subject } from '../types';
 
 export function PyqPage() {
-  const { isPremium, showReward } = useAuth();
+  const { showReward } = useAuth();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [subjectId, setSubjectId] = useState('');
@@ -30,15 +29,10 @@ export function PyqPage() {
   const [importStatus, setImportStatus] = useState('');
 
   useEffect(() => {
-    if (!isPremium) return;
     apiFetch<{ subjects: Subject[] }>('/syllabus').then((r) => setSubjects(r.subjects));
-  }, [isPremium]);
+  }, []);
 
   const loadQuestions = useCallback(async () => {
-    if (!isPremium) {
-      setLoading(false);
-      return;
-    }
     setLoading(true);
     const params = new URLSearchParams();
     if (subjectId) params.set('subjectId', subjectId);
@@ -53,7 +47,7 @@ export function PyqPage() {
     } finally {
       setLoading(false);
     }
-  }, [isPremium, subjectId, examType, difficulty, bookmarkedOnly, search]);
+  }, [subjectId, examType, difficulty, bookmarkedOnly, search]);
 
   useEffect(() => {
     void loadQuestions();
@@ -118,15 +112,6 @@ export function PyqPage() {
       setImportStatus(err instanceof Error ? err.message : 'Import failed');
     }
   };
-
-  if (!isPremium) {
-    return (
-      <ProGate
-        title="PYQ Practice Engine & Importer (Pro)"
-        description="Unlock JEE Main & Advanced practice questions, numericals, explanations, bookmarks, and JSON/CSV import for ₹99."
-      />
-    );
-  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -226,16 +211,7 @@ export function PyqPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {questions.map((q) => {
             const fb = feedback[q.id];
-            if (!isPremium) {
-    return (
-      <ProGate
-        title="PYQ Practice Engine & Importer (Pro)"
-        description="Unlock JEE Main & Advanced practice questions, numericals, explanations, bookmarks, and JSON/CSV import for ₹99."
-      />
-    );
-  }
-
-  return (
+            return (
               <ClayCard key={q.id}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -268,16 +244,7 @@ export function PyqPage() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 8 }}>
                     {q.options.map((opt) => {
                       const selected = answers[q.id] === opt;
-                      if (!isPremium) {
-    return (
-      <ProGate
-        title="PYQ Practice Engine & Importer (Pro)"
-        description="Unlock JEE Main & Advanced practice questions, numericals, explanations, bookmarks, and JSON/CSV import for ₹99."
-      />
-    );
-  }
-
-  return (
+                      return (
                         <button
                           key={opt}
                           type="button"

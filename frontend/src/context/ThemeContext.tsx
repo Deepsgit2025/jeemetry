@@ -16,10 +16,10 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const THEME_BG: Record<AppTheme, string> = {
-  graphite: '#202321',
-  cloud: '#F7F7F6',
-  forest: '#17221E',
-  warm: '#F7F3E9',
+  graphite: '#000000',
+  cloud: '#000000',
+  forest: '#000000',
+  warm: '#000000',
 };
 
 function applyDomTheme(theme: AppTheme) {
@@ -29,24 +29,19 @@ function applyDomTheme(theme: AppTheme) {
   if (meta) meta.setAttribute('content', bg);
 
   if (Capacitor.isNativePlatform()) {
-    const isDark = theme === 'graphite' || theme === 'forest';
-    void StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light });
+    void StatusBar.setStyle({ style: Style.Dark });
     void StatusBar.setBackgroundColor({ color: bg });
   }
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<AppTheme>(() => {
-    const attr = document.documentElement.getAttribute('data-theme');
-    if (attr === 'graphite' || attr === 'forest' || attr === 'warm' || attr === 'cloud') return attr;
-    return 'graphite';
-  });
+  const [theme, setThemeState] = useState<AppTheme>(() => 'graphite');
 
   useEffect(() => {
     applyDomTheme(theme);
     if (Capacitor.isNativePlatform()) {
       void Preferences.get({ key: THEME_STORAGE_KEY }).then(({ value }) => {
-        if (value === 'graphite' || value === 'cloud' || value === 'forest' || value === 'warm') {
+        if (value === 'graphite') {
           setThemeState(value);
           applyDomTheme(value);
         }

@@ -40,18 +40,37 @@ export function ChapterDetailPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <Link
-        to="/syllabus"
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)', textDecoration: 'none', fontSize: 14 }}
-      >
-        <ArrowLeft size={16} /> Back to Syllabus
-      </Link>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        <Link
+          to="/chapters"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)', textDecoration: 'none', fontSize: 14 }}
+        >
+          <ArrowLeft size={16} /> Back to Chapters
+        </Link>
+        <Link
+          to="/syllabus"
+          style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: 13 }}
+        >
+          Syllabus View
+        </Link>
+      </div>
 
       <ClayCard>
-        <ClayBadge tone="violet">{chapter.subjectName}</ClayBadge>
-        <h1 style={{ fontSize: 24, fontWeight: 800, marginTop: 10 }}>{chapter.name}</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <ClayBadge tone="intermediate">{chapter.subjectName}</ClayBadge>
+          {chapter.classLevel && <ClayBadge tone="neutral">{chapter.classLevel}</ClayBadge>}
+          {chapter.difficulty && (
+            <ClayBadge tone={chapter.difficulty === 'EASY' ? 'mint' : chapter.difficulty === 'HARD' ? 'coral' : 'intermediate'}>
+              {chapter.difficulty}
+            </ClayBadge>
+          )}
+          <ClayBadge tone="beginner">
+            {chapter.examScope === 'JEE_MAIN' ? 'JEE Main Only' : chapter.examScope === 'JEE_ADVANCED' ? 'JEE Advanced Only' : 'Main & Advanced'}
+          </ClayBadge>
+        </div>
+        <h1 style={{ fontSize: 24, fontWeight: 800, marginTop: 10, marginBottom: 4 }}>{chapter.name}</h1>
         <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
-          {chapter.masteredTopics}/{chapter.totalTopics} topics mastered &middot; {chapter.completionPct}% overall
+          {chapter.masteredTopics}/{chapter.totalTopics} topics mastered &middot; {chapter.completionPct}% overall &middot; Requires 2 correct PYQs per topic
         </div>
         <div className="clay-progress-track" style={{ marginTop: 14 }}>
           <div className="clay-progress-fill" style={{ width: `${chapter.completionPct}%`, background: 'var(--accent-violet)' }} />
@@ -62,10 +81,30 @@ export function ChapterDetailPage() {
         {chapter.topics.map((t) => (
           <Link key={t.id} to={`/syllabus/topic/${t.id}`} style={{ textDecoration: 'none' }}>
             <ClayCard interactive padding="18px">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>{t.name}</div>
-                  <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <div style={{ flex: '1 1 260px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontWeight: 700, fontSize: 16, color: 'var(--text-primary)' }}>{t.name}</span>
+                    <ClayBadge
+                      tone={
+                        t.progress.status === 'MASTERED'
+                          ? 'mint'
+                          : t.progress.status === 'REVISION_REQUIRED'
+                            ? 'terracotta'
+                            : t.progress.status === 'PRACTICING'
+                              ? 'intermediate'
+                              : 'neutral'
+                      }
+                    >
+                      {t.progress.status === 'REVISION_REQUIRED' ? 'Needs revision' : t.progress.status.replace('_', ' ')}
+                    </ClayBadge>
+                  </div>
+                  {t.learningObjective && (
+                    <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
+                      {t.learningObjective}
+                    </div>
+                  )}
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
                     Subtopics: {t.subtopics.join(', ')}
                   </div>
                   <div className="mono" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
@@ -74,9 +113,6 @@ export function ChapterDetailPage() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <ClayBadge tone={t.progress.status === 'MASTERED' ? 'mint' : 'neutral'}>
-                    {t.progress.status.replace('_', ' ')}
-                  </ClayBadge>
                   <ChevronRight size={18} color="var(--text-secondary)" />
                 </div>
               </div>

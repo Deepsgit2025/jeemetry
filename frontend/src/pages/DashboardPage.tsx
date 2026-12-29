@@ -1,32 +1,58 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowRight,
-  Bell,
+  Award,
   BookOpen,
+  Check,
   CheckCircle2,
   Circle,
-  Clock,
+  Compass,
   Flame,
   ListTodo,
-  Plus,
   Target,
+  X,
 } from 'lucide-react';
 import { apiFetch } from '../api/client';
-import { ClayBadge } from '../components/ui/ClayBadge';
+import { ClayBadge, type BadgeTone } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
 import { ClayCard } from '../components/ui/ClayCard';
-import { AnimatedNumber } from '../components/ui/MotionPrimitives';
-import { ProgressRing } from '../components/ui/ProgressRing';
+import { SponsoredAdCard } from '../components/ui/SponsoredAdCard';
 import { useAuth } from '../context/AuthContext';
 import type { AnalyticsOverview, CustomTask, Goal, RewardGrant, Subject } from '../types';
 
-const MOTIVATIONAL_LINES = [
-  'Small progress every day adds up.',
-  'Your preparation is moving forward.',
-  'Calm, steady focus beats last-minute rushing.',
-  'Master one concept deeply before moving on.',
-];
+interface EvaluationSummary {
+  classification: string;
+  hasSufficientData: boolean;
+  verifiedSyllabusPct: number;
+  verifiedMastered: number;
+  totalTopics: number;
+  totalAttempted: number;
+  overallAccuracyPct: number | null;
+  activeDays14: number;
+  latestMockScore: number | null;
+  latestMockMax: number;
+  discrepancies: string[];
+  weakChapters: Array<{ chapterId: string; chapterName: string; subjectName: string; reason: string }>;
+  recommendations: Array<{
+    key: string;
+    title: string;
+    subject: string;
+    priority: 'HIGH' | 'MEDIUM' | 'LOW';
+    why: string;
+    actionLabel: string;
+    targetRoute: string;
+  }>;
+  nextBestAction: {
+    key: string;
+    title: string;
+    subject: string;
+    why: string;
+    actionLabel: string;
+    targetRoute: string;
+  } | null;
+}
 
 function getTimeGreeting(): string {
   const hr = new Date().getHours();
@@ -35,39 +61,45 @@ function getTimeGreeting(): string {
   return 'Good evening';
 }
 
+function formatExamTrack(track?: string): string {
+  if (track === 'JEE_MAIN') return 'JEE Main';
+  if (track === 'JEE_ADVANCED') return 'JEE Advanced';
+  return 'JEE Main & Advanced';
+}
+
+function getClassificationTone(level?: string): BadgeTone {
+  if (level === 'Exam-ready') return 'mint';
+  if (level === 'Advanced') return 'advanced';
+  if (level === 'Intermediate') return 'intermediate';
+  return 'beginner';
+}
+
 export function DashboardPage() {
   const { profile, showReward } = useAuth();
   const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null);
+  const [evaluation, setEvaluation] = useState<EvaluationSummary | null>(null);
+  const [motivation, setMotivation] = useState<{ milestones: string[] } | null>(null);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [tasks, setTasks] = useState<CustomTask[]>([]);
-  const [todayFocusSec, setTodayFocusSec] = useState(0);
-  const [pendingDoubtsCount, setPendingDoubtsCount] = useState(0);
-  const [nextExam, setNextExam] = useState<{ title: string; event_date: string; is_verified: number } | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     try {
-      const [aRes, gRes, sRes, fRes, tRes, dRes, cRes] = await Promise.all([
+      const [aRes, eRes, mRes, gRes, sRes, tRes] = await Promise.all([
         apiFetch<AnalyticsOverview>('/analytics/overview'),
+        apiFetch<EvaluationSummary>('/intelligence/evaluation').catch(() => null),
+        apiFetch<{ milestones: string[] }>('/planner/motivation').catch(() => null),
         apiFetch<{ goals: Goal[] }>('/goals'),
         apiFetch<{ subjects: Subject[] }>('/syllabus'),
-        apiFetch<{ todaySeconds: number }>('/focus/summary'),
         apiFetch<{ tasks: CustomTask[] }>('/tasks'),
-        apiFetch<{ doubts: Array<{ status: string }> }>('/workspace/doubts').catch(() => ({ doubts: [] })),
-        apiFetch<{ events: Array<{ title: string; event_date: string; is_verified: number }> }>('/workspace/calendar').catch(() => ({ events: [] })),
       ]);
       setAnalytics(aRes);
-      setGoals(gRes.goals);
-      setSubjects(sRes.subjects);
-      setTodayFocusSec(fRes.todaySeconds);
-      setTasks(tRes.tasks);
-      setPendingDoubtsCount((dRes.doubts ?? []).filter((d) => d.status !== 'RESOLVED').length);
-      const todayIso = new Date().toISOString().slice(0, 10);
-      const upcoming = (cRes.events ?? [])
-        .filter((e) => e.event_date >= todayIso)
-        .sort((a, b) => a.event_date.localeCompare(b.event_date));
-      setNextExam(upcoming[0] ?? null);
+      setEvaluation(eRes);
+      setMotivation(mRes);
+      setGoals(gRes.goals ?? []);
+      setSubjects(sRes.subjects ?? []);
+      setTasks(tRes.tasks ?? []);
     } finally {
       setLoading(false);
     }
@@ -87,396 +119,420 @@ export function DashboardPage() {
     await load();
   };
 
+  const handleRecAction = async (key: string, action: 'DISMISS' | 'COMPLETE') => {
+    await apiFetch(`/intelligence/recommendations/${key}/action`, {
+      method: 'POST',
+      body: JSON.stringify({ action }),
+    });
+    await load();
+  };
+
   if (loading) {
     return (
-      <div style={{ padding: '48px 0', color: 'var(--text-secondary)', fontSize: 14 }}>
-        Preparing your study notebook...
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="clay-card" style={{ height: 100 }} />
+        <div className="clay-card" style={{ height: 160 }} />
       </div>
     );
   }
 
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const todayTasks = tasks.filter((t) => t.dueDate === todayStr || t.status !== 'COMPLETED').slice(0, 5);
-  const todayCompletedCount = tasks.filter(
-    (t) => t.status === 'COMPLETED' && (t.completedAt?.startsWith(todayStr) || t.dueDate === todayStr),
-  ).length;
-  const todayTotalCount = Math.max(todayTasks.length, todayCompletedCount);
-
   const allTopics = subjects.flatMap((s) => s.chapters.flatMap((c) => c.topics));
   const topicsCompleted = allTopics.filter((t) => t.progress.status === 'MASTERED').length;
+  const topicsRemaining = Math.max(0, allTopics.length - topicsCompleted);
+  const overallSyllabusPct =
+    allTopics.length > 0 ? Math.round((topicsCompleted / allTopics.length) * 100) : 0;
 
-  const totalFocusHours = ((analytics?.totals.totalFocusSeconds ?? 0) / 3600).toFixed(1);
-  const todayFocusMins = Math.round(todayFocusSec / 60);
-  const dailyGoalMins = Math.round((profile?.dailyHours ?? 6) * 60);
-  const dailyProgressPct = Math.min(100, Math.round((todayFocusMins / Math.max(1, dailyGoalMins)) * 100));
-
-  const weeklyTrend = analytics?.dailyTrend ?? [];
-  const avgDailyMins =
-    weeklyTrend.length > 0
-      ? Math.round(weeklyTrend.reduce((a, b) => a + b.focusMinutes, 0) / weeklyTrend.length)
-      : 0;
-  const maxWeekMins = Math.max(60, ...weeklyTrend.map((d) => d.focusMinutes));
-
-  const upcomingGoals = goals.filter((g) => g.status === 'ACTIVE').slice(0, 4);
-  const quote = MOTIVATIONAL_LINES[new Date().getDate() % MOTIVATIONAL_LINES.length];
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayTasks = tasks.filter((t) => t.dueDate === todayStr || t.status !== 'COMPLETED').slice(0, 5);
+  const activeGoals = goals.filter((g) => g.status === 'ACTIVE').slice(0, 4);
+  const firstName = (profile?.fullName || 'Student').split(' ')[0];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      {/* Top Greeting */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 14 }}>
-        <div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--accent-sage)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            {profile?.examTrack === 'JEE_MAIN' ? 'JEE Main' : 'JEE Main + Advanced'} &middot; Target {profile?.targetYear ?? 2027} &middot; {profile?.prepLevel ?? 'Intermediate'}
-          </div>
-          <h1 style={{ fontSize: 28, fontWeight: 700, marginTop: 4 }}>
-            {getTimeGreeting()}, {profile?.fullName?.split(' ')[0] ?? 'Aspirant'}.
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
-            {quote}
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link to="/notifications" style={{ textDecoration: 'none' }}>
-            <ClayButton variant="ghost" aria-label="Notifications" style={{ padding: '10px 12px' }}>
-              <Bell size={16} strokeWidth={1.75} />
-            </ClayButton>
-          </Link>
-          <Link to="/tasks" style={{ textDecoration: 'none' }}>
-            <ClayButton variant="ghost">
-              <Plus size={16} strokeWidth={1.8} /> Add Task
-            </ClayButton>
-          </Link>
-          <Link to="/focus" style={{ textDecoration: 'none' }}>
-            <ClayButton variant="primary">
-              <Clock size={16} strokeWidth={1.8} /> Start Study Session
-            </ClayButton>
-          </Link>
-          <Link
-            to="/profile"
-            aria-label="Profile"
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              background: 'var(--bg-secondary-card)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: 14,
-              textDecoration: 'none',
-            }}
-          >
-            {(profile?.fullName?.[0] ?? 'A').toUpperCase()}
-          </Link>
-        </div>
-      </div>
-
-      {/* Today's Overview: 4 Compact Statistic Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
-        <ClayCard padding="18px">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Completed Tasks</span>
-            <ListTodo size={17} color="var(--accent-sage)" strokeWidth={1.75} />
-          </div>
-          <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
-            {todayCompletedCount}
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-            {todayTotalCount > 0 ? `${todayCompletedCount} of ${todayTotalCount} planned` : 'No tasks scheduled yet'}
-          </div>
-        </ClayCard>
-
-        <ClayCard padding="18px" spotlight interactive>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Total Study Time</span>
-            <Clock size={17} color="var(--accent-sage)" strokeWidth={1.75} />
-          </div>
-          <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
-            <AnimatedNumber value={Number(totalFocusHours)} decimals={1} suffix="h" />
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--accent-mint)', marginTop: 4, fontWeight: 500 }}>
-            {todayFocusMins} min logged today
-          </div>
-        </ClayCard>
-
-        <ClayCard padding="18px" spotlight interactive>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Topics Completed</span>
-            <BookOpen size={17} color="var(--accent-sage)" strokeWidth={1.75} />
-          </div>
-          <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
-            <AnimatedNumber value={topicsCompleted} />
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-            of {allTopics.length} syllabus topics
-          </div>
-        </ClayCard>
-
-        <ClayCard padding="18px" spotlight interactive>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Study Streak</span>
-            <Flame size={17} color="var(--accent-gold)" strokeWidth={1.75} />
-          </div>
-          <div className="mono" style={{ fontSize: 30, fontWeight: 700, marginTop: 8, color: 'var(--text-primary)' }}>
-            <AnimatedNumber value={profile?.streakDays ?? 0} suffix="d" />
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--accent-gold)', marginTop: 4, fontWeight: 500 }}>
-            {profile?.xp ?? 0} XP earned
-          </div>
-        </ClayCard>
-      </div>
-
-      {/* Pending Doubts & Exam Countdown Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-        <Link to="/doubts" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <ClayCard padding="14px 18px" interactive style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Pending Doubts</div>
-              <div className="mono" style={{ fontSize: 20, fontWeight: 700, marginTop: 2 }}>
-                {pendingDoubtsCount} unresolved
-              </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {/* Greeting & Preparation Level */}
+      <ClayCard>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <h1 style={{ fontSize: 24, fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+                {getTimeGreeting()}, {firstName}
+              </h1>
+              <ClayBadge tone={getClassificationTone(evaluation?.classification)}>
+                {evaluation?.classification ?? 'Beginner'}
+              </ClayBadge>
             </div>
-            <span style={{ fontSize: 12, color: 'var(--accent-primary)', fontWeight: 600 }}>Open Doubts &rarr;</span>
-          </ClayCard>
-        </Link>
-
-        <Link to="/calendar" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <ClayCard padding="14px 18px" interactive style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Next Exam / Milestone</div>
-              <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
-                {nextExam
-                  ? `${nextExam.title} · ${Math.max(0, Math.ceil((new Date(`${nextExam.event_date}T00:00:00`).getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000))}d left`
-                  : 'Set your JEE exam date'}
-              </div>
-            </div>
-            <span style={{ fontSize: 12, color: 'var(--accent-primary)', fontWeight: 600 }}>Calendar &rarr;</span>
-          </ClayCard>
-        </Link>
-
-        <Link to="/intelligence" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <ClayCard padding="14px 18px" interactive style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Preparation Intelligence</div>
-              <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
-                Readiness, Planner &amp; Revisions
-              </div>
-            </div>
-            <span style={{ fontSize: 12, color: 'var(--accent-primary)', fontWeight: 600 }}>Open &rarr;</span>
-          </ClayCard>
-        </Link>
-      </div>
-
-      {/* Daily Progress + Weekly Study Activity */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
-        <ClayCard padding="22px">
-          <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>Daily Progress</h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
-            <ProgressRing
-              value={dailyProgressPct}
-              size={112}
-              strokeWidth={10}
-              color="var(--accent-sage)"
-              sublabel="of goal"
-            />
-            <div style={{ flex: 1, minWidth: 180, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div className="clay-inset" style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Study Time</span>
-                <span className="mono" style={{ fontWeight: 600 }}>{todayFocusMins}m / {dailyGoalMins}m</span>
-              </div>
-              <div className="clay-inset" style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Tasks Done</span>
-                <span className="mono" style={{ fontWeight: 600 }}>{todayCompletedCount} / {todayTotalCount}</span>
-              </div>
-              <div className="clay-inset" style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                <span style={{ color: 'var(--text-secondary)' }}>Health Score</span>
-                <span className="mono" style={{ fontWeight: 600, color: 'var(--accent-sage)' }}>
-                  {analytics?.healthScore.score ?? 0}/100
-                </span>
-              </div>
-            </div>
+            <p style={{ fontSize: 13, color: '#B3B3B3', marginTop: 6, marginBottom: 0 }}>
+              {formatExamTrack(profile?.examTrack)} • Target {profile?.targetYear ?? 2027} •{' '}
+              {profile?.dailyHours ?? 6}h/day available
+            </p>
           </div>
-        </ClayCard>
-
-        <ClayCard padding="22px">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <div>
-              <h2 style={{ fontSize: 18, fontWeight: 600 }}>Weekly Study Activity</h2>
-              <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
-                Avg {avgDailyMins} min/day over the last 7 days
-              </p>
-            </div>
-            <ClayBadge tone="sage">Minutes</ClayBadge>
-          </div>
-          <div
-            className="clay-inset"
-            style={{
-              padding: '18px 14px 10px',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(7, 1fr)',
-              gap: 10,
-              alignItems: 'end',
-              height: 168,
-            }}
-          >
-            {weeklyTrend.map((d) => {
-              const pct = Math.max(6, Math.round((d.focusMinutes / maxWeekMins) * 100));
-              const dayName = new Date(`${d.date}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
-              const isToday = d.date === todayStr;
-              return (
-                <div
-                  key={d.date}
-                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, height: '100%', justifyContent: 'flex-end' }}
-                >
-                  <span className="mono" style={{ fontSize: 10, color: 'var(--text-secondary)' }}>
-                    {d.focusMinutes}m
-                  </span>
-                  <div
-                    style={{
-                      width: '100%',
-                      maxWidth: 28,
-                      height: `${pct}%`,
-                      borderRadius: 6,
-                      background: isToday ? 'var(--accent-gold)' : d.focusMinutes > 0 ? 'var(--accent-sage)' : 'var(--border-soft)',
-                      transition: 'height 300ms ease',
-                    }}
-                  />
-                  <span style={{ fontSize: 11, color: isToday ? 'var(--accent-gold)' : 'var(--text-secondary)', fontWeight: isToday ? 700 : 500 }}>
-                    {dayName}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </ClayCard>
-      </div>
-
-      {/* Today's Tasks + Subject Progress + Upcoming Goals */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 16 }}>
-        <ClayCard padding="20px">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 17, fontWeight: 600 }}>Today&apos;s Tasks</h2>
-            <Link to="/tasks" style={{ fontSize: 13, color: 'var(--accent-sage)', fontWeight: 600, textDecoration: 'none' }}>
-              All tasks &rarr;
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link to="/progress" style={{ textDecoration: 'none' }}>
+              <ClayButton variant="secondary">View Full Evaluation</ClayButton>
+            </Link>
+            <Link to="/pyq" style={{ textDecoration: 'none' }}>
+              <ClayButton>
+                Practise PYQs <ArrowRight size={15} />
+              </ClayButton>
             </Link>
           </div>
-          {todayTasks.length === 0 ? (
-            <div className="clay-inset" style={{ padding: 20, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>
-              Nothing planned yet. Create your first study task.
+        </div>
+      </ClayCard>
+
+      {/* MOST IMPORTANT: Your Next Best Action */}
+      {evaluation?.nextBestAction && (
+        <ClayCard style={{ borderColor: '#333333', background: '#111111' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
+            <div style={{ flex: '1 1 320px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                <Compass size={16} color="#FFFFFF" />
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#FFFFFF' }}>
+                  Your Next Best Action
+                </span>
+              </div>
+              <h2 style={{ fontSize: 18, fontWeight: 700, color: '#FFFFFF', margin: 0 }}>
+                {evaluation.nextBestAction.title}
+              </h2>
+              <p style={{ fontSize: 13, color: '#B3B3B3', marginTop: 6, marginBottom: 0, lineHeight: 1.5 }}>
+                {evaluation.nextBestAction.why}
+              </p>
+            </div>
+            <Link to={evaluation.nextBestAction.targetRoute} style={{ textDecoration: 'none' }}>
+              <ClayButton>
+                {evaluation.nextBestAction.actionLabel} <ArrowRight size={15} />
+              </ClayButton>
+            </Link>
+          </div>
+        </ClayCard>
+      )}
+
+      {/* Confidence vs Accuracy Discrepancy Warning */}
+      {evaluation?.discrepancies && evaluation.discrepancies.length > 0 && (
+        <div
+          style={{
+            padding: '12px 16px',
+            borderRadius: 10,
+            background: 'rgba(216, 174, 112, 0.1)',
+            border: '1px solid rgba(216, 174, 112, 0.3)',
+            color: '#D8AE70',
+            fontSize: 13,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+          <span>{evaluation.discrepancies[0]}</span>
+        </div>
+      )}
+
+      {/* Key Indicators */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
+        <ClayCard padding="18px">
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#B3B3B3' }}>Verified Syllabus</div>
+          <div className="mono" style={{ fontSize: 24, fontWeight: 700, color: '#FFFFFF', marginTop: 6 }}>
+            {overallSyllabusPct}%
+          </div>
+          <div style={{ fontSize: 12, color: '#888888', marginTop: 4 }}>
+            {topicsCompleted}/{allTopics.length} topics (2+ PYQs)
+          </div>
+        </ClayCard>
+        <ClayCard padding="18px">
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#B3B3B3' }}>PYQ Accuracy</div>
+          <div className="mono" style={{ fontSize: 24, fontWeight: 700, color: '#77B69A', marginTop: 6 }}>
+            {evaluation?.overallAccuracyPct === null || evaluation?.overallAccuracyPct === undefined
+              ? 'N/A'
+              : `${evaluation.overallAccuracyPct}%`}
+          </div>
+          <div style={{ fontSize: 12, color: '#888888', marginTop: 4 }}>
+            {evaluation?.totalAttempted ?? 0} attempts logged
+          </div>
+        </ClayCard>
+        <ClayCard padding="18px">
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#B3B3B3' }}>Latest Mock Score</div>
+          <div className="mono" style={{ fontSize: 24, fontWeight: 700, color: '#FFFFFF', marginTop: 6 }}>
+            {evaluation?.latestMockScore === null || evaluation?.latestMockScore === undefined
+              ? 'Unavailable'
+              : `${evaluation.latestMockScore}/${evaluation.latestMockMax}`}
+          </div>
+          <div style={{ fontSize: 12, color: '#888888', marginTop: 4 }}>
+            <Link to="/test-reviews" style={{ color: '#FFFFFF', textDecoration: 'none', fontWeight: 600 }}>Log mock test</Link>
+          </div>
+        </ClayCard>
+        <ClayCard padding="18px">
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#B3B3B3' }}>Study Consistency</div>
+          <div className="mono" style={{ fontSize: 24, fontWeight: 700, color: '#D8AE70', marginTop: 6 }}>
+            {evaluation?.activeDays14 ?? 0}/14d
+          </div>
+          <div style={{ fontSize: 12, color: '#888888', marginTop: 4 }}>
+            Streak: {profile?.streakDays ?? 0} days
+          </div>
+        </ClayCard>
+      </div>
+
+      {/* Subject-wise Progress */}
+      <ClayCard>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
+          <div>
+            <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Subject-wise Progress</h2>
+            <p style={{ fontSize: 12, color: '#888888', margin: '2px 0 0' }}>
+              {topicsCompleted} mastered • {topicsRemaining} remaining across {subjects.reduce((acc, s) => acc + s.chapters.length, 0)} chapters
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+            <Link to="/chapters" style={{ fontSize: 13, fontWeight: 600, color: '#FFFFFF', textDecoration: 'none' }}>
+              Chapter Library
+            </Link>
+            <Link to="/subjects" style={{ fontSize: 13, fontWeight: 600, color: '#B3B3B3', textDecoration: 'none' }}>
+              Syllabus
+            </Link>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+          {subjects.map((sub) => (
+            <Link
+              key={sub.id}
+              to={`/chapters?subject=${sub.id}`}
+              style={{
+                textDecoration: 'none',
+                background: '#0A0A0A',
+                border: '1px solid #262626',
+                borderRadius: 10,
+                padding: 14,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: '#FFFFFF' }}>{sub.name}</span>
+                  <ClayBadge tone="neutral">{sub.chapters.length} chapters</ClayBadge>
+                </div>
+                <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: '#FFFFFF' }}>
+                  {sub.completionPct}%
+                </span>
+              </div>
+              <div style={{ height: 6, borderRadius: 999, background: '#1A1A1A', overflow: 'hidden' }}>
+                <div style={{ width: `${sub.completionPct}%`, height: '100%', background: '#FFFFFF' }} />
+              </div>
+              <span style={{ fontSize: 12, color: '#888888' }}>
+                {sub.masteredTopics}/{sub.totalTopics} topics verified
+              </span>
+            </Link>
+          ))}
+        </div>
+      </ClayCard>
+
+      {/* Sponsored Placement: middle on mobile, bottom on desktop */}
+      <SponsoredAdCard placement="DASHBOARD_CARD" className="dashboard-ad-slot" />
+
+      {/* Rule-Based Recommendations & Today's Study Priorities */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+        <ClayCard>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+            <BookOpen size={17} color="#FFFFFF" />
+            <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Study Recommendations</h2>
+          </div>
+
+          {!evaluation?.recommendations?.length ? (
+            <div style={{ fontSize: 13, color: '#B3B3B3' }}>
+              Solve a few PYQs or update your chapter assessments to generate targeted recommendations.
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {todayTasks.map((t) => (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {evaluation.recommendations.map((rec) => (
                 <div
-                  key={t.id}
-                  className="clay-inset"
+                  key={rec.key}
                   style={{
-                    padding: '10px 12px',
+                    padding: 12,
+                    borderRadius: 10,
+                    background: '#0A0A0A',
+                    border: '1px solid #262626',
                     display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    opacity: t.status === 'COMPLETED' ? 0.65 : 1,
-                    transition: 'opacity 180ms ease',
+                    flexDirection: 'column',
+                    gap: 8,
                   }}
                 >
-                  <button
-                    type="button"
-                    onClick={() => void toggleTask(t)}
-                    aria-label="Toggle task completion"
-                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
-                  >
-                    {t.status === 'COMPLETED' ? (
-                      <CheckCircle2 size={19} color="var(--accent-mint)" />
-                    ) : (
-                      <Circle size={19} color="var(--text-secondary)" />
-                    )}
-                  </button>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontSize: 14,
-                        fontWeight: 500,
-                        textDecoration: t.status === 'COMPLETED' ? 'line-through' : 'none',
-                      }}
-                    >
-                      {t.title}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
-                      {t.jeeTopicName ? `${t.jeeSubjectName} · ${t.jeeTopicName}` : t.subjectLabel} &middot; {t.estimatedMinutes}m
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: '#FFFFFF' }}>{rec.title}</span>
+                    <ClayBadge tone={rec.priority === 'HIGH' ? 'coral' : 'neutral'}>{rec.priority}</ClayBadge>
+                  </div>
+                  <p style={{ fontSize: 12, color: '#B3B3B3', margin: 0, lineHeight: 1.45 }}>{rec.why}</p>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                    <Link to={rec.targetRoute} style={{ fontSize: 12, fontWeight: 600, color: '#FFFFFF', textDecoration: 'none' }}>
+                      {rec.actionLabel} →
+                    </Link>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button
+                        type="button"
+                        title="Mark complete"
+                        onClick={() => void handleRecAction(rec.key, 'COMPLETE')}
+                        style={{ background: 'none', border: 'none', color: '#77B69A', cursor: 'pointer', padding: 4 }}
+                      >
+                        <Check size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        title="Dismiss"
+                        onClick={() => void handleRecAction(rec.key, 'DISMISS')}
+                        style={{ background: 'none', border: 'none', color: '#7A7A7A', cursor: 'pointer', padding: 4 }}
+                      >
+                        <X size={15} />
+                      </button>
                     </div>
                   </div>
-                  <ClayBadge tone={t.priority === 'URGENT' ? 'coral' : t.priority === 'HIGH' ? 'terracotta' : 'neutral'}>
-                    {t.priority}
-                  </ClayBadge>
                 </div>
               ))}
             </div>
           )}
         </ClayCard>
 
-        <ClayCard padding="20px">
+        <ClayCard>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 17, fontWeight: 600 }}>Subject Mastery</h2>
-            <Link to="/syllabus" style={{ fontSize: 13, color: 'var(--accent-sage)', fontWeight: 600, textDecoration: 'none' }}>
-              Subjects &rarr;
-            </Link>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {(analytics?.subjects ?? []).map((sub) => {
-              const color =
-                sub.code === 'PHY' ? 'var(--accent-sage)' : sub.code === 'CHE' ? 'var(--accent-soft-sage)' : 'var(--accent-gold)';
-              return (
-                <div key={sub.id}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
-                    <span style={{ fontWeight: 600 }}>{sub.name}</span>
-                    <span className="mono" style={{ color: 'var(--text-secondary)' }}>
-                      {sub.completionPct}% ({sub.masteredTopics}/{sub.totalTopics})
-                    </span>
-                  </div>
-                  <div className="clay-progress-track">
-                    <div className="clay-progress-fill" style={{ width: `${sub.completionPct}%`, background: color }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </ClayCard>
-
-        <ClayCard padding="20px">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <Target size={17} color="var(--accent-sage)" strokeWidth={1.75} />
-              <h2 style={{ fontSize: 17, fontWeight: 600 }}>Upcoming Goals</h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <ListTodo size={17} color="#FFFFFF" />
+              <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Today&apos;s Study Priorities</h2>
             </div>
-            <Link to="/goals" style={{ fontSize: 13, color: 'var(--accent-sage)', fontWeight: 600, textDecoration: 'none' }}>
-              Plan <ArrowRight size={13} style={{ verticalAlign: 'middle' }} />
+            <Link to="/study-plan" style={{ fontSize: 12, fontWeight: 600, color: '#FFFFFF', textDecoration: 'none' }}>
+              Manage Plan
             </Link>
           </div>
-          {upcomingGoals.length === 0 ? (
-            <div className="clay-inset" style={{ padding: 20, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>
-              No active goals yet. Set a weekly study target to stay organized.
+
+          {todayTasks.length === 0 ? (
+            <div style={{ fontSize: 13, color: '#B3B3B3' }}>
+              No tasks scheduled yet. Add tasks in Study Plan.
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {upcomingGoals.map((g) => {
-                const pct = Math.min(100, Math.round((g.currentValue / g.targetValue) * 100));
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {todayTasks.map((t) => {
+                const done = t.status === 'COMPLETED';
                 return (
-                  <div key={g.id} className="clay-inset" style={{ padding: '10px 12px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                      <span style={{ fontWeight: 600 }}>{g.title}</span>
-                      <span className="mono" style={{ color: 'var(--accent-sage)' }}>
-                        {g.currentValue}/{g.targetValue}
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => void toggleTask(t)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      border: '1px solid #262626',
+                      background: '#0A0A0A',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      {done ? <CheckCircle2 size={16} color="#77B69A" /> : <Circle size={16} color="#7A7A7A" />}
+                      <span style={{ fontSize: 13, fontWeight: 600, color: done ? '#77B69A' : '#FFFFFF', textDecoration: done ? 'line-through' : 'none' }}>
+                        {t.title}
                       </span>
                     </div>
-                    <div className="clay-progress-track" style={{ height: 6, marginTop: 8 }}>
-                      <div className="clay-progress-fill" style={{ width: `${pct}%`, background: 'var(--accent-sage)' }} />
-                    </div>
-                  </div>
+                    <span className="mono" style={{ fontSize: 12, color: '#7A7A7A' }}>{t.estimatedMinutes}m</span>
+                  </button>
                 );
               })}
+            </div>
+          )}
+        </ClayCard>
+      </div>
+
+      {/* Weak Chapters, Active Goals & Achievements */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 16 }}>
+        <ClayCard>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <AlertTriangle size={17} color="#D8AE70" />
+              <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Weak Chapters</h2>
+            </div>
+            <Link to="/chapters" style={{ fontSize: 12, fontWeight: 600, color: '#FFFFFF', textDecoration: 'none' }}>
+              All Chapters
+            </Link>
+          </div>
+          {!evaluation?.weakChapters?.length ? (
+            <div style={{ fontSize: 13, color: '#B3B3B3', lineHeight: 1.5 }}>
+              No weak chapters flagged yet. Solve PYQs or rate chapter confidence to spot revision priorities.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {evaluation.weakChapters.slice(0, 4).map((w) => (
+                <Link
+                  key={w.chapterId}
+                  to={`/syllabus/chapter/${w.chapterId}`}
+                  style={{
+                    textDecoration: 'none',
+                    padding: 10,
+                    borderRadius: 8,
+                    background: '#0A0A0A',
+                    border: '1px solid #262626',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#FFFFFF' }}>{w.chapterName}</span>
+                    <ClayBadge tone="terracotta">Needs revision</ClayBadge>
+                  </div>
+                  <span style={{ fontSize: 12, color: '#B3B3B3' }}>{w.reason}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </ClayCard>
+
+        <ClayCard>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Target size={17} color="#FFFFFF" />
+              <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Active Goals</h2>
+            </div>
+            <Link to="/goals" style={{ fontSize: 12, fontWeight: 600, color: '#FFFFFF', textDecoration: 'none' }}>
+              All Goals
+            </Link>
+          </div>
+          {activeGoals.length === 0 ? (
+            <div style={{ fontSize: 13, color: '#B3B3B3' }}>No active goals set.</div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {activeGoals.map((g) => (
+                <div key={g.id} style={{ padding: 10, borderRadius: 8, background: '#0A0A0A', border: '1px solid #262626', display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                  <span style={{ fontWeight: 600 }}>{g.title}</span>
+                  <span style={{ color: '#7A7A7A' }}>Due {g.dueDate}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </ClayCard>
+
+        <ClayCard>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <Award size={17} color="#D8AE70" />
+            <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Achievements &amp; Health</h2>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div style={{ padding: 12, borderRadius: 8, background: '#0A0A0A', border: '1px solid #262626' }}>
+              <div style={{ fontSize: 11, color: '#B3B3B3', display: 'flex', alignItems: 'center', gap: 5 }}>
+                <Flame size={13} color="#D8AE70" /> Streak
+              </div>
+              <div className="mono" style={{ fontSize: 18, fontWeight: 700, marginTop: 4 }}>{profile?.streakDays ?? 0} days</div>
+            </div>
+            <div style={{ padding: 12, borderRadius: 8, background: '#0A0A0A', border: '1px solid #262626' }}>
+              <div style={{ fontSize: 11, color: '#B3B3B3' }}>Health Score</div>
+              <div className="mono" style={{ fontSize: 18, fontWeight: 700, marginTop: 4 }}>{analytics?.healthScore.score ?? 0}/100</div>
+            </div>
+          </div>
+          {motivation?.milestones && motivation.milestones.length > 0 && (
+            <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {motivation.milestones.slice(0, 3).map((m) => (
+                <div key={m} style={{ fontSize: 12, color: '#77B69A', background: 'rgba(119,182,154,0.08)', padding: '6px 10px', borderRadius: 6 }}>
+                  {m}
+                </div>
+              ))}
             </div>
           )}
         </ClayCard>

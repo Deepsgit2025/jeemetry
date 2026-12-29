@@ -1,6 +1,6 @@
 import { useRef, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 
-type Variant = 'primary' | 'gold' | 'mint' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'gold' | 'mint' | 'ghost' | 'coral';
 
 interface ClayButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;

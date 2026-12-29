@@ -51,28 +51,28 @@ export function PrivacyPolicyPage() {
 
             <section>
               <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
-                3. Secure Payments &amp; UPI Verification
+                3. Free Access &amp; Sponsored Cards
               </h2>
               <p>
-                Pro license purchases (₹{BRAND.priceInr}) are processed over HTTPS/TLS via Razorpay or verified Direct UPI ({`9644570828@fam`}). We never collect or store bank passwords, UPI PINs, or credit/debit card numbers. For Direct UPI transfers, we store only your submitted UTR reference number and optional payer UPI ID solely to verify and activate your account entitlement.
+                {BRAND.appName} is currently completely free for all students. Sponsored cards displayed on dedicated areas of the platform are clearly labelled &ldquo;Sponsored&rdquo; and never receive access to your personal study logs, email address, or performance records.
               </p>
             </section>
 
             <section>
               <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
-                4. Device Security &amp; Data Control
+                4. Account Security &amp; Data Control
               </h2>
               <p>
-                Active sessions and registered devices (up to {BRAND.maxDevicesPerAccount} concurrent devices) can be viewed and revoked anytime from Settings &amp; License. You can export your personal study data as JSON from your Profile page or request account deletion at {BRAND.supportEmail}.
+                Active sessions and two-factor authentication (2FA) can be managed anytime from your Profile page. You can also permanently delete your account and associated personal data directly from Profile, or contact {BRAND.supportEmail}.
               </p>
             </section>
 
             <section>
               <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
-                5. Refund &amp; Cancellation Policy
+                5. Terms of Use
               </h2>
               <p>
-                Because Pro is a one-time ₹{BRAND.priceInr} digital unlock, duplicate or failed-activation payments are refunded within 5–7 business days upon verification of your UTR / payment ID via {BRAND.supportEmail}.
+                {BRAND.appName} is an educational preparation tool. Students are responsible for maintaining the confidentiality of their login credentials and using the platform for personal academic study.
               </p>
             </section>
           </div>

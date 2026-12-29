@@ -1,0 +1,58 @@
+[
+  {
+    "id": "vo_1",
+    "file": "vo_1_sync.mp3",
+    "start_sec": 0.15,
+    "end_sec": 3.56,
+    "dur_sec": 3.41
+  },
+  {
+    "id": "vo_2",
+    "file": "vo_2_sync.mp3",
+    "start_sec": 4.45,
+    "end_sec": 10.11,
+    "dur_sec": 5.66
+  },
+  {
+    "id": "vo_3",
+    "file": "vo_3_sync.mp3",
+    "start_sec": 11.35,
+    "end_sec": 15.79,
+    "dur_sec": 4.44
+  },
+  {
+    "id": "vo_4",
+    "file": "vo_4_sync.mp3",
+    "start_sec": 18.2,
+    "end_sec": 25.21,
+    "dur_sec": 7.01
+  },
+  {
+    "id": "vo_5",
+    "file": "vo_5_sync.mp3",
+    "start_sec": 26.25,
+    "end_sec": 30.64,
+    "dur_sec": 4.39
+  },
+  {
+    "id": "vo_6",
+    "file": "vo_6_sync.mp3",
+    "start_sec": 33.25,
+    "end_sec": 37.98,
+    "dur_sec": 4.73
+  },
+  {
+    "id": "vo_7",
+    "file": "vo_7_sync.mp3",
+    "start_sec": 40.25,
+    "end_sec": 43.9,
+    "dur_sec": 3.65
+  },
+  {
+    "id": "vo_8",
+    "file": "vo_8_sync.mp3",
+    "start_sec": 46.15,
+    "end_sec": 49.94,
+    "dur_sec": 3.79
+  }
+]

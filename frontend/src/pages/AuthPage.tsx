@@ -1,102 +1,30 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/react';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayButton } from '../components/ui/ClayButton';
-import { ClayCard } from '../components/ui/ClayCard';
-import { BRAND } from '../config/brand';
+import { JeemetryLogo } from '../components/ui/JeemetryLogo';
 import { CLERK_PUBLISHABLE_KEY } from '../config/clerk';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 
 type Mode = 'LOGIN' | 'REGISTER' | 'FORGOT' | 'RESET';
 
-declare global {
-  interface Window {
-    google?: {
-      accounts?: {
-        id?: {
-          initialize: (opts: {
-            client_id: string;
-            callback: (resp: { credential?: string }) => void;
-          }) => void;
-          renderButton: (el: HTMLElement, opts: Record<string, unknown>) => void;
-        };
-      };
-    };
-  }
-}
-
-export function AuthPage() {
-  const clerkKey = CLERK_PUBLISHABLE_KEY;
-  const { theme } = useTheme();
-  const { login, register, googleLogin } = useAuth();
-  const [mode, setMode] = useState<Mode>('LOGIN');
+export function AuthPage({ initialMode = 'LOGIN' }: { initialMode?: Mode }) {
+  const { login, register } = useAuth();
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [totpCode, setTotpCode] = useState('');
+  const [needsTotp, setNeedsTotp] = useState(false);
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const [clerkTimedOut, setClerkTimedOut] = useState(false);
-
-  const [googleClientId, setGoogleClientId] = useState<string>(
-    import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
-  );
-  const googleBtnRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (googleClientId) return;
-    apiFetch<{ googleClientId?: string | null }>('/config')
-      .then((cfg) => {
-        if (cfg.googleClientId) setGoogleClientId(cfg.googleClientId);
-      })
-      .catch(() => {
-        // Static mode or config unavailable
-      });
-  }, [googleClientId]);
-
-  useEffect(() => {
-    if (!googleClientId || !googleBtnRef.current) return;
-
-    const initGis = () => {
-      const gis = window.google?.accounts?.id;
-      if (!gis || !googleBtnRef.current) return;
-      gis.initialize({
-        client_id: googleClientId,
-        callback: (resp) => {
-          if (!resp.credential) return;
-          setError('');
-          setBusy(true);
-          void googleLogin(resp.credential)
-            .catch((err) => setError(err instanceof Error ? err.message : 'Google Sign-In failed'))
-            .finally(() => setBusy(false));
-        },
-      });
-      googleBtnRef.current.innerHTML = '';
-      gis.renderButton(googleBtnRef.current, {
-        theme: 'filled_black',
-        size: 'large',
-        shape: 'pill',
-        width: Math.min(320, Math.max(240, window.innerWidth - 64)),
-      });
-    };
-
-    if (window.google?.accounts?.id) {
-      initGis();
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-    script.onload = initGis;
-    document.head.appendChild(script);
-  }, [googleClientId, googleLogin]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -105,33 +33,46 @@ export function AuthPage() {
     setBusy(true);
     try {
       if (mode === 'LOGIN') {
-        await login(email, password);
+        await login(email.trim(), password, needsTotp ? totpCode.trim() : undefined);
+        navigate('/dashboard');
       } else if (mode === 'REGISTER') {
-        await register(email, password, fullName);
+        const res = await register(email.trim(), password, fullName.trim());
+        if (res?.devVerificationCode) {
+          setNotice(`Verification code (dev): ${res.devVerificationCode}`);
+        }
+        navigate('/dashboard');
       } else if (mode === 'FORGOT') {
         const res = await apiFetch<{ message: string; devResetCode?: string }>(
           '/auth/forgot-password',
           {
             method: 'POST',
-            body: JSON.stringify({ email }),
+            body: JSON.stringify({ email: email.trim() }),
           },
         );
         setNotice(
           res.devResetCode
-            ? `${res.message} Local reset code: ${res.devResetCode}`
+            ? `${res.message} Dev code: ${res.devResetCode}`
             : res.message,
         );
         setMode('RESET');
       } else if (mode === 'RESET') {
         const res = await apiFetch<{ message: string }>('/auth/reset-password', {
           method: 'POST',
-          body: JSON.stringify({ email, resetCode, newPassword }),
+          body: JSON.stringify({
+            email: email.trim(),
+            resetCode: resetCode.trim(),
+            newPassword,
+          }),
         });
         setNotice(res.message);
         setMode('LOGIN');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      const msg = err instanceof Error ? err.message : 'Authentication failed';
+      if (msg.toLowerCase().includes('two-factor')) {
+        setNeedsTotp(true);
+      }
+      setError(msg);
     } finally {
       setBusy(false);
     }
@@ -141,303 +82,432 @@ export function AuthPage() {
     <div
       style={{
         minHeight: '100vh',
+        background: '#000000',
+        color: '#FFFFFF',
         display: 'flex',
-        alignItems: 'center',
+        flexDirection: 'column',
         justifyContent: 'center',
-        padding: '24px 16px',
-        background: 'transparent',
+        alignItems: 'center',
+        padding: '28px 16px',
       }}
     >
-      <div style={{ width: '100%', maxWidth: 400, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div style={{ textAlign: 'center', marginBottom: 20 }}>
-          <div
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        style={{ width: '100%', maxWidth: 460 }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 22,
+          }}
+        >
+          <Link to="/" style={{ textDecoration: 'none' }}>
+            <JeemetryLogo size={34} />
+          </Link>
+          <Link
+            to="/"
             style={{
-              width: 46,
-              height: 46,
-              borderRadius: 14,
-              margin: '0 auto 12px',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              background: 'var(--bg-secondary-card)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--accent-sage)',
+              gap: 6,
+              fontSize: 13,
+              fontWeight: 600,
+              color: '#B3B3B3',
+              textDecoration: 'none',
             }}
           >
-            <ShieldCheck size={22} strokeWidth={1.8} />
-          </div>
-          <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
-            {BRAND.appName}
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginTop: 4 }}>
-            Your JEE Journey
-          </p>
+            <ArrowLeft size={14} /> Back to home
+          </Link>
         </div>
 
-        {clerkKey && !clerkTimedOut ? (
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-            <ClerkLoading>
-              <ClayCard padding="24px" style={{ width: '100%', textAlign: 'center' }}>
-                <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                  Loading sign-in...
-                </div>
-              </ClayCard>
-            </ClerkLoading>
-            <ClerkLoaded>
-              <SignIn
-                routing="hash"
-                appearance={{
-                  variables:
-                    theme === 'graphite'
-                      ? {
-                          colorPrimary: '#91A394',
-                          colorBackground: '#2C322E',
-                          colorForeground: '#E3E6E1',
-                          colorMutedForeground: '#AEB5AD',
-                          colorInput: '#272C29',
-                          colorInputForeground: '#E3E6E1',
-                          borderRadius: '12px',
-                        }
-                      : theme === 'forest'
-                        ? {
-                            colorPrimary: '#829A83',
-                            colorBackground: '#24372F',
-                            colorForeground: '#F0EBDD',
-                            colorMutedForeground: '#B5B9AD',
-                            colorInput: '#1D2B24',
-                            colorInputForeground: '#F0EBDD',
-                            borderRadius: '12px',
-                          }
-                        : theme === 'cloud'
-                          ? {
-                              colorPrimary: '#7D9185',
-                              colorBackground: '#FFFFFF',
-                              colorForeground: '#343936',
-                              colorMutedForeground: '#737974',
-                              colorInput: '#F4F5F3',
-                              colorInputForeground: '#343936',
-                              borderRadius: '12px',
-                            }
-                          : {
-                              colorPrimary: '#173F3A',
-                              colorBackground: '#FFFEFA',
-                              colorForeground: '#292D2A',
-                              colorMutedForeground: '#77796F',
-                              colorInput: '#F7F3E9',
-                              colorInputForeground: '#292D2A',
-                              borderRadius: '12px',
-                            },
-                  elements: {
-                    card: {
-                      border:
-                        theme === 'graphite'
-                          ? '1px solid #3A423C'
-                          : theme === 'forest'
-                            ? '1px solid #35473C'
-                            : theme === 'cloud'
-                              ? '1px solid #E3E5E2'
-                              : '1px solid #E6DDCB',
-                      boxShadow: '0 4px 16px rgba(10, 12, 11, 0.16)',
-                    },
-                  },
-                }}
-              />
-            </ClerkLoaded>
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center', fontSize: 12, color: 'var(--text-muted)' }}>
+        <motion.div
+          layout
+          transition={{ duration: 0.25 }}
+          style={{
+            background: '#111111',
+            border: '1px solid #262626',
+            borderRadius: 14,
+            padding: 28,
+            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.35)',
+          }}
+        >
+          {/* Mode Tabs */}
+          {(mode === 'LOGIN' || mode === 'REGISTER') && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: 6,
+                background: '#0A0A0A',
+                padding: 4,
+                borderRadius: 10,
+                border: '1px solid #262626',
+                marginBottom: 22,
+              }}
+            >
               <button
                 type="button"
-                onClick={() => setClerkTimedOut(true)}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--text-secondary)',
-                  fontSize: 12,
-                  cursor: 'pointer',
-                  padding: 0,
-                }}
-              >
-                Use email &amp; password
-              </button>
-              <span>&middot;</span>
-              <Link to="/privacy" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
-                Privacy &amp; Terms
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <ClayCard padding="24px" style={{ width: '100%' }}>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
-              <ClayButton
-                type="button"
-                variant={mode === 'LOGIN' ? 'primary' : 'ghost'}
-                fullWidth
                 onClick={() => {
                   setMode('LOGIN');
                   setError('');
                 }}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: 7,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  background: mode === 'LOGIN' ? '#1A1A1A' : 'transparent',
+                  color: mode === 'LOGIN' ? '#FFFFFF' : '#B3B3B3',
+                }}
               >
-                Sign In
-              </ClayButton>
-              <ClayButton
+                Login
+              </button>
+              <button
                 type="button"
-                variant={mode === 'REGISTER' ? 'primary' : 'ghost'}
-                fullWidth
                 onClick={() => {
                   setMode('REGISTER');
                   setError('');
                 }}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: 7,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  background: mode === 'REGISTER' ? '#1A1A1A' : 'transparent',
+                  color: mode === 'REGISTER' ? '#FFFFFF' : '#B3B3B3',
+                }}
               >
-                Sign Up
-              </ClayButton>
+                Create Account
+              </button>
             </div>
+          )}
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {mode === 'REGISTER' && (
-                <input
-                  className="clay-input"
-                  type="text"
-                  required
-                  placeholder="Full name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-              )}
+          <h1
+            style={{
+              fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
+              fontSize: 22,
+              fontWeight: 800,
+              color: '#FFFFFF',
+              margin: 0,
+            }}
+          >
+            {mode === 'LOGIN'
+              ? 'Welcome back'
+              : mode === 'REGISTER'
+                ? 'Start your JEE workspace'
+                : mode === 'FORGOT'
+                  ? 'Reset your password'
+                  : 'Enter reset code'}
+          </h1>
+          <p style={{ fontSize: 13, color: '#B3B3B3', marginTop: 6, marginBottom: 20 }}>
+            {mode === 'LOGIN'
+              ? 'Sign in to access your personalised study plan and evaluation.'
+              : mode === 'REGISTER'
+                ? 'Free for all JEE Main & Advanced students.'
+                : 'Enter your registered email to receive a reset code.'}
+          </p>
 
-              <input
-                className="clay-input"
-                type="email"
-                required
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+          <AnimatePresence mode="wait">
+            {error && (
+              <motion.div
+                key="auth-error"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                role="alert"
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  background: 'rgba(215, 123, 123, 0.12)',
+                  border: '1px solid rgba(215, 123, 123, 0.35)',
+                  color: '#D77B7B',
+                  fontSize: 13,
+                  fontWeight: 500,
+                  marginBottom: 16,
+                }}
+              >
+                {error}
+              </motion.div>
+            )}
 
-              {(mode === 'LOGIN' || mode === 'REGISTER') && (
-                <input
-                  className="clay-input"
-                  type="password"
-                  required
-                  minLength={8}
-                  placeholder="Password (8+ characters)"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              )}
+            {notice && (
+              <motion.div
+                key="auth-notice"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  background: 'rgba(119, 182, 154, 0.12)',
+                  border: '1px solid rgba(119, 182, 154, 0.35)',
+                  color: '#77B69A',
+                  fontSize: 13,
+                  fontWeight: 500,
+                  marginBottom: 16,
+                }}
+              >
+                {notice}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-              {mode === 'RESET' && (
-                <>
+          <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {mode === 'REGISTER' && (
+              <div>
+                <label htmlFor="auth-name" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#FFFFFF', marginBottom: 6 }}>
+                  Full Name
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <User size={16} color="#7A7A7A" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
                   <input
-                    className="clay-input mono"
+                    id="auth-name"
+                    className="clay-input"
+                    style={{ paddingLeft: 38 }}
                     type="text"
                     required
-                    placeholder="8-character reset code"
+                    minLength={2}
+                    placeholder="e.g., Aarav Sharma"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="auth-email" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#FFFFFF', marginBottom: 6 }}>
+                Email Address
+              </label>
+              <div style={{ position: 'relative' }}>
+                <Mail size={16} color="#7A7A7A" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
+                <input
+                  id="auth-email"
+                  className="clay-input"
+                  style={{ paddingLeft: 38 }}
+                  type="email"
+                  required
+                  placeholder="student@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {(mode === 'LOGIN' || mode === 'REGISTER') && (
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <label htmlFor="auth-password" style={{ fontSize: 13, fontWeight: 600, color: '#FFFFFF' }}>
+                    Password
+                  </label>
+                  {mode === 'LOGIN' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('FORGOT');
+                        setError('');
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#FFFFFF',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <div style={{ position: 'relative' }}>
+                  <Lock size={16} color="#7A7A7A" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
+                  <input
+                    id="auth-password"
+                    className="clay-input"
+                    style={{ paddingLeft: 38 }}
+                    type="password"
+                    required
+                    minLength={mode === 'REGISTER' ? 8 : 1}
+                    placeholder={mode === 'REGISTER' ? 'Minimum 8 characters' : 'Enter your password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {mode === 'LOGIN' && needsTotp && (
+              <div>
+                <label htmlFor="auth-totp" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#FFFFFF', marginBottom: 6 }}>
+                  2FA Authenticator Code
+                </label>
+                <input
+                  id="auth-totp"
+                  className="clay-input mono"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="6-digit code"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value)}
+                />
+              </div>
+            )}
+
+            {mode === 'RESET' && (
+              <>
+                <div>
+                  <label htmlFor="reset-code" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#FFFFFF', marginBottom: 6 }}>
+                    Reset Code
+                  </label>
+                  <input
+                    id="reset-code"
+                    className="clay-input mono"
+                    required
+                    placeholder="8-character code"
                     value={resetCode}
                     onChange={(e) => setResetCode(e.target.value)}
                   />
+                </div>
+                <div>
+                  <label htmlFor="reset-new-pw" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#FFFFFF', marginBottom: 6 }}>
+                    New Password
+                  </label>
                   <input
+                    id="reset-new-pw"
                     className="clay-input"
                     type="password"
                     required
                     minLength={8}
-                    placeholder="New password"
+                    placeholder="Minimum 8 characters"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                   />
-                </>
-              )}
-
-              {error && (
-                <div style={{ color: 'var(--accent-coral)', fontSize: 13 }}>{error}</div>
-              )}
-
-              {notice && (
-                <div style={{ color: 'var(--accent-mint)', fontSize: 13 }}>{notice}</div>
-              )}
-
-              <ClayButton type="submit" disabled={busy} fullWidth>
-                {busy
-                  ? 'Please wait...'
-                  : mode === 'LOGIN'
-                    ? 'Sign In'
-                    : mode === 'REGISTER'
-                      ? 'Create Account'
-                      : mode === 'FORGOT'
-                        ? 'Send Reset Code'
-                        : 'Update Password'}
-                <ArrowRight size={15} />
-              </ClayButton>
-            </form>
-
-            {(mode === 'LOGIN' || mode === 'REGISTER') && (clerkKey || googleClientId) && (
-              <div style={{ marginTop: 12 }}>
-                {googleClientId ? (
-                  <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center' }} />
-                ) : (
-                  <ClayButton
-                    type="button"
-                    variant="ghost"
-                    fullWidth
-                    onClick={() => setClerkTimedOut(false)}
-                  >
-                    Continue with Google
-                  </ClayButton>
-                )}
-              </div>
+                </div>
+              </>
             )}
 
-            <div
-              style={{
-                marginTop: 16,
-                paddingTop: 12,
-                borderTop: '1px solid var(--border-subtle)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                fontSize: 12,
-              }}
-            >
-              {mode === 'LOGIN' ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('FORGOT');
-                    setError('');
-                  }}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    padding: 0,
-                  }}
-                >
-                  Forgot password?
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('LOGIN');
-                    setError('');
-                  }}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    padding: 0,
-                  }}
-                >
-                  Back to Sign In
-                </button>
-              )}
-              <Link to="/privacy" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
-                Privacy &amp; Terms
-              </Link>
+            <ClayButton type="submit" magnetic disabled={busy} style={{ width: '100%', padding: '12px 18px', marginTop: 4 }}>
+              {busy
+                ? 'Please wait...'
+                : mode === 'LOGIN'
+                  ? 'Sign In'
+                  : mode === 'REGISTER'
+                    ? 'Create Free Account'
+                    : mode === 'FORGOT'
+                      ? 'Send Reset Code'
+                      : 'Update Password'}
+              {!busy && <ArrowRight size={16} />}
+            </ClayButton>
+
+            {(mode === 'FORGOT' || mode === 'RESET') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('LOGIN');
+                  setError('');
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  marginTop: 4,
+                }}
+              >
+                Back to Sign In
+              </button>
+            )}
+          </form>
+
+          {/* Clerk Authentication */}
+          {CLERK_PUBLISHABLE_KEY && (mode === 'LOGIN' || mode === 'REGISTER') && (
+            <div style={{ marginTop: 22 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+                <div style={{ flex: 1, height: 1, background: '#262626' }} />
+                <span style={{ fontSize: 11, fontWeight: 600, color: '#7A7A7A', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  Or continue with Clerk
+                </span>
+                <div style={{ flex: 1, height: 1, background: '#262626' }} />
+              </div>
+
+              <ClerkLoading>
+                <div style={{ textAlign: 'center', fontSize: 12, color: '#B3B3B3', padding: '12px 0' }}>
+                  Loading Clerk sign-in...
+                </div>
+              </ClerkLoading>
+              <ClerkLoaded>
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                  <SignIn
+                    routing="hash"
+                    appearance={{
+                      variables: {
+                        colorPrimary: '#FFFFFF',
+                        colorBackground: '#0A0A0A',
+                        colorForeground: '#FFFFFF',
+                        borderRadius: '10px',
+                      },
+                      elements: {
+                        card: {
+                          backgroundColor: '#0A0A0A',
+                          border: '1px solid #262626',
+                          boxShadow: 'none',
+                        },
+                        formFieldInput: {
+                          backgroundColor: '#1A1A1A',
+                          color: '#FFFFFF',
+                          borderColor: '#262626',
+                        },
+                        formFieldLabel: { color: '#FFFFFF' },
+                        headerTitle: { color: '#FFFFFF' },
+                        headerSubtitle: { color: '#B3B3B3' },
+                        socialButtonsBlockButton: {
+                          backgroundColor: '#1A1A1A',
+                          border: '1px solid #262626',
+                          color: '#FFFFFF',
+                        },
+                        formButtonPrimary: {
+                          backgroundColor: '#FFFFFF',
+                          color: '#000000',
+                        },
+                      },
+                    }}
+                  />
+                </div>
+              </ClerkLoaded>
             </div>
-          </ClayCard>
-        )}
-      </div>
+          )}
+
+          <div
+            style={{
+              marginTop: 20,
+              paddingTop: 16,
+              borderTop: '1px solid #262626',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              fontSize: 12,
+              color: '#B3B3B3',
+            }}
+          >
+            <ShieldCheck size={14} color="#77B69A" />
+            <span>Encrypted sessions &amp; private student data</span>
+          </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }
