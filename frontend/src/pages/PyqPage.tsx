@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Bookmark, CheckCircle2, Search, Upload, XCircle } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Bookmark, CheckCircle2, ChevronLeft, ChevronRight, Filter, Search, Upload, XCircle } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayBadge } from '../components/ui/ClayBadge';
 import { ClayButton } from '../components/ui/ClayButton';
@@ -9,18 +10,23 @@ import { useMood } from '../context/MoodContext';
 import type { Question, RewardGrant, Subject } from '../types';
 
 export function PyqPage() {
+  const [searchParams] = useSearchParams();
   const { showReward } = useAuth();
   const { recordMoodActivity } = useMood();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [subjectId, setSubjectId] = useState('');
-  const [chapterId, setChapterId] = useState('');
+  const [chapterId, setChapterId] = useState(() => searchParams.get('chapter') ?? '');
   const [examType, setExamType] = useState('');
   const [examYear, setExamYear] = useState('');
   const [difficulty, setDifficulty] = useState('');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+
+  const [singleMode, setSingleMode] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [showFilters, setShowFilters] = useState(false);
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<
@@ -49,15 +55,32 @@ export function PyqPage() {
 
     try {
       const res = await apiFetch<{ questions: Question[] }>(`/questions?${params.toString()}`);
-      setQuestions(res.questions);
+      const list = res.questions ?? [];
+      setQuestions(list);
+      setActiveIndex(0);
     } finally {
       setLoading(false);
     }
   }, [subjectId, chapterId, examType, examYear, difficulty, bookmarkedOnly, search]);
 
-  const availableChapters = subjects
-    .filter((s) => !subjectId || s.id === subjectId)
-    .flatMap((s) => s.chapters.map((c) => ({ id: c.id, name: `${s.code}: ${c.name}` })));
+  const availableChapters = useMemo(
+    () =>
+      subjects
+        .filter((s) => !subjectId || s.id === subjectId)
+        .flatMap((s) => s.chapters.map((c) => ({ id: c.id, name: `${s.code}: ${c.name}` }))),
+    [subjects, subjectId],
+  );
+
+  // When a chapter is selected and no difficulty filter is active, present the balanced 5-question set (1E, 1M, 3H) first
+  const orderedQuestions = useMemo(() => {
+    if (!chapterId || difficulty) return questions;
+    const easy = questions.filter((q) => q.difficulty === 'EASY').slice(0, 1);
+    const med = questions.filter((q) => q.difficulty === 'MEDIUM').slice(0, 1);
+    const hard = questions.filter((q) => q.difficulty === 'HARD').slice(0, 3);
+    const pickedIds = new Set([...easy, ...med, ...hard].map((q) => q.id));
+    const rest = questions.filter((q) => !pickedIds.has(q.id));
+    return [...easy, ...med, ...hard, ...rest];
+  }, [questions, chapterId, difficulty]);
 
   useEffect(() => {
     void loadQuestions();
@@ -124,18 +147,42 @@ export function PyqPage() {
     }
   };
 
+  const visibleQuestions = singleMode
+    ? orderedQuestions.slice(activeIndex, activeIndex + 1)
+    : orderedQuestions.slice(0, 25);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <div>
-          <h1 style={{ fontSize: 26, fontWeight: 800 }}>PYQ & Question Engine</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4 }}>
-            Filter by subject, exam type, or difficulty, and import verified JSON/CSV PYQ datasets.
+          <h1 style={{ fontSize: 24, fontWeight: 800 }}>PYQ &amp; Practice Engine</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginTop: 2 }}>
+            5 questions per chapter (1 Easy · 1 Medium · 3 Hard) across all 52 chapters.
           </p>
         </div>
-        <ClayButton variant="ghost" onClick={() => setShowImporter((v) => !v)}>
-          <Upload size={16} /> Import PYQ Dataset
-        </ClayButton>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <ClayButton
+            variant={singleMode ? 'primary' : 'ghost'}
+            onClick={() => setSingleMode((v) => !v)}
+            style={{ minHeight: 44, padding: '6px 12px', fontSize: 12 }}
+          >
+            {singleMode ? 'Single View' : 'List View'}
+          </ClayButton>
+          <ClayButton
+            variant={showFilters ? 'primary' : 'ghost'}
+            onClick={() => setShowFilters((v) => !v)}
+            style={{ minHeight: 44, padding: '6px 12px', fontSize: 12 }}
+          >
+            <Filter size={14} /> Filters
+          </ClayButton>
+          <ClayButton
+            variant="ghost"
+            onClick={() => setShowImporter((v) => !v)}
+            style={{ minHeight: 44, padding: '6px 12px', fontSize: 12 }}
+          >
+            <Upload size={14} /> Import
+          </ClayButton>
+        </div>
       </div>
 
       {showImporter && (
@@ -154,10 +201,10 @@ export function PyqPage() {
           </div>
           <textarea
             className="clay-textarea mono"
-            rows={5}
+            rows={4}
             placeholder={
               importFormat === 'JSON'
-                ? '[{"topicId":"phy-kin-1d","examType":"JEE_MAIN","examYear":2024,"sourceLabel":"JEE Main 2024","difficulty":"MEDIUM","questionType":"NUMERICAL","prompt":"...","options":[],"correctAnswer":"10","explanation":"...","isVerifiedPyq":true}]'
+                ? '[{"topicId":"phy-unit-dim","examType":"JEE_MAIN","examYear":2024,"sourceLabel":"JEE Main 2024","difficulty":"MEDIUM","questionType":"NUMERICAL","prompt":"...","options":[],"correctAnswer":"10","explanation":"...","isVerifiedPyq":true}]'
                 : 'topicId,examType,examYear,sourceLabel,difficulty,questionType,prompt,options,correctAnswer,explanation,isVerifiedPyq'
             }
             value={importText}
@@ -172,19 +219,9 @@ export function PyqPage() {
         </ClayCard>
       )}
 
-      {/* Filters */}
-      <ClayCard padding="14px">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
-          <div style={{ position: 'relative' }}>
-            <Search size={15} color="var(--text-muted)" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
-            <input
-              className="clay-input"
-              style={{ paddingLeft: 34 }}
-              placeholder="Search questions..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
+      {/* Quick Chapter Selector (always visible, zero scroll!) */}
+      <ClayCard padding="12px">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
           <select
             className="clay-select"
             aria-label="Filter by subject"
@@ -205,61 +242,133 @@ export function PyqPage() {
             value={chapterId}
             onChange={(e) => setChapterId(e.target.value)}
           >
-            <option value="">All Chapters</option>
+            <option value="">All 52 Chapters</option>
             {availableChapters.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
-          <select
-            className="clay-select"
-            aria-label="Filter by exam year"
-            value={examYear}
-            onChange={(e) => setExamYear(e.target.value)}
-          >
-            <option value="">All Years (2018–2026)</option>
-            {[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map((yr) => (
-              <option key={yr} value={String(yr)}>{yr}</option>
-            ))}
-          </select>
-          <select className="clay-select" aria-label="Filter by exam type" value={examType} onChange={(e) => setExamType(e.target.value)}>
-            <option value="">All Exams</option>
-            <option value="JEE_MAIN">JEE Main</option>
-            <option value="JEE_ADVANCED">JEE Advanced</option>
-          </select>
-          <select className="clay-select" aria-label="Filter by difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-            <option value="">All Difficulties</option>
-            <option value="EASY">Easy</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HARD">Hard</option>
-          </select>
-          <ClayButton
-            variant={bookmarkedOnly ? 'gold' : 'ghost'}
-            onClick={() => setBookmarkedOnly((v) => !v)}
-          >
-            <Bookmark size={15} /> Bookmarked
-          </ClayButton>
         </div>
+
+        {showFilters && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginTop: 8 }}>
+            <div style={{ position: 'relative' }}>
+              <Search size={15} color="var(--text-muted)" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
+              <input
+                className="clay-input"
+                style={{ paddingLeft: 34 }}
+                placeholder="Search..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <select
+              className="clay-select"
+              aria-label="Filter by exam year"
+              value={examYear}
+              onChange={(e) => setExamYear(e.target.value)}
+            >
+              <option value="">All Years (2018–2026)</option>
+              {[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map((yr) => (
+                <option key={yr} value={String(yr)}>{yr}</option>
+              ))}
+            </select>
+            <select className="clay-select" aria-label="Filter by exam type" value={examType} onChange={(e) => setExamType(e.target.value)}>
+              <option value="">All Exams</option>
+              <option value="JEE_MAIN">JEE Main</option>
+              <option value="JEE_ADVANCED">JEE Advanced</option>
+            </select>
+            <select className="clay-select" aria-label="Filter by difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+              <option value="">All Difficulties</option>
+              <option value="EASY">Easy</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HARD">Hard</option>
+            </select>
+            <ClayButton
+              variant={bookmarkedOnly ? 'gold' : 'ghost'}
+              onClick={() => setBookmarkedOnly((v) => !v)}
+            >
+              <Bookmark size={15} /> Bookmarked
+            </ClayButton>
+          </div>
+        )}
       </ClayCard>
+
+      {/* Compact Single-Question Stepper */}
+      {!loading && orderedQuestions.length > 0 && singleMode && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
+            {orderedQuestions.slice(0, 10).map((q, idx) => (
+              <button
+                key={q.id}
+                type="button"
+                onClick={() => setActiveIndex(idx)}
+                style={{
+                  minWidth: 36,
+                  minHeight: 36,
+                  borderRadius: 8,
+                  border: idx === activeIndex ? '2px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+                  background: feedback[q.id]
+                    ? feedback[q.id].isCorrect
+                      ? 'var(--status-success-bg)'
+                      : 'var(--status-error-bg)'
+                    : 'var(--bg-card)',
+                  color: 'var(--text-primary)',
+                  fontWeight: 700,
+                  fontSize: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                {idx + 1}
+              </button>
+            ))}
+            {orderedQuestions.length > 10 && (
+              <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 4 }}>
+                {activeIndex + 1}/{orderedQuestions.length}
+              </span>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <ClayButton
+              variant="ghost"
+              disabled={activeIndex === 0}
+              onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+              style={{ minHeight: 44, padding: '6px 10px' }}
+              aria-label="Previous question"
+            >
+              <ChevronLeft size={16} /> Prev
+            </ClayButton>
+            <ClayButton
+              variant="ghost"
+              disabled={activeIndex >= orderedQuestions.length - 1}
+              onClick={() => setActiveIndex((i) => Math.min(orderedQuestions.length - 1, i + 1))}
+              style={{ minHeight: 44, padding: '6px 10px' }}
+              aria-label="Next question"
+            >
+              Next <ChevronRight size={16} />
+            </ClayButton>
+          </div>
+        </div>
+      )}
 
       {/* Questions */}
       {loading ? (
         <div style={{ color: 'var(--text-secondary)' }}>Loading questions...</div>
-      ) : questions.length === 0 ? (
+      ) : orderedQuestions.length === 0 ? (
         <ClayCard>
           <p style={{ color: 'var(--text-secondary)' }}>
             {examYear
-              ? `No verified questions tagged for ${examYear} yet. Use "Import PYQ Dataset" above to add verified ${examYear} PYQs.`
+              ? `No verified questions tagged for ${examYear} yet. Use "Import" above to add verified ${examYear} PYQs.`
               : 'No questions match your current filters.'}
           </p>
         </ClayCard>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {questions.map((q) => {
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {visibleQuestions.map((q) => {
             const fb = feedback[q.id];
             return (
               <ClayCard key={q.id}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                     <ClayBadge tone="violet">{q.subjectCode} &middot; {q.topicName}</ClayBadge>
                     <ClayBadge tone={q.difficulty === 'HARD' ? 'coral' : q.difficulty === 'MEDIUM' ? 'gold' : 'mint'}>
                       {q.difficulty}
@@ -288,7 +397,7 @@ export function PyqPage() {
                   </button>
                 </div>
 
-                <p style={{ fontSize: 15, fontWeight: 500, marginBottom: 12 }}>{q.prompt}</p>
+                <p style={{ fontSize: 15, fontWeight: 500, marginBottom: 12, lineHeight: 1.55 }}>{q.prompt}</p>
 
                 {q.questionType === 'MCQ' ? (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 8 }}>
@@ -300,6 +409,7 @@ export function PyqPage() {
                           type="button"
                           onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
                           style={{
+                            minHeight: 44,
                             padding: '10px 12px',
                             borderRadius: 12,
                             textAlign: 'left',

@@ -233,7 +233,7 @@ export function DashboardPage() {
       )}
 
       {/* Key Indicators */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10 }}>
         <ClayCard padding="18px">
           <div style={{ fontSize: 12, fontWeight: 600, color: '#B3B3B3' }}>Verified Syllabus</div>
           <div className="mono" style={{ fontSize: 24, fontWeight: 700, color: '#FFFFFF', marginTop: 6 }}>

@@ -1163,7 +1163,7 @@ export async function handleLocalApi<T>(
       if (search && !q.prompt.toLowerCase().includes(search)) return false;
       return true;
     });
-    return { questions: filtered.slice(0, 150) } as T;
+    return { questions: filtered.slice(0, 400) } as T;
   }
 
   if (cleanPath === '/challenges') {

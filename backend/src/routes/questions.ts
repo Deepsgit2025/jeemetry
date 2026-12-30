@@ -77,7 +77,7 @@ questionsRouter.get('/', (req: AuthenticatedRequest, res) => {
     params.push(q, q, q);
   }
 
-  const limit = req.isPremium ? 150 : 10;
+  const limit = req.isPremium ? 400 : 10;
   const rows = db
     .prepare(
       `SELECT q.*, t.name as topic_name, c.id as chapter_id, c.name as chapter_name,

@@ -1,6 +1,4 @@
 {
-  "schemaVersion": "1.0",
-  "note": "Starter conceptual & numerical practice bank. Official year-tagged PYQ datasets can be imported via JSON or CSV in the PYQ Engine without modifying application code.",
   "questions": [
     {
       "id": "q-phy-kin-1d-1",
@@ -25,7 +23,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "A car covers the first half of a total distance with speed v1 = 40 km/h and the second half with speed v2 = 60 km/h. What is its average speed for the entire journey?",
-      "options": ["48 km/h", "50 km/h", "52 km/h", "45 km/h"],
+      "options": [
+        "48 km/h",
+        "50 km/h",
+        "52 km/h",
+        "45 km/h"
+      ],
       "correctAnswer": "48 km/h",
       "explanation": "For equal distances, average speed = 2*v1*v2 / (v1 + v2) = (2 * 40 * 60) / (40 + 60) = 4800 / 100 = 48 km/h.",
       "isVerifiedPyq": false
@@ -67,7 +70,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "A swimmer can swim at 5 km/h in still water and wishes to cross a 1 km wide river flowing at 3 km/h in the shortest possible time. How long does it take?",
-      "options": ["12 min", "15 min", "20 min", "10 min"],
+      "options": [
+        "12 min",
+        "15 min",
+        "20 min",
+        "10 min"
+      ],
       "correctAnswer": "12 min",
       "explanation": "For shortest time, swim perpendicular to the bank: t = d / v_r = 1 km / 5 km/h = 0.2 h = 12 min.",
       "isVerifiedPyq": false
@@ -81,7 +89,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "For a projectile launched from ground, at the highest point of its trajectory, the angle between velocity and acceleration is:",
-      "options": ["90 degrees", "0 degrees", "45 degrees", "180 degrees"],
+      "options": [
+        "90 degrees",
+        "0 degrees",
+        "45 degrees",
+        "180 degrees"
+      ],
       "correctAnswer": "90 degrees",
       "explanation": "At the highest point, velocity is purely horizontal and gravitational acceleration g is vertically downward, so they are perpendicular (90 degrees).",
       "isVerifiedPyq": false
@@ -123,7 +136,12 @@
       "difficulty": "HARD",
       "questionType": "MCQ",
       "prompt": "A block of mass m rests on a smooth wedge of inclination theta. What horizontal acceleration must be given to the wedge so the block remains stationary relative to it?",
-      "options": ["g tan(theta)", "g cot(theta)", "g sin(theta)", "g cos(theta)"],
+      "options": [
+        "g tan(theta)",
+        "g cot(theta)",
+        "g sin(theta)",
+        "g cos(theta)"
+      ],
       "correctAnswer": "g tan(theta)",
       "explanation": "In the wedge frame, pseudo force m*a*cos(theta) balances m*g*sin(theta) along the incline, giving a = g tan(theta).",
       "isVerifiedPyq": false
@@ -151,7 +169,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "A car negotiates a flat circular turn of radius 40 m with mu_s = 0.4 (g = 10 m/s^2). Maximum safe speed without skidding is:",
-      "options": ["4*sqrt(10) m/s", "20 m/s", "10 m/s", "8 m/s"],
+      "options": [
+        "4*sqrt(10) m/s",
+        "20 m/s",
+        "10 m/s",
+        "8 m/s"
+      ],
       "correctAnswer": "4*sqrt(10) m/s",
       "explanation": "v_max = sqrt(mu_s * r * g) = sqrt(0.4 * 40 * 10) = sqrt(160) = 4*sqrt(10) m/s.",
       "isVerifiedPyq": false
@@ -165,7 +188,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "The angle of repose for a rough inclined plane is 30 degrees. What is the coefficient of static friction?",
-      "options": ["1/sqrt(3)", "sqrt(3)", "1/2", "sqrt(3)/2"],
+      "options": [
+        "1/sqrt(3)",
+        "sqrt(3)",
+        "1/2",
+        "sqrt(3)/2"
+      ],
       "correctAnswer": "1/sqrt(3)",
       "explanation": "At angle of repose theta, mu_s = tan(theta) = tan(30 deg) = 1/sqrt(3).",
       "isVerifiedPyq": false
@@ -193,7 +221,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "A bob of mass m tied to a string of length L is given horizontal velocity u at the lowest point. Minimum u to complete a vertical circle is:",
-      "options": ["sqrt(5gL)", "sqrt(4gL)", "sqrt(3gL)", "sqrt(2gL)"],
+      "options": [
+        "sqrt(5gL)",
+        "sqrt(4gL)",
+        "sqrt(3gL)",
+        "sqrt(2gL)"
+      ],
       "correctAnswer": "sqrt(5gL)",
       "explanation": "For a taut string to complete a vertical circle, minimum speed at the lowest point is sqrt(5gL).",
       "isVerifiedPyq": false
@@ -221,7 +254,12 @@
       "difficulty": "EASY",
       "questionType": "MCQ",
       "prompt": "What is the moment of inertia of a uniform solid sphere of mass M and radius R about a tangent?",
-      "options": ["(7/5)MR^2", "(2/5)MR^2", "(5/3)MR^2", "(3/2)MR^2"],
+      "options": [
+        "(7/5)MR^2",
+        "(2/5)MR^2",
+        "(5/3)MR^2",
+        "(3/2)MR^2"
+      ],
       "correctAnswer": "(7/5)MR^2",
       "explanation": "By parallel axis theorem: I = I_cm + MR^2 = (2/5)MR^2 + MR^2 = (7/5)MR^2.",
       "isVerifiedPyq": false
@@ -249,7 +287,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "By the perpendicular axis theorem, the MOI of a uniform circular disc of mass M and radius R about its diameter is:",
-      "options": ["(1/4)MR^2", "(1/2)MR^2", "(1/8)MR^2", "(3/4)MR^2"],
+      "options": [
+        "(1/4)MR^2",
+        "(1/2)MR^2",
+        "(1/8)MR^2",
+        "(3/4)MR^2"
+      ],
       "correctAnswer": "(1/4)MR^2",
       "explanation": "I_z = I_x + I_y = 2*I_d => (1/2)MR^2 = 2*I_d => I_d = (1/4)MR^2.",
       "isVerifiedPyq": false
@@ -263,7 +306,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "A solid cylinder rolls without slipping down an inclined plane of angle theta. Its linear acceleration is:",
-      "options": ["(2/3)g sin(theta)", "(1/2)g sin(theta)", "(5/7)g sin(theta)", "(3/4)g sin(theta)"],
+      "options": [
+        "(2/3)g sin(theta)",
+        "(1/2)g sin(theta)",
+        "(5/7)g sin(theta)",
+        "(3/4)g sin(theta)"
+      ],
       "correctAnswer": "(2/3)g sin(theta)",
       "explanation": "a = g sin(theta) / (1 + I/(mR^2)). For solid cylinder, I/(mR^2) = 1/2, so a = (2/3)g sin(theta).",
       "isVerifiedPyq": false
@@ -277,7 +325,12 @@
       "difficulty": "EASY",
       "questionType": "MCQ",
       "prompt": "In pure rolling of a wheel of radius R with center speed v, what is the speed of the topmost point?",
-      "options": ["2v", "v", "0", "sqrt(2)*v"],
+      "options": [
+        "2v",
+        "v",
+        "0",
+        "sqrt(2)*v"
+      ],
       "correctAnswer": "2v",
       "explanation": "At the top point, translational velocity v and rotational velocity omega*R = v add in the same direction, giving 2v.",
       "isVerifiedPyq": false
@@ -305,7 +358,12 @@
       "difficulty": "EASY",
       "questionType": "MCQ",
       "prompt": "A point charge q is placed at the center of a cube of side a. What is the electric flux passing through one face of the cube?",
-      "options": ["q / (6*epsilon_0)", "q / epsilon_0", "q / (4*epsilon_0)", "q / (12*epsilon_0)"],
+      "options": [
+        "q / (6*epsilon_0)",
+        "q / epsilon_0",
+        "q / (4*epsilon_0)",
+        "q / (12*epsilon_0)"
+      ],
       "correctAnswer": "q / (6*epsilon_0)",
       "explanation": "By Gauss's law, total flux is q/epsilon_0. By symmetry across 6 identical faces, flux per face is q/(6*epsilon_0).",
       "isVerifiedPyq": false
@@ -319,7 +377,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "The electric field inside a uniformly charged spherical shell of radius R and total charge Q is:",
-      "options": ["Zero everywhere inside", "kQ / R^2", "kQr / R^3", "kQ / r^2"],
+      "options": [
+        "Zero everywhere inside",
+        "kQ / R^2",
+        "kQr / R^3",
+        "kQ / r^2"
+      ],
       "correctAnswer": "Zero everywhere inside",
       "explanation": "Any concentric Gaussian sphere inside the shell encloses zero charge, so E = 0 everywhere inside.",
       "isVerifiedPyq": false
@@ -375,7 +438,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "A parallel-plate capacitor is charged and then disconnected from the battery. If a dielectric slab (K = 4) is inserted to fill the gap, the stored energy:",
-      "options": ["Decreases by a factor of 4", "Increases by a factor of 4", "Remains unchanged", "Decreases by a factor of 2"],
+      "options": [
+        "Decreases by a factor of 4",
+        "Increases by a factor of 4",
+        "Remains unchanged",
+        "Decreases by a factor of 2"
+      ],
       "correctAnswer": "Decreases by a factor of 4",
       "explanation": "With battery disconnected, Q is constant. U = Q^2 / (2C). Since C becomes K*C = 4C, energy becomes U/4.",
       "isVerifiedPyq": false
@@ -417,7 +485,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "In a potentiometer experiment, a cell gives a balancing length of 240 cm. When shunted by a 2 ohm resistor, the balancing length drops to 120 cm. The internal resistance of the cell is:",
-      "options": ["2 ohm", "1 ohm", "4 ohm", "0.5 ohm"],
+      "options": [
+        "2 ohm",
+        "1 ohm",
+        "4 ohm",
+        "0.5 ohm"
+      ],
       "correctAnswer": "2 ohm",
       "explanation": "r = R * (l1/l2 - 1) = 2 * (240/120 - 1) = 2 * 1 = 2 ohm.",
       "isVerifiedPyq": false
@@ -445,7 +518,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "The critical angle for a glass-air interface is 45 degrees. What is the refractive index of the glass?",
-      "options": ["sqrt(2)", "1.5", "2/sqrt(3)", "1/sqrt(2)"],
+      "options": [
+        "sqrt(2)",
+        "1.5",
+        "2/sqrt(3)",
+        "1/sqrt(2)"
+      ],
       "correctAnswer": "sqrt(2)",
       "explanation": "mu = 1 / sin(C) = 1 / sin(45 deg) = sqrt(2).",
       "isVerifiedPyq": false
@@ -487,7 +565,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "In YDSE, two coherent beams have intensities I and 4I. What is the ratio of maximum to minimum intensity?",
-      "options": ["9 : 1", "4 : 1", "5 : 3", "25 : 9"],
+      "options": [
+        "9 : 1",
+        "4 : 1",
+        "5 : 3",
+        "25 : 9"
+      ],
       "correctAnswer": "9 : 1",
       "explanation": "I_max/I_min = (sqrt(I1)+sqrt(I2))^2 / (sqrt(I1)-sqrt(I2))^2 = (1+2)^2 / (2-1)^2 = 9 : 1.",
       "isVerifiedPyq": false
@@ -501,7 +584,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "If the entire YDSE apparatus is immersed in water (mu = 4/3), the fringe width:",
-      "options": ["Becomes 3/4 times", "Becomes 4/3 times", "Remains unchanged", "Becomes 16/9 times"],
+      "options": [
+        "Becomes 3/4 times",
+        "Becomes 4/3 times",
+        "Remains unchanged",
+        "Becomes 16/9 times"
+      ],
       "correctAnswer": "Becomes 3/4 times",
       "explanation": "Wavelength in medium is lambda/mu, so fringe width beta' = beta/mu = (3/4)*beta.",
       "isVerifiedPyq": false
@@ -543,7 +631,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "In a hydrogen atom, an electron transitions from n = 3 to n = 1. How many distinct spectral lines are possible in total if a large sample of such atoms de-excites?",
-      "options": ["3", "2", "6", "1"],
+      "options": [
+        "3",
+        "2",
+        "6",
+        "1"
+      ],
       "correctAnswer": "3",
       "explanation": "Number of distinct lines = n(n-1)/2 = 3*2/2 = 3 (3->2, 2->1, 3->1).",
       "isVerifiedPyq": false
@@ -571,7 +664,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "Which set of quantum numbers (n, l, m, s) is NOT valid for an electron?",
-      "options": ["(3, 3, 0, +1/2)", "(3, 2, -2, -1/2)", "(4, 0, 0, +1/2)", "(2, 1, 1, -1/2)"],
+      "options": [
+        "(3, 3, 0, +1/2)",
+        "(3, 2, -2, -1/2)",
+        "(4, 0, 0, +1/2)",
+        "(2, 1, 1, -1/2)"
+      ],
       "correctAnswer": "(3, 3, 0, +1/2)",
       "explanation": "Azimuthal quantum number l must satisfy 0 <= l <= n - 1, so for n = 3, l cannot be 3.",
       "isVerifiedPyq": false
@@ -599,7 +697,12 @@
       "difficulty": "EASY",
       "questionType": "MCQ",
       "prompt": "According to VSEPR theory, what is the shape of XeF4?",
-      "options": ["Square planar", "Tetrahedral", "See-saw", "Octahedral"],
+      "options": [
+        "Square planar",
+        "Tetrahedral",
+        "See-saw",
+        "Octahedral"
+      ],
       "correctAnswer": "Square planar",
       "explanation": "XeF4 has 4 bond pairs and 2 lone pairs (steric number 6, sp3d2), giving a square planar geometry.",
       "isVerifiedPyq": false
@@ -627,7 +730,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "Which of the following molecules is paramagnetic according to MOT?",
-      "options": ["B2", "N2", "C2", "F2"],
+      "options": [
+        "B2",
+        "N2",
+        "C2",
+        "F2"
+      ],
       "correctAnswer": "B2",
       "explanation": "B2 (10 electrons) has two unpaired electrons in degenerate pi_2px and pi_2py orbitals, making it paramagnetic.",
       "isVerifiedPyq": false
@@ -641,7 +749,12 @@
       "difficulty": "EASY",
       "questionType": "MCQ",
       "prompt": "A process is spontaneous at all temperatures when:",
-      "options": ["deltaH < 0 and deltaS > 0", "deltaH > 0 and deltaS < 0", "deltaH < 0 and deltaS < 0", "deltaH > 0 and deltaS > 0"],
+      "options": [
+        "deltaH < 0 and deltaS > 0",
+        "deltaH > 0 and deltaS < 0",
+        "deltaH < 0 and deltaS < 0",
+        "deltaH > 0 and deltaS > 0"
+      ],
       "correctAnswer": "deltaH < 0 and deltaS > 0",
       "explanation": "deltaG = deltaH - T*deltaS is always negative when deltaH < 0 and deltaS > 0.",
       "isVerifiedPyq": false
@@ -669,7 +782,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "For N2(g) + 3H2(g) <=> 2NH3(g), Kp and Kc are related by:",
-      "options": ["Kp = Kc (RT)^(-2)", "Kp = Kc (RT)^2", "Kp = Kc (RT)^(-1)", "Kp = Kc"],
+      "options": [
+        "Kp = Kc (RT)^(-2)",
+        "Kp = Kc (RT)^2",
+        "Kp = Kc (RT)^(-1)",
+        "Kp = Kc"
+      ],
       "correctAnswer": "Kp = Kc (RT)^(-2)",
       "explanation": "delta_n_g = 2 - (1 + 3) = -2, so Kp = Kc * (RT)^(-2).",
       "isVerifiedPyq": false
@@ -711,7 +829,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "For a sparingly soluble salt A2B with molar solubility s, its solubility product Ksp is:",
-      "options": ["4s^3", "s^2", "27s^4", "108s^5"],
+      "options": [
+        "4s^3",
+        "s^2",
+        "27s^4",
+        "108s^5"
+      ],
       "correctAnswer": "4s^3",
       "explanation": "A2B <-> 2A+ + B2-. Ksp = (2s)^2 * (s) = 4s^3.",
       "isVerifiedPyq": false
@@ -753,7 +876,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "According to Kohlrausch's law, limiting molar conductivity of CH3COOH equals:",
-      "options": ["Lambda0(CH3COONa) + Lambda0(HCl) - Lambda0(NaCl)", "Lambda0(CH3COONa) - Lambda0(HCl) + Lambda0(NaCl)", "Lambda0(NaCl) + Lambda0(HCl)", "Lambda0(CH3COONa) + Lambda0(NaCl)"],
+      "options": [
+        "Lambda0(CH3COONa) + Lambda0(HCl) - Lambda0(NaCl)",
+        "Lambda0(CH3COONa) - Lambda0(HCl) + Lambda0(NaCl)",
+        "Lambda0(NaCl) + Lambda0(HCl)",
+        "Lambda0(CH3COONa) + Lambda0(NaCl)"
+      ],
       "correctAnswer": "Lambda0(CH3COONa) + Lambda0(HCl) - Lambda0(NaCl)",
       "explanation": "Adding CH3COO- + Na+ + H+ + Cl- and subtracting Na+ + Cl- yields CH3COO- + H+.",
       "isVerifiedPyq": false
@@ -781,7 +909,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "What are the units of rate constant k for a zero-order reaction?",
-      "options": ["mol L^-1 s^-1", "s^-1", "L mol^-1 s^-1", "L^2 mol^-2 s^-1"],
+      "options": [
+        "mol L^-1 s^-1",
+        "s^-1",
+        "L mol^-1 s^-1",
+        "L^2 mol^-2 s^-1"
+      ],
       "correctAnswer": "mol L^-1 s^-1",
       "explanation": "For order n, units of k are (mol L^-1)^(1-n) s^-1. For n = 0, units are mol L^-1 s^-1.",
       "isVerifiedPyq": false
@@ -795,7 +928,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "In an Arrhenius plot of ln(k) vs 1/T, the slope of the straight line is:",
-      "options": ["-Ea / R", "Ea / R", "-Ea / (2.303 R)", "ln(A)"],
+      "options": [
+        "-Ea / R",
+        "Ea / R",
+        "-Ea / (2.303 R)",
+        "ln(A)"
+      ],
       "correctAnswer": "-Ea / R",
       "explanation": "ln(k) = ln(A) - (Ea/R)*(1/T), so slope = -Ea/R.",
       "isVerifiedPyq": false
@@ -809,7 +947,12 @@
       "difficulty": "EASY",
       "questionType": "MCQ",
       "prompt": "Which carbocation is the most stable among the following?",
-      "options": ["(CH3)3C+", "(CH3)2CH+", "CH3CH2+", "CH3+"],
+      "options": [
+        "(CH3)3C+",
+        "(CH3)2CH+",
+        "CH3CH2+",
+        "CH3+"
+      ],
       "correctAnswer": "(CH3)3C+",
       "explanation": "Tertiary butyl carbocation has 9 alpha-H atoms providing maximum hyperconjugation and +I stabilization.",
       "isVerifiedPyq": false
@@ -823,7 +966,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "According to Huckel's rule, how many pi electrons must a planar, cyclic, fully conjugated system have to be aromatic?",
-      "options": ["4n + 2", "4n", "2n + 1", "6n"],
+      "options": [
+        "4n + 2",
+        "4n",
+        "2n + 1",
+        "6n"
+      ],
       "correctAnswer": "4n + 2",
       "explanation": "Huckel's criterion for aromaticity requires (4n + 2) delocalized pi electrons (n = 0, 1, 2, ...).",
       "isVerifiedPyq": false
@@ -837,7 +985,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "Which acid has the highest Ka (strongest acid) among the following?",
-      "options": ["CF3COOH", "CCl3COOH", "CHCl2COOH", "CH3COOH"],
+      "options": [
+        "CF3COOH",
+        "CCl3COOH",
+        "CHCl2COOH",
+        "CH3COOH"
+      ],
       "correctAnswer": "CF3COOH",
       "explanation": "Three strongly electronegative F atoms exert the strongest -I effect, stabilizing the carboxylate conjugate base.",
       "isVerifiedPyq": false
@@ -851,7 +1004,12 @@
       "difficulty": "EASY",
       "questionType": "MCQ",
       "prompt": "An SN2 reaction at a chiral carbon center proceeds with:",
-      "options": ["Complete inversion of configuration", "Complete retention", "Racemization", "No stereochemical change"],
+      "options": [
+        "Complete inversion of configuration",
+        "Complete retention",
+        "Racemization",
+        "No stereochemical change"
+      ],
       "correctAnswer": "Complete inversion of configuration",
       "explanation": "SN2 involves backside nucleophilic attack in a single concerted step, resulting in Walden inversion.",
       "isVerifiedPyq": false
@@ -865,7 +1023,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "Which aldehyde undergoes the Cannizzaro reaction with concentrated NaOH?",
-      "options": ["HCHO", "CH3CHO", "CH3CH2CHO", "PhCH2CHO"],
+      "options": [
+        "HCHO",
+        "CH3CHO",
+        "CH3CH2CHO",
+        "PhCH2CHO"
+      ],
       "correctAnswer": "HCHO",
       "explanation": "Cannizzaro reaction occurs with aldehydes lacking alpha-hydrogen atoms, such as HCHO (formaldehyde).",
       "isVerifiedPyq": false
@@ -879,7 +1042,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "In the Hofmann bromamide degradation, R-CONH2 + Br2 + 4KOH yields:",
-      "options": ["R-NH2 (one carbon less)", "R-CH2-NH2", "R-CN", "R-COOH"],
+      "options": [
+        "R-NH2 (one carbon less)",
+        "R-CH2-NH2",
+        "R-CN",
+        "R-COOH"
+      ],
       "correctAnswer": "R-NH2 (one carbon less)",
       "explanation": "Hofmann bromamide converts primary amides into primary amines with one fewer carbon atom.",
       "isVerifiedPyq": false
@@ -907,7 +1075,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "Which complex is diamagnetic?",
-      "options": ["[Ni(CN)4]2-", "[NiCl4]2-", "[FeF6]3-", "[CoF6]3-"],
+      "options": [
+        "[Ni(CN)4]2-",
+        "[NiCl4]2-",
+        "[FeF6]3-",
+        "[CoF6]3-"
+      ],
       "correctAnswer": "[Ni(CN)4]2-",
       "explanation": "CN- is a strong field ligand causing dsp2 pairing in Ni2+ (d8), leaving 0 unpaired electrons.",
       "isVerifiedPyq": false
@@ -921,7 +1094,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "The relation between tetrahedral (Delta_t) and octahedral (Delta_o) crystal field splitting for the same metal and ligands is:",
-      "options": ["Delta_t = (4/9) Delta_o", "Delta_t = (9/4) Delta_o", "Delta_t = (2/3) Delta_o", "Delta_t = (1/2) Delta_o"],
+      "options": [
+        "Delta_t = (4/9) Delta_o",
+        "Delta_t = (9/4) Delta_o",
+        "Delta_t = (2/3) Delta_o",
+        "Delta_t = (1/2) Delta_o"
+      ],
       "correctAnswer": "Delta_t = (4/9) Delta_o",
       "explanation": "Due to fewer ligands (4 vs 6) and indirect orbital orientation, Delta_t = (4/9) Delta_o.",
       "isVerifiedPyq": false
@@ -949,7 +1127,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "For both roots of x^2 - 2kx + k^2 - 1 = 0 to be greater than 2, which condition must hold?",
-      "options": ["k > 3", "k > 2", "k < 1", "1 < k < 3"],
+      "options": [
+        "k > 3",
+        "k > 2",
+        "k < 1",
+        "1 < k < 3"
+      ],
       "correctAnswer": "k > 3",
       "explanation": "Roots are k - 1 and k + 1. Both > 2 requires smaller root k - 1 > 2 => k > 3.",
       "isVerifiedPyq": false
@@ -991,7 +1174,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "The locus of z satisfying |z - 2| = |z + 2| in the Argand plane is:",
-      "options": ["The imaginary axis", "The real axis", "A circle of radius 2", "Line x = 2"],
+      "options": [
+        "The imaginary axis",
+        "The real axis",
+        "A circle of radius 2",
+        "Line x = 2"
+      ],
       "correctAnswer": "The imaginary axis",
       "explanation": "Perpendicular bisector of (2, 0) and (-2, 0) is the y-axis (imaginary axis).",
       "isVerifiedPyq": false
@@ -1047,7 +1235,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "A fair coin is tossed 4 times. What is the probability of getting at least 3 heads?",
-      "options": ["5/16", "1/4", "3/8", "1/2"],
+      "options": [
+        "5/16",
+        "1/4",
+        "3/8",
+        "1/2"
+      ],
       "correctAnswer": "5/16",
       "explanation": "P(3 heads) + P(4 heads) = C(4,3)/16 + C(4,4)/16 = (4 + 1)/16 = 5/16.",
       "isVerifiedPyq": false
@@ -1089,7 +1282,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "If A is a skew-symmetric matrix of odd order n, then det(A) is always:",
-      "options": ["0", "1", "-1", "n"],
+      "options": [
+        "0",
+        "1",
+        "-1",
+        "n"
+      ],
       "correctAnswer": "0",
       "explanation": "det(A) = det(A^T) = det(-A) = (-1)^n * det(A) = -det(A) for odd n, so det(A) = 0.",
       "isVerifiedPyq": false
@@ -1117,7 +1315,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "Evaluate lim (x -> infinity) (1 + 2/x)^(3x).",
-      "options": ["e^6", "e^2", "e^3", "e^5"],
+      "options": [
+        "e^6",
+        "e^2",
+        "e^3",
+        "e^5"
+      ],
       "correctAnswer": "e^6",
       "explanation": "Using 1^infinity form: exp(lim (x->inf) 3x * (2/x)) = e^6.",
       "isVerifiedPyq": false
@@ -1159,7 +1362,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "The function f(x) = x^3 - 3x is strictly decreasing on the interval:",
-      "options": ["(-1, 1)", "(-infinity, -1)", "(1, infinity)", "(0, 3)"],
+      "options": [
+        "(-1, 1)",
+        "(-infinity, -1)",
+        "(1, infinity)",
+        "(0, 3)"
+      ],
       "correctAnswer": "(-1, 1)",
       "explanation": "f'(x) = 3(x^2 - 1) < 0 when x is in (-1, 1).",
       "isVerifiedPyq": false
@@ -1187,7 +1395,12 @@
       "difficulty": "EASY",
       "questionType": "MCQ",
       "prompt": "Evaluate integral from 0 to pi/2 of (sin^5 x) / (sin^5 x + cos^5 x) dx.",
-      "options": ["pi/4", "pi/2", "pi/3", "0"],
+      "options": [
+        "pi/4",
+        "pi/2",
+        "pi/3",
+        "0"
+      ],
       "correctAnswer": "pi/4",
       "explanation": "By King's property f(x) + f(pi/2 - x) = 1, so 2I = pi/2 => I = pi/4.",
       "isVerifiedPyq": false
@@ -1229,7 +1442,12 @@
       "difficulty": "EASY",
       "questionType": "MCQ",
       "prompt": "What is the integrating factor of dy/dx + (2/x)y = x^2?",
-      "options": ["x^2", "2 ln x", "e^(2x)", "1/x^2"],
+      "options": [
+        "x^2",
+        "2 ln x",
+        "e^(2x)",
+        "1/x^2"
+      ],
       "correctAnswer": "x^2",
       "explanation": "IF = exp(integral (2/x) dx) = exp(2 ln x) = x^2.",
       "isVerifiedPyq": false
@@ -1257,7 +1475,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "The general solution of dy/dx = y/x (x > 0) represents:",
-      "options": ["Straight lines through the origin", "Circles centered at origin", "Parabolas", "Rectangular hyperbolas"],
+      "options": [
+        "Straight lines through the origin",
+        "Circles centered at origin",
+        "Parabolas",
+        "Rectangular hyperbolas"
+      ],
       "correctAnswer": "Straight lines through the origin",
       "explanation": "dy/y = dx/x => ln y = ln x + ln c => y = cx, straight lines through origin.",
       "isVerifiedPyq": false
@@ -1299,7 +1522,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "Two circles with centers C1, C2 and radii r1, r2 intersect orthogonally if:",
-      "options": ["(C1C2)^2 = r1^2 + r2^2", "C1C2 = r1 + r2", "C1C2 = |r1 - r2|", "(C1C2)^2 = r1*r2"],
+      "options": [
+        "(C1C2)^2 = r1^2 + r2^2",
+        "C1C2 = r1 + r2",
+        "C1C2 = |r1 - r2|",
+        "(C1C2)^2 = r1*r2"
+      ],
       "correctAnswer": "(C1C2)^2 = r1^2 + r2^2",
       "explanation": "At intersection, the two radii are perpendicular, forming a right triangle with hypotenuse C1C2.",
       "isVerifiedPyq": false
@@ -1327,7 +1555,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "What is the eccentricity of the ellipse x^2/25 + y^2/9 = 1?",
-      "options": ["4/5", "3/5", "4/3", "5/4"],
+      "options": [
+        "4/5",
+        "3/5",
+        "4/3",
+        "5/4"
+      ],
       "correctAnswer": "4/5",
       "explanation": "e = sqrt(1 - b^2/a^2) = sqrt(1 - 9/25) = sqrt(16/25) = 4/5.",
       "isVerifiedPyq": false
@@ -1341,7 +1574,12 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "What is the eccentricity of any rectangular hyperbola?",
-      "options": ["sqrt(2)", "2", "1/sqrt(2)", "sqrt(3)"],
+      "options": [
+        "sqrt(2)",
+        "2",
+        "1/sqrt(2)",
+        "sqrt(3)"
+      ],
       "correctAnswer": "sqrt(2)",
       "explanation": "In a rectangular hyperbola, a = b, so e = sqrt(1 + b^2/a^2) = sqrt(2).",
       "isVerifiedPyq": false
@@ -1383,9 +1621,3801 @@
       "difficulty": "MEDIUM",
       "questionType": "MCQ",
       "prompt": "If vectors a, b, c are coplanar, then their scalar triple product [a b c] is:",
-      "options": ["0", "1", "|a||b||c|", "-1"],
+      "options": [
+        "0",
+        "1",
+        "|a||b||c|",
+        "-1"
+      ],
       "correctAnswer": "0",
       "explanation": "Coplanar vectors form a parallelepiped of zero volume, so [a b c] = 0.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-units-easy-1",
+      "topicId": "phy-unit-dim",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Which physical quantity has the same dimensional formula as impulse?",
+      "options": [
+        "Force",
+        "Momentum",
+        "Work",
+        "Power"
+      ],
+      "correctAnswer": "Momentum",
+      "explanation": "Impulse = F·Δt = Δp, so both impulse and linear momentum have dimensions [MLT⁻¹].",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-units-medium-1",
+      "topicId": "phy-unit-dim",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "If force (F), velocity (V), and time (T) are chosen as fundamental units, the dimensions of mass are:",
+      "options": [
+        "[F V⁻¹ T]",
+        "[F V T⁻¹]",
+        "[F V⁻¹ T⁻¹]",
+        "[F V² T⁻¹]"
+      ],
+      "correctAnswer": "[F V⁻¹ T]",
+      "explanation": "From F = m·a = m·V/T, m = F·T/V = [F V⁻¹ T].",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-units-hard-1",
+      "topicId": "phy-unit-dim",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "The percentage errors in measuring mass and radius of a sphere are 1% and 2% respectively. What is the maximum percentage error in its density?",
+      "options": [],
+      "correctAnswer": "7",
+      "explanation": "Density ρ = M / (4/3 π R³). Δρ/ρ = ΔM/M + 3(ΔR/R) = 1% + 3(2%) = 7%.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-units-hard-2",
+      "topicId": "phy-unit-dim",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In a vernier callipers, 1 MSD = 1 mm and 10 VSD = 9 MSD. When jaws touch, zero of vernier is left of main scale zero with 6th VSD coinciding. Zero error is:",
+      "options": [
+        "+0.6 mm",
+        "-0.4 mm",
+        "-0.6 mm",
+        "+0.4 mm"
+      ],
+      "correctAnswer": "-0.4 mm",
+      "explanation": "Least count = 0.1 mm. Since vernier zero is to the left, negative zero error = -(10 - 6) × 0.1 mm = -0.4 mm.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-units-hard-3",
+      "topicId": "phy-unit-dim",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In the van der Waals equation (P + a/V²)(V - b) = RT, the dimensional formula of a/b is the same as that of:",
+      "options": [
+        "Pressure",
+        "Work per mole",
+        "Force",
+        "Momentum"
+      ],
+      "correctAnswer": "Work per mole",
+      "explanation": "a/V² has dimensions of P, so [a] = [P][V²]. [b] = [V]. Thus [a/b] = [P][V] = work/energy per mole.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-kinematics-hard-1",
+      "topicId": "phy-kin-1d",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "A particle moves along the x-axis such that x = t³ - 6t² + 9t + 4 (in meters). Find the distance (in m) travelled by the particle in the first 3 seconds.",
+      "options": [],
+      "correctAnswer": "8",
+      "explanation": "v = dx/dt = 3t² - 12t + 9 = 3(t-1)(t-3). Particle turns at t = 1s. x(0)=4, x(1)=8, x(3)=4. Distance = |8-4| + |4-8| = 8 m.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-kinematics-hard-2",
+      "topicId": "phy-kin-2d",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A projectile is fired at 45° with speed u. What is the radius of curvature of its trajectory at the highest point?",
+      "options": [
+        "u² / g",
+        "u² / (2g)",
+        "u² / (4g)",
+        "2u² / g"
+      ],
+      "correctAnswer": "u² / (2g)",
+      "explanation": "At highest point, speed v = u cos45° = u/√2 and normal acceleration is g. Radius of curvature R = v²/g = u²/(2g).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-nlm-hard-1",
+      "topicId": "phy-nlm-fbd",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "A block of mass 2 kg rests on a rough horizontal floor (μ = 0.5). A horizontal force F = 2t (N) acts on it. Find the speed (in m/s) of the block at t = 7 s (g = 10 m/s²).",
+      "options": [],
+      "correctAnswer": "2",
+      "explanation": "Limiting friction = μmg = 10 N, so motion starts at t = 5 s. For t > 5, a = (2t - 10)/2 = t - 5. v = ∫₅⁷ (t - 5) dt = [(t-5)²/2]₅⁷ = 2 m/s.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-nlm-hard-2",
+      "topicId": "phy-nlm-friction",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A monkey of mass 20 kg climbs a light rope passing over a smooth pulley with a 25 kg block on the other side. With what minimum acceleration must the monkey climb up to lift the 25 kg block? (g = 10 m/s²)",
+      "options": [
+        "2.5 m/s²",
+        "5 m/s²",
+        "1.5 m/s²",
+        "10 m/s²"
+      ],
+      "correctAnswer": "2.5 m/s²",
+      "explanation": "To lift 25 kg block, tension T ≥ 250 N. For monkey: T - mg = ma => 250 - 200 = 20a => a = 2.5 m/s².",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-wep-hard-1",
+      "topicId": "phy-wep-theorem",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "A particle of mass 1 kg moves under a force F = (3x²) N from x = 0 to x = 2 m starting from rest. Find its speed (in m/s) at x = 2 m.",
+      "options": [],
+      "correctAnswer": "4",
+      "explanation": "Work W = ∫₀² 3x² dx = [x³]₀² = 8 J. By work-energy theorem, ½mv² = 8 => v² = 16 => v = 4 m/s.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-wep-hard-2",
+      "topicId": "phy-wep-theorem",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A pendulum bob of mass m is released from horizontal position. At the lowest point, the tension in the string is:",
+      "options": [
+        "mg",
+        "2mg",
+        "3mg",
+        "4mg"
+      ],
+      "correctAnswer": "3mg",
+      "explanation": "Speed at bottom v² = 2gL. Tension T = mg + mv²/L = mg + 2mg = 3mg.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-wep-hard-3",
+      "topicId": "phy-wep-theorem",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A body of mass 2 kg is dropped from height 10 m onto a spring of constant k = 800 N/m. Maximum compression of the spring is approximately (g = 10 m/s²):",
+      "options": [
+        "0.5 m",
+        "0.73 m",
+        "1.0 m",
+        "0.25 m"
+      ],
+      "correctAnswer": "0.73 m",
+      "explanation": "mg(h + x) = ½kx² => 20(10 + x) = 400x² => 20x² - x - 10 = 0 => x = (1 + √801)/40 ≈ 0.73 m.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-rotational-hard-1",
+      "topicId": "phy-com-collisions",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "A solid sphere rolls without slipping down an inclined plane of angle 30°. Find its linear acceleration (in m/s²) if g = 9.8 m/s² (round to 1 decimal).",
+      "options": [],
+      "correctAnswer": "3.5",
+      "explanation": "a = g sinθ / (1 + I/(mR²)) = 9.8 × 0.5 / (1 + 2/5) = 4.9 × 5/7 = 3.5 m/s².",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-rotational-hard-2",
+      "topicId": "phy-rot-moi",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A uniform rod of mass M and length L is pivoted at one end and released from horizontal. Its initial angular acceleration is:",
+      "options": [
+        "g / L",
+        "3g / (2L)",
+        "2g / L",
+        "3g / L"
+      ],
+      "correctAnswer": "3g / (2L)",
+      "explanation": "τ = Mg(L/2), I = ML²/3. α = τ/I = (MgL/2)/(ML²/3) = 3g/(2L).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-gravitation-easy-1",
+      "topicId": "phy-grav-field",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "At what height above Earth’s surface (radius R) does the acceleration due to gravity drop to g/4?",
+      "options": [
+        "R/2",
+        "R",
+        "2R",
+        "3R"
+      ],
+      "correctAnswer": "R",
+      "explanation": "g' = g R²/(R+h)² = g/4 => R+h = 2R => h = R.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-gravitation-medium-1",
+      "topicId": "phy-grav-field",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "The escape velocity from Earth is 11.2 km/s. What is the escape velocity from a planet with twice the radius and half the mean density of Earth?",
+      "options": [
+        "11.2 km/s",
+        "15.8 km/s",
+        "22.4 km/s",
+        "5.6 km/s"
+      ],
+      "correctAnswer": "15.8 km/s",
+      "explanation": "v_e = √(2GM/R) ∝ R√ρ. Ratio = 2 × √(1/2) = √2 => 11.2 × 1.414 ≈ 15.8 km/s.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-gravitation-hard-1",
+      "topicId": "phy-grav-field",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Two stars of masses M and 2M separated by distance d rotate about their common centre of mass. If the period of revolution is T, find T² × GM / (π² d³).",
+      "options": [],
+      "correctAnswer": "1.33",
+      "explanation": "ω² = 3GM/d³, T = 2π/ω => T² = 4π²d³/(3GM) => T²GM/(π²d³) = 4/3 ≈ 1.33.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-gravitation-hard-2",
+      "topicId": "phy-grav-field",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A satellite orbits Earth in a circular orbit of radius r with kinetic energy K. The minimum additional energy required to escape Earth’s gravity is:",
+      "options": [
+        "K",
+        "2K",
+        "K/2",
+        "3K/2"
+      ],
+      "correctAnswer": "K",
+      "explanation": "Total energy E = -K. To escape (E=0), additional energy needed = 0 - (-K) = K.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-gravitation-hard-3",
+      "topicId": "phy-grav-field",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A particle is projected vertically upward from Earth’s surface with speed v_e / 2. The maximum height reached above the surface (in terms of R) is:",
+      "options": [
+        "R/3",
+        "R/2",
+        "R",
+        "2R/3"
+      ],
+      "correctAnswer": "R/3",
+      "explanation": "By energy conservation: -GMm/R + ½m(GM/2R) = -GMm/(R+h) => -3/(4R) = -1/(R+h) => h = R/3.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-solids-fluids-easy-1",
+      "topicId": "phy-elasticity-fluids",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "If two wires of the same material have lengths in ratio 1:2 and radii in ratio 2:1, under the same load their extensions are in ratio:",
+      "options": [
+        "1:8",
+        "8:1",
+        "1:4",
+        "4:1"
+      ],
+      "correctAnswer": "1:8",
+      "explanation": "ΔL = FL/(πr²Y). Ratio = (1/2) × (1/2)² = 1/8.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-solids-fluids-medium-1",
+      "topicId": "phy-elasticity-fluids",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Water rises to height 6 cm in a capillary tube. If the tube is tilted at 60° to the vertical, the length of water column in the tube will be:",
+      "options": [
+        "6 cm",
+        "12 cm",
+        "3 cm",
+        "6√3 cm"
+      ],
+      "correctAnswer": "12 cm",
+      "explanation": "Vertical height h = 6 cm remains constant; column length L = h / cos60° = 12 cm.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-solids-fluids-hard-1",
+      "topicId": "phy-elasticity-fluids",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Eight identical spherical mercury drops of radius 1 mm coalesce into a single big drop. Find the ratio of surface energy of the big drop to the total surface energy of the 8 small drops.",
+      "options": [],
+      "correctAnswer": "0.5",
+      "explanation": "R = 8^(1/3) r = 2r. Surface energy U ∝ area. U_big / U_small = 4π(2r)² / (8 × 4πr²) = 4/8 = 0.5.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-solids-fluids-hard-2",
+      "topicId": "phy-thermal-transfer",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A cylindrical tank of cross-section A has a small hole of area a (a << A) at depth h. The time taken to empty the tank from height H to H/4 is proportional to:",
+      "options": [
+        "√H",
+        "H",
+        "H^(3/2)",
+        "1/√H"
+      ],
+      "correctAnswer": "√H",
+      "explanation": "t = (A/a)√(2/g)(√H - √(H/4)) = (A/a)√(H/(2g)) ∝ √H.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-solids-fluids-hard-3",
+      "topicId": "phy-elasticity-fluids",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Two rods of equal length and cross-section with thermal conductivities K₁ and K₂ are joined in series. Their equivalent conductivity is:",
+      "options": [
+        "K₁ + K₂",
+        "(K₁ + K₂)/2",
+        "2K₁K₂/(K₁ + K₂)",
+        "√(K₁K₂)"
+      ],
+      "correctAnswer": "2K₁K₂/(K₁ + K₂)",
+      "explanation": "In series, thermal resistances add: 2L/(K_eq A) = L/(K₁A) + L/(K₂A) => K_eq = 2K₁K₂/(K₁+K₂).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-thermo-easy-1",
+      "topicId": "phy-thermo-processes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "In an isothermal expansion of an ideal gas, which quantity remains zero?",
+      "options": [
+        "Work done",
+        "Heat absorbed",
+        "Change in internal energy",
+        "Change in entropy"
+      ],
+      "correctAnswer": "Change in internal energy",
+      "explanation": "For an ideal gas, U depends only on temperature T. Isothermal => ΔT = 0 => ΔU = 0.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-thermo-medium-1",
+      "topicId": "phy-thermo-processes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "A Carnot engine operates between 500 K and 300 K. If it absorbs 1000 J from the source, the work output is:",
+      "options": [
+        "400 J",
+        "600 J",
+        "500 J",
+        "200 J"
+      ],
+      "correctAnswer": "400 J",
+      "explanation": "η = 1 - T₂/T₁ = 1 - 300/500 = 0.4. Work W = ηQ₁ = 0.4 × 1000 = 400 J.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-thermo-hard-1",
+      "topicId": "phy-thermo-processes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "One mole of a monoatomic ideal gas undergoes a process P = αT^(1/2). Find the molar heat capacity of the gas in units of R.",
+      "options": [],
+      "correctAnswer": "2",
+      "explanation": "PV = RT and P = αT^(1/2) => V ∝ T^(1/2) => PV⁻¹ = const (n = -1). C = Cv + R/(1-n) = 1.5R + R/2 = 2R.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-thermo-hard-2",
+      "topicId": "phy-thermo-processes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "An ideal gas (γ = 1.5) is compressed adiabatically from volume V to V/4. The ratio of final pressure to initial pressure is:",
+      "options": [
+        "4",
+        "8",
+        "16",
+        "2"
+      ],
+      "correctAnswer": "8",
+      "explanation": "P₂/P₁ = (V₁/V₂)^γ = 4^(3/2) = 8.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-thermo-hard-3",
+      "topicId": "phy-thermo-processes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "One mole of a monoatomic gas at 300 K is mixed with one mole of a diatomic gas at 380 K. The final equilibrium temperature is:",
+      "options": [
+        "340 K",
+        "350 K",
+        "360 K",
+        "330 K"
+      ],
+      "correctAnswer": "350 K",
+      "explanation": "n₁Cv₁(T-300) + n₂Cv₂(T-380) = 0 => 1.5(T-300) + 2.5(T-380) = 0 => 4T = 1400 => T = 350 K.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-ktg-easy-1",
+      "topicId": "phy-ktg-speeds",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "At constant temperature, the RMS speed of gas molecules of molar mass M is proportional to:",
+      "options": [
+        "√M",
+        "1/√M",
+        "M",
+        "1/M"
+      ],
+      "correctAnswer": "1/√M",
+      "explanation": "v_rms = √(3RT/M), so at constant T, v_rms ∝ 1/√M.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-ktg-medium-1",
+      "topicId": "phy-ktg-speeds",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "The ratio of specific heats γ = Cp/Cv for a rigid diatomic gas at room temperature is:",
+      "options": [
+        "5/3",
+        "7/5",
+        "9/7",
+        "4/3"
+      ],
+      "correctAnswer": "7/5",
+      "explanation": "A rigid diatomic molecule has 5 degrees of freedom (3 translational + 2 rotational). γ = 1 + 2/5 = 7/5.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-ktg-hard-1",
+      "topicId": "phy-ktg-speeds",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "At what temperature (in K) is the RMS speed of hydrogen molecules equal to that of oxygen molecules at 400 K? (M_H2 = 2, M_O2 = 32)",
+      "options": [],
+      "correctAnswer": "25",
+      "explanation": "√(3RT_H/2) = √(3R·400/32) => T_H/2 = 400/32 = 12.5 => T_H = 25 K.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-ktg-hard-2",
+      "topicId": "phy-ktg-speeds",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A vessel contains 1 mole of O₂ and 2 moles of He at temperature T. The effective γ of the mixture is:",
+      "options": [
+        "19/13",
+        "23/15",
+        "17/11",
+        "7/5"
+      ],
+      "correctAnswer": "17/11",
+      "explanation": "Cv_mix = (1×2.5R + 2×1.5R)/3 = 5.5R/3. Cp_mix = Cv_mix + R = 8.5R/3. γ = 8.5/5.5 = 17/11.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-ktg-hard-3",
+      "topicId": "phy-ktg-speeds",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If the mean free path of gas molecules at pressure P and temperature T is λ, what will it be at pressure 2P and temperature 2T?",
+      "options": [
+        "λ",
+        "2λ",
+        "λ/2",
+        "4λ"
+      ],
+      "correctAnswer": "λ",
+      "explanation": "λ = kT/(√2 π d² P). Since T and P both double, T/P is unchanged, so λ remains unchanged.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-osc-waves-easy-1",
+      "topicId": "phy-shm",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "In SHM, the phase difference between displacement and acceleration is:",
+      "options": [
+        "0",
+        "π/2",
+        "π",
+        "2π"
+      ],
+      "correctAnswer": "π",
+      "explanation": "a = -ω²x, so acceleration is always opposite in direction to displacement (phase difference π).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-osc-waves-medium-1",
+      "topicId": "phy-shm",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "A particle executes SHM with amplitude 10 cm and time period 2 s. Its maximum speed (in cm/s) is:",
+      "options": [
+        "5π",
+        "10π",
+        "20π",
+        "π"
+      ],
+      "correctAnswer": "10π",
+      "explanation": "v_max = ωA = (2π/T)A = (2π/2)×10 = 10π cm/s.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-osc-waves-hard-1",
+      "topicId": "phy-shm",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Two tuning forks A and B produce 4 beats/sec. When B is loaded with wax, the beat frequency becomes 2 beats/sec. If frequency of A is 256 Hz, find the original frequency (in Hz) of B.",
+      "options": [],
+      "correctAnswer": "260",
+      "explanation": "Since loading B decreases its frequency and beats drop from 4 to 2, f_B was originally greater than f_A: f_B = 256 + 4 = 260 Hz.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-osc-waves-hard-2",
+      "topicId": "phy-waves-sound",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "An open organ pipe of length L vibrates in its fundamental mode. If one end is suddenly closed, the new fundamental frequency becomes:",
+      "options": [
+        "Half",
+        "Double",
+        "Same",
+        "One-fourth"
+      ],
+      "correctAnswer": "Half",
+      "explanation": "Open pipe f₁ = v/(2L); closed pipe f₁' = v/(4L) = f₁/2.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-osc-waves-hard-3",
+      "topicId": "phy-shm",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A block of mass m hangs from two identical springs of constant k connected in parallel. Its time period of vertical oscillation is:",
+      "options": [
+        "2π√(m/k)",
+        "2π√(m/2k)",
+        "2π√(2m/k)",
+        "π√(m/k)"
+      ],
+      "correctAnswer": "2π√(m/2k)",
+      "explanation": "In parallel, k_eq = k + k = 2k, so T = 2π√(m/(2k)).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-electrostatics-hard-1",
+      "topicId": "phy-elec-gauss",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "A parallel-plate capacitor of capacitance 6 μF is charged to 100 V and then disconnected. A dielectric slab of K = 3 is inserted to fill the space completely. Find the final energy stored (in mJ).",
+      "options": [],
+      "correctAnswer": "10",
+      "explanation": "Initial U = ½CV² = ½(6×10⁻⁶)(10⁴) = 30 mJ. Charge Q is constant, so U_final = U/K = 30/3 = 10 mJ.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-electrostatics-hard-2",
+      "topicId": "phy-elec-potential",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Eight identical charged water drops each at potential 10 V merge to form one large drop. The potential of the large drop is:",
+      "options": [
+        "20 V",
+        "40 V",
+        "80 V",
+        "10 V"
+      ],
+      "correctAnswer": "40 V",
+      "explanation": "V_big = N^(2/3) V_small = 8^(2/3) × 10 = 4 × 10 = 40 V.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-electrostatics-hard-3",
+      "topicId": "phy-elec-gauss",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "An electric dipole of moment p is placed in a uniform electric field E. The work done in rotating it from stable equilibrium (0°) to unstable equilibrium (180°) is:",
+      "options": [
+        "pE",
+        "2pE",
+        "0",
+        "-pE"
+      ],
+      "correctAnswer": "2pE",
+      "explanation": "W = pE(cos0° - cos180°) = pE(1 - (-1)) = 2pE.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-current-hard-1",
+      "topicId": "phy-cur-circuits",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "A wire of resistance 16 Ω is stretched uniformly to double its original length. What is its new resistance (in Ω)?",
+      "options": [],
+      "correctAnswer": "64",
+      "explanation": "Volume is constant, so R ∝ L². Doubling length makes R_new = 4 × 16 = 64 Ω.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-current-hard-2",
+      "topicId": "phy-cur-circuits",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Two cells of EMFs 2 V and 4 V with internal resistances 1 Ω and 2 Ω are connected in parallel with like poles together. The equivalent EMF is:",
+      "options": [
+        "8/3 V",
+        "3 V",
+        "10/3 V",
+        "2.5 V"
+      ],
+      "correctAnswer": "8/3 V",
+      "explanation": "E_eq = (E₁/r₁ + E₂/r₂)/(1/r₁ + 1/r₂) = (2/1 + 4/2)/(1 + 0.5) = 4 / 1.5 = 8/3 V.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-current-hard-3",
+      "topicId": "phy-cur-circuits",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In a metre bridge experiment, the null point is found at 40 cm from the left end. If a 12 Ω resistor is connected in parallel with the right-gap resistance S, the null point shifts to 50 cm. Find S:",
+      "options": [
+        "12 Ω",
+        "6 Ω",
+        "18 Ω",
+        "24 Ω"
+      ],
+      "correctAnswer": "6 Ω",
+      "explanation": "Initially R/S = 40/60 = 2/3. With 12||S: R/(12S/(12+S)) = 50/50 = 1 => (2/3)S = 12S/(12+S) => 2(12+S) = 36 => S = 6 Ω.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-magnetism-easy-1",
+      "topicId": "phy-mag-fields",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "A charge q moves with velocity v parallel to a uniform magnetic field B. The magnetic force on the charge is:",
+      "options": [
+        "qvB",
+        "qvB/2",
+        "Zero",
+        "qB/v"
+      ],
+      "correctAnswer": "Zero",
+      "explanation": "F = q(v × B) = qvB sin0° = 0.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-magnetism-medium-1",
+      "topicId": "phy-mag-fields",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "A long straight wire carries a current of 10 A. The magnetic field at a perpendicular distance of 0.2 m from it is:",
+      "options": [
+        "10⁻⁵ T",
+        "2 × 10⁻⁵ T",
+        "5 × 10⁻⁵ T",
+        "10⁻⁶ T"
+      ],
+      "correctAnswer": "10⁻⁵ T",
+      "explanation": "B = μ₀I/(2πr) = (4π×10⁻⁷ × 10)/(2π × 0.2) = 10⁻⁵ T.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-magnetism-hard-1",
+      "topicId": "phy-mag-fields",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "A proton and an α-particle enter a uniform magnetic field perpendicularly with the same kinetic energy. What is the ratio of the radius of circular path of α-particle to that of proton?",
+      "options": [],
+      "correctAnswer": "1",
+      "explanation": "r = √(2mK)/(qB). For proton (m, e) and α (4m, 2e): √4 / 2 = 2/2 = 1.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-magnetism-hard-2",
+      "topicId": "phy-mag-fields",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A circular coil of 100 turns and radius 0.1 m carries 1 A current. Its magnetic dipole moment is:",
+      "options": [
+        "π A·m²",
+        "2π A·m²",
+        "0.1π A·m²",
+        "10π A·m²"
+      ],
+      "correctAnswer": "π A·m²",
+      "explanation": "M = NIA = 100 × 1 × π(0.1)² = π A·m².",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-magnetism-hard-3",
+      "topicId": "phy-mag-fields",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A galvanometer of resistance 50 Ω gives full-scale deflection for 2 mA. To convert it into an ammeter of range 0–2 A, the shunt resistance required is approximately:",
+      "options": [
+        "0.05 Ω",
+        "0.5 Ω",
+        "5 Ω",
+        "0.005 Ω"
+      ],
+      "correctAnswer": "0.05 Ω",
+      "explanation": "S = I_g G / (I - I_g) = (0.002 × 50) / (2 - 0.002) ≈ 0.05 Ω.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emi-ac-easy-1",
+      "topicId": "phy-emi-faraday",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Lenz’s law is a direct consequence of the law of conservation of:",
+      "options": [
+        "Charge",
+        "Momentum",
+        "Energy",
+        "Mass"
+      ],
+      "correctAnswer": "Energy",
+      "explanation": "Induced EMF opposes the cause producing it, requiring mechanical work to be converted into electrical energy.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emi-ac-medium-1",
+      "topicId": "phy-emi-faraday",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "In a series LCR circuit at resonance, the phase difference between applied voltage and current is:",
+      "options": [
+        "π/2",
+        "π",
+        "0",
+        "π/4"
+      ],
+      "correctAnswer": "0",
+      "explanation": "At resonance X_L = X_C, so impedance Z = R (purely resistive) and phase angle φ = 0.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emi-ac-hard-1",
+      "topicId": "phy-emi-faraday",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "A coil of inductance 0.5 H and resistance 100 Ω is connected to a 200 V, 50 Hz AC supply. Find the impedance (in Ω, rounded to nearest integer; take π = 3.14).",
+      "options": [],
+      "correctAnswer": "186",
+      "explanation": "X_L = 2πfL = 2×3.14×50×0.5 = 157 Ω. Z = √(100² + 157²) = √34649 ≈ 186 Ω.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emi-ac-hard-2",
+      "topicId": "phy-ac-circuits",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A conducting rod of length L rotates with angular velocity ω about one end in a uniform perpendicular magnetic field B. The induced EMF across its ends is:",
+      "options": [
+        "BωL²",
+        "½ BωL²",
+        "2 BωL²",
+        "¼ BωL²"
+      ],
+      "correctAnswer": "½ BωL²",
+      "explanation": "ε = ∫₀^L B(ωr)dr = ½ BωL².",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emi-ac-hard-3",
+      "topicId": "phy-emi-faraday",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In an ideal step-up transformer, the turns ratio N_s / N_p = 10. If input power is 100 W at 20 V, the output current is:",
+      "options": [
+        "0.5 A",
+        "5 A",
+        "50 A",
+        "0.05 A"
+      ],
+      "correctAnswer": "0.5 A",
+      "explanation": "V_s = 10 × 20 = 200 V. For ideal transformer P_out = P_in = 100 W => I_s = 100/200 = 0.5 A.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emw-easy-1",
+      "topicId": "phy-emw-spectrum",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Which electromagnetic waves have the shortest wavelength among the following?",
+      "options": [
+        "Microwaves",
+        "Infrared",
+        "Ultraviolet",
+        "X-rays"
+      ],
+      "correctAnswer": "X-rays",
+      "explanation": "Order of decreasing wavelength: Microwaves > IR > UV > X-rays.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emw-medium-1",
+      "topicId": "phy-emw-spectrum",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "In an electromagnetic wave in vacuum, the electric field amplitude is E₀ = 120 N/C. The magnetic field amplitude B₀ is:",
+      "options": [
+        "4 × 10⁻⁷ T",
+        "3 × 10⁻⁷ T",
+        "4 × 10⁻⁸ T",
+        "1.2 × 10⁻⁶ T"
+      ],
+      "correctAnswer": "4 × 10⁻⁷ T",
+      "explanation": "B₀ = E₀/c = 120 / (3 × 10⁸) = 4 × 10⁻⁷ T.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emw-hard-1",
+      "topicId": "phy-emw-spectrum",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "A plane EM wave of intensity 27 W/m² is completely absorbed by a surface of area 0.2 m² in 10 s. Find the momentum transferred to the surface in units of 10⁻⁷ N·s.",
+      "options": [],
+      "correctAnswer": "1.8",
+      "explanation": "Total energy U = IAt = 27 × 0.2 × 10 = 54 J. Momentum p = U/c = 54 / (3×10⁸) = 1.8 × 10⁻⁷ N·s.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emw-hard-2",
+      "topicId": "phy-emw-spectrum",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If E = E₀ sin(ωt - kx) ĵ and B = B₀ sin(ωt - kx) k̂, the direction of propagation of the wave is:",
+      "options": [
+        "+x",
+        "-x",
+        "+y",
+        "+z"
+      ],
+      "correctAnswer": "+x",
+      "explanation": "Direction of propagation is along E × B = ĵ × k̂ = +î (+x direction).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-emw-hard-3",
+      "topicId": "phy-emw-spectrum",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The displacement current in a parallel-plate capacitor of capacitance 2 μF when voltage changes at 5 V/s is:",
+      "options": [
+        "10 μA",
+        "2.5 μA",
+        "5 μA",
+        "1 μA"
+      ],
+      "correctAnswer": "10 μA",
+      "explanation": "I_d = C (dV/dt) = 2 μF × 5 V/s = 10 μA.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-optics-hard-1",
+      "topicId": "phy-opt-ray",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "In Young’s double-slit experiment, slit separation is 1 mm, screen distance is 1 m, and wavelength is 600 nm. Find the fringe width (in mm).",
+      "options": [],
+      "correctAnswer": "0.6",
+      "explanation": "β = λD/d = (600×10⁻⁹ × 1) / (10⁻³) = 0.6 × 10⁻³ m = 0.6 mm.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-optics-hard-2",
+      "topicId": "phy-opt-wave",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A convex lens of focal length 20 cm (μ = 1.5) is immersed in water (μ = 4/3). Its new focal length becomes:",
+      "options": [
+        "40 cm",
+        "60 cm",
+        "80 cm",
+        "20 cm"
+      ],
+      "correctAnswer": "80 cm",
+      "explanation": "f_w / f_a = (μ_g - 1) / (μ_g/μ_w - 1) = 0.5 / (1.5/(4/3) - 1) = 0.5 / (1/8) = 4 => f_w = 80 cm.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-optics-hard-3",
+      "topicId": "phy-opt-ray",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Two coherent sources of intensity ratio 9:1 interfere. The ratio of maximum to minimum intensity in the interference pattern is:",
+      "options": [
+        "4:1",
+        "9:1",
+        "16:1",
+        "25:1"
+      ],
+      "correctAnswer": "4:1",
+      "explanation": "I_max/I_min = (√9 + √1)² / (√9 - √1)² = 16/4 = 4:1.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-modern-hard-1",
+      "topicId": "phy-mod-photo",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "The half-life of a radioactive sample is 10 days. After how many days will 75% of the sample decay?",
+      "options": [],
+      "correctAnswer": "20",
+      "explanation": "Remaining = 25% = (1/2)². Thus 2 half-lives = 2 × 10 = 20 days.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-modern-hard-2",
+      "topicId": "phy-mod-photo",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The de Broglie wavelength of an electron accelerated through potential V is λ. If V is increased to 4V, the wavelength becomes:",
+      "options": [
+        "λ/2",
+        "2λ",
+        "λ/4",
+        "4λ"
+      ],
+      "correctAnswer": "λ/2",
+      "explanation": "λ = h/√(2meV) ∝ 1/√V. When V becomes 4V, λ becomes λ/2.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-modern-hard-3",
+      "topicId": "phy-mod-photo",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The ratio of shortest wavelength of Lyman series to shortest wavelength of Balmer series in hydrogen is:",
+      "options": [
+        "1:4",
+        "4:1",
+        "1:2",
+        "3:4"
+      ],
+      "correctAnswer": "1:4",
+      "explanation": "Lyman series limit: 1/λ_L = R(1). Balmer limit: 1/λ_B = R/4. Ratio λ_L/λ_B = 1/4.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-semiconductors-easy-1",
+      "topicId": "phy-semi-diodes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "In a p-type semiconductor, the majority charge carriers are:",
+      "options": [
+        "Electrons",
+        "Holes",
+        "Protons",
+        "Positrons"
+      ],
+      "correctAnswer": "Holes",
+      "explanation": "Doping with trivalent impurities creates holes as majority carriers.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-semiconductors-medium-1",
+      "topicId": "phy-semi-diodes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Which logic gate produces output 1 only when all inputs are 0?",
+      "options": [
+        "NAND",
+        "NOR",
+        "XOR",
+        "AND"
+      ],
+      "correctAnswer": "NOR",
+      "explanation": "NOR is NOT(A OR B), which is 1 only when A=0 and B=0.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-semiconductors-hard-1",
+      "topicId": "phy-semi-diodes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "In a common-emitter transistor amplifier, β = 50. If the base current changes by 20 μA, find the change in collector current (in mA).",
+      "options": [],
+      "correctAnswer": "1",
+      "explanation": "ΔI_c = β ΔI_b = 50 × 20 μA = 1000 μA = 1 mA.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-semiconductors-hard-2",
+      "topicId": "phy-semi-diodes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A Zener diode of breakdown voltage 6 V is connected across a 12 V supply via a 300 Ω series resistor, with a 600 Ω load in parallel. The Zener current is:",
+      "options": [
+        "10 mA",
+        "20 mA",
+        "30 mA",
+        "5 mA"
+      ],
+      "correctAnswer": "10 mA",
+      "explanation": "Total current through 300 Ω = (12-6)/300 = 20 mA. Load current = 6/600 = 10 mA. Zener current = 20 - 10 = 10 mA.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-semiconductors-hard-3",
+      "topicId": "phy-semi-diodes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The output Y of a 2-input NAND gate followed by a NOT gate (built from a shorted NAND) is equivalent to:",
+      "options": [
+        "OR",
+        "AND",
+        "NOR",
+        "XOR"
+      ],
+      "correctAnswer": "AND",
+      "explanation": "NOT(NAND(A,B)) = AND(A,B).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-experiments-easy-1",
+      "topicId": "phy-exp-lab",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "The least count of a standard screw gauge with pitch 0.5 mm and 50 circular scale divisions is:",
+      "options": [
+        "0.01 mm",
+        "0.1 mm",
+        "0.001 mm",
+        "0.05 mm"
+      ],
+      "correctAnswer": "0.01 mm",
+      "explanation": "Least count = Pitch / Divisions = 0.5 / 50 = 0.01 mm.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-experiments-medium-1",
+      "topicId": "phy-exp-lab",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "In a simple pendulum experiment, if the length is measured with 1% error and time period with 2% error, the maximum percentage error in g is:",
+      "options": [
+        "3%",
+        "5%",
+        "4%",
+        "2%"
+      ],
+      "correctAnswer": "5%",
+      "explanation": "g = 4π²L/T² => Δg/g = ΔL/L + 2(ΔT/T) = 1% + 2(2%) = 5%.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-experiments-hard-1",
+      "topicId": "phy-exp-lab",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "In a resonance column experiment, first resonance occurs at 16 cm and second at 50 cm for a tuning fork of frequency 500 Hz. Find the speed of sound (in m/s).",
+      "options": [],
+      "correctAnswer": "340",
+      "explanation": "v = 2f(l₂ - l₁) = 2 × 500 × (0.50 - 0.16) = 1000 × 0.34 = 340 m/s.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-experiments-hard-2",
+      "topicId": "phy-exp-lab",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In Ohm’s law verification using a voltmeter (1000 Ω) and ammeter (1 Ω) for a ~10 Ω resistor, which connection minimizes error?",
+      "options": [
+        "Voltmeter across R only",
+        "Voltmeter across R + ammeter",
+        "Both equal",
+        "Neither works"
+      ],
+      "correctAnswer": "Voltmeter across R only",
+      "explanation": "Since R << R_V (10 << 1000), voltmeter draws negligible current (~1%), whereas ammeter in series adds 10% error if included inside voltmeter.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-phy-experiments-hard-3",
+      "topicId": "phy-exp-lab",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The focal length of a concave mirror is measured by u-v method. If u = -30 cm and v = -60 cm, the focal length is:",
+      "options": [
+        "-20 cm",
+        "-45 cm",
+        "-15 cm",
+        "-30 cm"
+      ],
+      "correctAnswer": "-20 cm",
+      "explanation": "1/f = 1/v + 1/u = -1/60 - 1/30 = -3/60 = -1/20 => f = -20 cm.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-atomic-hard-1",
+      "topicId": "che-atom-quantum",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many radial nodes are present in a 4p orbital?",
+      "options": [],
+      "correctAnswer": "2",
+      "explanation": "Radial nodes = n - l - 1 = 4 - 1 - 1 = 2.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-atomic-hard-2",
+      "topicId": "che-atom-quantum",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The radius of the second Bohr orbit of He⁺ ion (a₀ = 0.529 Å) is:",
+      "options": [
+        "0.529 Å",
+        "1.058 Å",
+        "2.116 Å",
+        "0.265 Å"
+      ],
+      "correctAnswer": "1.058 Å",
+      "explanation": "r_n = a₀ n² / Z = 0.529 × 2² / 2 = 2 × 0.529 = 1.058 Å.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-atomic-hard-3",
+      "topicId": "che-atom-quantum",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A 0.1 M solution of H₂SO₄ is diluted 10 times. Its molarity becomes:",
+      "options": [
+        "0.01 M",
+        "0.02 M",
+        "0.005 M",
+        "0.1 M"
+      ],
+      "correctAnswer": "0.01 M",
+      "explanation": "M₁V₁ = M₂V₂ => M₂ = 0.1 / 10 = 0.01 M.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-states-gases-easy-1",
+      "topicId": "che-gaseous-real",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Under which conditions does a real gas behave most nearly like an ideal gas?",
+      "options": [
+        "High P, Low T",
+        "Low P, High T",
+        "High P, High T",
+        "Low P, Low T"
+      ],
+      "correctAnswer": "Low P, High T",
+      "explanation": "At low pressure and high temperature, intermolecular forces and molecular volume become negligible.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-states-gases-medium-1",
+      "topicId": "che-gaseous-real",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "The compressibility factor Z for an ideal gas is:",
+      "options": [
+        "0",
+        "1",
+        "Greater than 1",
+        "Less than 1"
+      ],
+      "correctAnswer": "1",
+      "explanation": "For an ideal gas, PV = nRT, so Z = PV/(nRT) = 1.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-states-gases-hard-1",
+      "topicId": "che-gaseous-real",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "At 27°C and 1 atm, the density of a gas is 1.2 g/L. Find its approximate molar mass in g/mol (use R = 0.082 L·atm/mol·K, round to nearest integer).",
+      "options": [],
+      "correctAnswer": "30",
+      "explanation": "M = dRT/P = 1.2 × 0.082 × 300 / 1 = 29.52 ≈ 30 g/mol.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-states-gases-hard-2",
+      "topicId": "che-gaseous-real",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The ratio of root-mean-square speed to average speed of gas molecules at a given temperature is:",
+      "options": [
+        "√(3π/8)",
+        "√(8/3π)",
+        "√(3/2)",
+        "√(2/3)"
+      ],
+      "correctAnswer": "√(3π/8)",
+      "explanation": "v_rms = √(3RT/M), v_avg = √(8RT/(πM)). Ratio = √(3π/8).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-states-gases-hard-3",
+      "topicId": "che-gaseous-real",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Equal masses of CH₄ and O₂ are mixed in an empty container at 25°C. The fraction of total pressure exerted by O₂ is:",
+      "options": [
+        "1/3",
+        "1/2",
+        "2/3",
+        "1/9"
+      ],
+      "correctAnswer": "1/3",
+      "explanation": "Let mass = 32 g each: n(CH₄) = 2, n(O₂) = 1. Mole fraction of O₂ = 1/(2+1) = 1/3.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-periodicity-easy-1",
+      "topicId": "che-per-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Which element has the highest electronegativity on the Pauling scale?",
+      "options": [
+        "Oxygen",
+        "Chlorine",
+        "Fluorine",
+        "Nitrogen"
+      ],
+      "correctAnswer": "Fluorine",
+      "explanation": "Fluorine is the most electronegative element (4.0 on Pauling scale).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-periodicity-medium-1",
+      "topicId": "che-per-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Which oxide is amphoteric in nature?",
+      "options": [
+        "Na₂O",
+        "Al₂O₃",
+        "SO₃",
+        "CaO"
+      ],
+      "correctAnswer": "Al₂O₃",
+      "explanation": "Al₂O₃ reacts with both acids and bases, making it amphoteric.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-periodicity-hard-1",
+      "topicId": "che-per-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many of the following have greater first ionization enthalpy than Boron: Be, C, N, O?",
+      "options": [],
+      "correctAnswer": "4",
+      "explanation": "IE₁ order across Period 2: Li < B < Be < C < O < N < F < Ne. All 4 (Be, C, N, O) exceed B.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-periodicity-hard-2",
+      "topicId": "che-per-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which of the following has the most negative electron gain enthalpy?",
+      "options": [
+        "F",
+        "Cl",
+        "Br",
+        "I"
+      ],
+      "correctAnswer": "Cl",
+      "explanation": "Cl has a more negative electron gain enthalpy than F due to lower inter-electronic repulsion in 3p vs compact 2p.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-periodicity-hard-3",
+      "topicId": "che-per-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The correct order of ionic radii among isoelectronic species is:",
+      "options": [
+        "N³⁻ > O²⁻ > F⁻ > Na⁺",
+        "Na⁺ > F⁻ > O²⁻ > N³⁻",
+        "O²⁻ > N³⁻ > F⁻ > Na⁺",
+        "F⁻ > O²⁻ > N³⁻ > Na⁺"
+      ],
+      "correctAnswer": "N³⁻ > O²⁻ > F⁻ > Na⁺",
+      "explanation": "For isoelectronic species, ionic radius decreases as nuclear charge Z increases.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-bonding-hard-1",
+      "topicId": "che-bond-vsepr",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many lone pairs are present on the central atom of XeF₄?",
+      "options": [],
+      "correctAnswer": "2",
+      "explanation": "Xe has 8 valence electrons; 4 form bonds with F, leaving 4 electrons = 2 lone pairs (square planar).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-bonding-hard-2",
+      "topicId": "che-bond-vsepr",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which of the following molecules is paramagnetic according to Molecular Orbital Theory?",
+      "options": [
+        "N₂",
+        "O₂",
+        "F₂",
+        "CO"
+      ],
+      "correctAnswer": "O₂",
+      "explanation": "O₂ has two unpaired electrons in its π*2p orbitals, making it paramagnetic.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-bonding-hard-3",
+      "topicId": "che-bond-vsepr",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The hybridization of central atom in IF₇ is:",
+      "options": [
+        "sp³d",
+        "sp³d²",
+        "sp³d³",
+        "sp³"
+      ],
+      "correctAnswer": "sp³d³",
+      "explanation": "IF₇ has 7 bond pairs and 0 lone pairs (steric number 7 => sp³d³, pentagonal bipyramidal).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-thermo-hard-1",
+      "topicId": "che-thermo-laws",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "For a reaction at 300 K, ΔH = -10 kJ/mol and ΔS = -20 J/(mol·K). Find ΔG (in kJ/mol).",
+      "options": [],
+      "correctAnswer": "-4",
+      "explanation": "ΔG = ΔH - TΔS = -10 - 300(-0.020) = -10 + 6 = -4 kJ/mol.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-thermo-hard-2",
+      "topicId": "che-ionic-eq",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The pH of a 10⁻⁸ M HCl aqueous solution at 25°C is:",
+      "options": [
+        "8.0",
+        "7.0",
+        "6.98",
+        "6.0"
+      ],
+      "correctAnswer": "6.98",
+      "explanation": "Including water auto-ionization ([H⁺] ≈ 1.05 × 10⁻⁷ M), pH = -log(1.05 × 10⁻⁷) ≈ 6.98 (just below 7).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-thermo-hard-3",
+      "topicId": "che-thermo-laws",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "For the reaction N₂(g) + 3H₂(g) ⇌ 2NH₃(g), the relation between Kp and Kc is:",
+      "options": [
+        "Kp = Kc(RT)²",
+        "Kp = Kc(RT)⁻²",
+        "Kp = Kc",
+        "Kp = Kc(RT)⁻¹"
+      ],
+      "correctAnswer": "Kp = Kc(RT)⁻²",
+      "explanation": "Δn_g = 2 - (1 + 3) = -2, so Kp = Kc(RT)⁻².",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-solutions-easy-1",
+      "topicId": "che-sol-raoult",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Which concentration term is independent of temperature?",
+      "options": [
+        "Molarity",
+        "Normality",
+        "Molality",
+        "%(w/v)"
+      ],
+      "correctAnswer": "Molality",
+      "explanation": "Molality (moles of solute per kg solvent) depends only on mass, not volume.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-solutions-medium-1",
+      "topicId": "che-sol-raoult",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Which aqueous solution (0.1 M each) has the highest boiling point?",
+      "options": [
+        "Glucose",
+        "NaCl",
+        "BaCl₂",
+        "AlCl₃"
+      ],
+      "correctAnswer": "AlCl₃",
+      "explanation": "ΔTb = i Kb m. AlCl₃ dissociates into 4 ions (i = 4), giving the highest boiling point elevation.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-solutions-hard-1",
+      "topicId": "che-sol-raoult",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Find the van’t Hoff factor i for 0.1 M Ca(NO₃)₂ assuming 80% dissociation.",
+      "options": [],
+      "correctAnswer": "2.6",
+      "explanation": "Ca(NO₃)₂ -> Ca²⁺ + 2NO₃⁻ (n = 3). i = 1 + α(n - 1) = 1 + 0.8(3 - 1) = 2.6.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-solutions-hard-2",
+      "topicId": "che-sol-raoult",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "An azeotropic mixture of two liquids boils at a lower temperature than either pure component when it shows:",
+      "options": [
+        "Positive deviation from Raoult’s law",
+        "Negative deviation from Raoult’s law",
+        "Ideal behaviour",
+        "Zero vapour pressure"
+      ],
+      "correctAnswer": "Positive deviation from Raoult’s law",
+      "explanation": "Positive deviation increases vapour pressure, producing a minimum-boiling azeotrope.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-solutions-hard-3",
+      "topicId": "che-sol-raoult",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The osmotic pressure of a 0.05 M urea solution at 300 K (R = 0.082 L·atm/mol·K) is:",
+      "options": [
+        "1.23 atm",
+        "2.46 atm",
+        "0.615 atm",
+        "3.69 atm"
+      ],
+      "correctAnswer": "1.23 atm",
+      "explanation": "π = CRT = 0.05 × 0.082 × 300 = 1.23 atm.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-electro-hard-1",
+      "topicId": "che-elec-nernst",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "For a first-order reaction, the rate constant k = 0.0693 min⁻¹. Find its half-life (in minutes).",
+      "options": [],
+      "correctAnswer": "10",
+      "explanation": "t₁/₂ = 0.693 / k = 0.693 / 0.0693 = 10 min.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-electro-hard-2",
+      "topicId": "che-kin-orders",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Passing 2 Faraday of electricity through molten Al₂O₃ deposits how many moles of Al at the cathode?",
+      "options": [
+        "2/3 mol",
+        "2 mol",
+        "1 mol",
+        "1/3 mol"
+      ],
+      "correctAnswer": "2/3 mol",
+      "explanation": "Al³⁺ + 3e⁻ -> Al. 3 F deposits 1 mol, so 2 F deposits 2/3 mol.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-electro-hard-3",
+      "topicId": "che-elec-nernst",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If the activation energy of a reaction is zero, its rate constant:",
+      "options": [
+        "Increases with T",
+        "Decreases with T",
+        "Is independent of T",
+        "Becomes zero"
+      ],
+      "correctAnswer": "Is independent of T",
+      "explanation": "k = A e^(-Ea/RT). When Ea = 0, k = A, independent of T.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-surface-easy-1",
+      "topicId": "che-surf-colloids",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Physisorption is characterized by:",
+      "options": [
+        "High activation energy",
+        "Multilayer formation",
+        "Irreversibility",
+        "Strong covalent bonds"
+      ],
+      "correctAnswer": "Multilayer formation",
+      "explanation": "Physisorption involves weak van der Waals forces and forms multimolecular layers.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-surface-medium-1",
+      "topicId": "che-surf-colloids",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Which ion has the highest coagulating power for a negatively charged As₂S₃ sol?",
+      "options": [
+        "Na⁺",
+        "Ba²⁺",
+        "Al³⁺",
+        "K⁺"
+      ],
+      "correctAnswer": "Al³⁺",
+      "explanation": "By Hardy-Schulze rule, higher valency of opposite-charge ion (Al³⁺) gives greater coagulating power.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-surface-hard-1",
+      "topicId": "che-surf-colloids",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "In Freundlich adsorption isotherm x/m = k P^(1/n), if slope of log(x/m) vs log P is 0.5 and P = 4 atm (with k = 2), find x/m.",
+      "options": [],
+      "correctAnswer": "4",
+      "explanation": "x/m = 2 × 4^(0.5) = 2 × 2 = 4.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-surface-hard-2",
+      "topicId": "che-surf-colloids",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The Tyndall effect is observed only when:",
+      "options": [
+        "Particle size is much smaller than λ",
+        "Refractive indices of dispersed phase and medium differ greatly",
+        "Solution is true solution",
+        "Temperature is below 0°C"
+      ],
+      "correctAnswer": "Refractive indices of dispersed phase and medium differ greatly",
+      "explanation": "Tyndall effect requires particle diameter comparable to λ and large refractive index difference.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-surface-hard-3",
+      "topicId": "che-surf-colloids",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Gold number is a measure of:",
+      "options": [
+        "Purity of gold",
+        "Protective power of a lyophilic colloid",
+        "Coagulating power of an electrolyte",
+        "Viscosity of sol"
+      ],
+      "correctAnswer": "Protective power of a lyophilic colloid",
+      "explanation": "Smaller gold number indicates greater protective power of the lyophilic colloid.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-pblock-easy-1",
+      "topicId": "che-pblock-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Which allotrope of phosphorus is the most reactive?",
+      "options": [
+        "Red phosphorus",
+        "Black phosphorus",
+        "White phosphorus",
+        "Violet phosphorus"
+      ],
+      "correctAnswer": "White phosphorus",
+      "explanation": "White phosphorus (P₄) has strained 60° bond angles, making it the most reactive.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-pblock-medium-1",
+      "topicId": "che-pblock-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Which interhalogen compound has a T-shaped geometry?",
+      "options": [
+        "ClF₃",
+        "IF₅",
+        "ICl",
+        "IF₇"
+      ],
+      "correctAnswer": "ClF₃",
+      "explanation": "ClF₃ has 3 bond pairs + 2 lone pairs (sp³d -> T-shaped).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-pblock-hard-1",
+      "topicId": "che-pblock-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "What is the basicity (number of ionizable H⁺) of orthophosphorous acid (H₃PO₃)?",
+      "options": [],
+      "correctAnswer": "2",
+      "explanation": "H₃PO₃ has two P-OH groups and one P-H bond; only the two OH protons are acidic (dibasic).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-pblock-hard-2",
+      "topicId": "che-pblock-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Among the hydrides of Group 16, which has the highest boiling point?",
+      "options": [
+        "H₂O",
+        "H₂S",
+        "H₂Se",
+        "H₂Te"
+      ],
+      "correctAnswer": "H₂O",
+      "explanation": "Extensive intermolecular hydrogen bonding gives H₂O an anomalously high boiling point.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-pblock-hard-3",
+      "topicId": "che-pblock-trends",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Boric acid (H₃BO₃) acts as a:",
+      "options": [
+        "Proton donor acid",
+        "Monobasic Lewis acid",
+        "Tribasic Brønsted acid",
+        "Strong base"
+      ],
+      "correctAnswer": "Monobasic Lewis acid",
+      "explanation": "B(OH)₃ accepts an OH⁻ from water: B(OH)₃ + 2H₂O -> [B(OH)₄]⁻ + H₃O⁺.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-dfblock-easy-1",
+      "topicId": "che-df-transitions",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Which 3d transition metal ion is colourless in aqueous solution?",
+      "options": [
+        "Ti³⁺",
+        "Cu²⁺",
+        "Sc³⁺",
+        "Fe²⁺"
+      ],
+      "correctAnswer": "Sc³⁺",
+      "explanation": "Sc³⁺ has 3d⁰ configuration (no d-d transitions possible), so it is colourless.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-dfblock-medium-1",
+      "topicId": "che-df-transitions",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Lanthanoid contraction is primarily caused by:",
+      "options": [
+        "Poor shielding by 4f electrons",
+        "Strong shielding by 5d electrons",
+        "High electronegativity",
+        "Low ionization energy"
+      ],
+      "correctAnswer": "Poor shielding by 4f electrons",
+      "explanation": "4f electrons shield nuclear charge poorly, causing steady decrease in atomic/ionic radii across lanthanoids.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-dfblock-hard-1",
+      "topicId": "che-df-transitions",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Calculate the spin-only magnetic moment (in BM, rounded to 1 decimal) of Mn²⁺ ion (Z = 25).",
+      "options": [],
+      "correctAnswer": "5.9",
+      "explanation": "Mn²⁺ is 3d⁵ with n = 5 unpaired electrons. μ = √(5(5+2)) = √35 ≈ 5.9 BM.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-dfblock-hard-2",
+      "topicId": "che-df-transitions",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In acidic medium, KMnO₄ oxidizes Fe²⁺ to Fe³⁺. The number of moles of Fe²⁺ oxidized by 1 mole of KMnO₄ is:",
+      "options": [
+        "1",
+        "3",
+        "5",
+        "6"
+      ],
+      "correctAnswer": "5",
+      "explanation": "MnO₄⁻ gains 5e⁻ to become Mn²⁺, while each Fe²⁺ loses 1e⁻ => 5 moles Fe²⁺.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-dfblock-hard-3",
+      "topicId": "che-df-transitions",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which actinoid shows oxidation states up to +7?",
+      "options": [
+        "Th",
+        "U",
+        "Np",
+        "Cm"
+      ],
+      "correctAnswer": "Np",
+      "explanation": "Neptunium (Np) and Plutonium (Pu) exhibit oxidation states up to +7.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-coord-hard-1",
+      "topicId": "che-coord-cft",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many geometrical isomers are possible for [Pt(NH₃)₂Cl₂]?",
+      "options": [],
+      "correctAnswer": "2",
+      "explanation": "Square planar [Ma₂b₂] shows 2 geometrical isomers: cis and trans.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-coord-hard-2",
+      "topicId": "che-coord-cft",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which complex exhibits optical isomerism?",
+      "options": [
+        "[Co(NH₃)₆]³⁺",
+        "trans-[Co(en)₂Cl₂]⁺",
+        "cis-[Co(en)₂Cl₂]⁺",
+        "[Ni(CO)₄]"
+      ],
+      "correctAnswer": "cis-[Co(en)₂Cl₂]⁺",
+      "explanation": "cis-[Co(en)₂Cl₂]⁺ lacks a plane/centre of symmetry and is optically active.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-coord-hard-3",
+      "topicId": "che-coord-cft",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "According to Crystal Field Theory, [Fe(CN)₆]⁴⁻ is:",
+      "options": [
+        "Paramagnetic with 4 unpaired e⁻",
+        "Diamagnetic (t₂g⁶ e_g⁰)",
+        "Paramagnetic with 2 unpaired e⁻",
+        "High-spin tetrahedral"
+      ],
+      "correctAnswer": "Diamagnetic (t₂g⁶ e_g⁰)",
+      "explanation": "CN⁻ is a strong-field ligand, pairing all 6 d-electrons of Fe²⁺ (d⁶) in t₂g.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-metallurgy-easy-1",
+      "topicId": "che-met-ores",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Froth floatation process is primarily used for the concentration of:",
+      "options": [
+        "Oxide ores",
+        "Sulphide ores",
+        "Carbonate ores",
+        "Halide ores"
+      ],
+      "correctAnswer": "Sulphide ores",
+      "explanation": "Sulphide ore particles are preferentially wetted by pine oil in froth floatation.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-metallurgy-medium-1",
+      "topicId": "che-met-ores",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "In the extraction of aluminium (Hall-Héroult process), cryolite (Na₃AlF₆) is added to:",
+      "options": [
+        "Oxidize Al₂O₃",
+        "Lower melting point and increase conductivity",
+        "Remove silica",
+        "Reduce Fe₂O₃"
+      ],
+      "correctAnswer": "Lower melting point and increase conductivity",
+      "explanation": "Cryolite lowers the melting point of Al₂O₃ and increases electrical conductivity of the melt.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-metallurgy-hard-1",
+      "topicId": "che-met-ores",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "In the brown ring test for nitrate ion, what is the oxidation state of Fe in [Fe(H₂O)₅(NO)]²⁺ (assuming NO⁺)?",
+      "options": [],
+      "correctAnswer": "1",
+      "explanation": "With NO⁺ (+1) and neutral H₂O, Fe has +1 oxidation state (+1 + 1 = +2).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-metallurgy-hard-2",
+      "topicId": "che-met-ores",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which metal is refined by Mond’s process?",
+      "options": [
+        "Zr",
+        "Ni",
+        "Cu",
+        "Zn"
+      ],
+      "correctAnswer": "Ni",
+      "explanation": "Nickel forms volatile Ni(CO)₄ at 330–350 K which decomposes at 450–470 K to give pure Ni.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-metallurgy-hard-3",
+      "topicId": "che-met-ores",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which anion gives a white precipitate with BaCl₂ that is insoluble in dilute HCl?",
+      "options": [
+        "CO₃²⁻",
+        "SO₃²⁻",
+        "SO₄²⁻",
+        "S²⁻"
+      ],
+      "correctAnswer": "SO₄²⁻",
+      "explanation": "BaSO₄ is insoluble in dilute HCl, unlike BaCO₃ or BaSO₃.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-goc-hard-1",
+      "topicId": "che-goc-effects",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many structural isomers (including chain and position) are possible for C₄H₉Cl?",
+      "options": [],
+      "correctAnswer": "4",
+      "explanation": "1-chlorobutane, 2-chlorobutane, 1-chloro-2-methylpropane, 2-chloro-2-methylpropane (4 isomers).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-goc-hard-2",
+      "topicId": "che-goc-effects",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which of the following is aromatic according to Hückel’s rule?",
+      "options": [
+        "Cyclobutadiene",
+        "Cyclooctatetraene",
+        "Cyclopentadienyl anion",
+        "Cyclopropenyl anion"
+      ],
+      "correctAnswer": "Cyclopentadienyl anion",
+      "explanation": "Cyclopentadienyl anion is planar, cyclic, conjugated, and has 6 π electrons (4n+2, n=1).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-goc-hard-3",
+      "topicId": "che-goc-effects",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which carbocation is the most stable?",
+      "options": [
+        "CH₃⁺",
+        "CH₃CH₂⁺",
+        "CH₂=CH-CH₂⁺",
+        "C₆H₅-CH₂⁺"
+      ],
+      "correctAnswer": "C₆H₅-CH₂⁺",
+      "explanation": "Benzyl carbocation (C₆H₅-CH₂⁺) is stabilized by extensive resonance across the benzene ring.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-hydrocarbons-easy-1",
+      "topicId": "che-hydro-alkenes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Dehydrohalogenation of an alkyl halide with alcoholic KOH follows which mechanism/rule?",
+      "options": [
+        "Markovnikov rule",
+        "Saytzeff (Zaitsev) rule",
+        "Hund’s rule",
+        "Kharasch effect"
+      ],
+      "correctAnswer": "Saytzeff (Zaitsev) rule",
+      "explanation": "β-elimination with alc. KOH preferentially forms the more substituted (more stable) alkene.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-hydrocarbons-medium-1",
+      "topicId": "che-hydro-alkenes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Ozonolysis (O₃ followed by Zn/H₂O) of 2-butene gives:",
+      "options": [
+        "Formaldehyde",
+        "Acetaldehyde",
+        "Acetone",
+        "Propanal"
+      ],
+      "correctAnswer": "Acetaldehyde",
+      "explanation": "CH₃-CH=CH-CH₃ cleaves at C=C to yield 2 moles of CH₃CHO (acetaldehyde).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-hydrocarbons-hard-1",
+      "topicId": "che-hydro-alkenes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many moles of H₂ are required to completely hydrogenate 1 mole of naphthalene to decalin?",
+      "options": [],
+      "correctAnswer": "5",
+      "explanation": "Naphthalene has 5 π bonds (C₁₀H₈ -> C₁₀H₁₈), requiring 5 moles of H₂.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-hydrocarbons-hard-2",
+      "topicId": "che-hydro-alkenes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Propene reacts with HBr in the presence of benzoyl peroxide to give:",
+      "options": [
+        "2-bromopropane",
+        "1-bromopropane",
+        "1,2-dibromopropane",
+        "Propane"
+      ],
+      "correctAnswer": "1-bromopropane",
+      "explanation": "Peroxide effect (anti-Markovnikov free radical addition) occurs specifically with HBr.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-hydrocarbons-hard-3",
+      "topicId": "che-hydro-alkenes",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which alkyne gives a white precipitate with ammoniacal AgNO₃ (Tollens’ reagent)?",
+      "options": [
+        "2-butyne",
+        "1-butyne",
+        "2-pentyne",
+        "3-hexyne"
+      ],
+      "correctAnswer": "1-butyne",
+      "explanation": "Only terminal alkynes (like 1-butyne) have an acidic sp-CH hydrogen that reacts with Tollens’ reagent.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-haloalkanes-easy-1",
+      "topicId": "che-halo-sn",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "The reactivity order of alkyl halides towards S_N2 reaction is:",
+      "options": [
+        "1° > 2° > 3°",
+        "3° > 2° > 1°",
+        "2° > 1° > 3°",
+        "3° > 1° > 2°"
+      ],
+      "correctAnswer": "1° > 2° > 3°",
+      "explanation": "S_N2 is favoured by minimum steric hindrance: methyl > 1° > 2° > 3°.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-haloalkanes-medium-1",
+      "topicId": "che-halo-sn",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Conversion of an alkyl bromide to alkyl iodide using NaI in dry acetone is called:",
+      "options": [
+        "Swarts reaction",
+        "Finkelstein reaction",
+        "Wurtz reaction",
+        "Sandmeyer reaction"
+      ],
+      "correctAnswer": "Finkelstein reaction",
+      "explanation": "Finkelstein reaction uses NaI in dry acetone to precipitate NaBr/NaCl and form R-I.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-haloalkanes-hard-1",
+      "topicId": "che-halo-sn",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many stereoisomers exist for 2-bromobutane?",
+      "options": [],
+      "correctAnswer": "2",
+      "explanation": "C-2 is a single chiral centre, giving 2 enantiomers (R and S).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-haloalkanes-hard-2",
+      "topicId": "che-halo-sn",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which compound undergoes S_N1 solvolysis fastest in aqueous ethanol?",
+      "options": [
+        "Chlorobenzene",
+        "Vinyl chloride",
+        "Benzyl chloride",
+        "Ethyl chloride"
+      ],
+      "correctAnswer": "Benzyl chloride",
+      "explanation": "Benzyl chloride forms a resonance-stabilized benzyl carbocation intermediate.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-haloalkanes-hard-3",
+      "topicId": "che-halo-sn",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Chloroform on slow oxidation in air and sunlight forms a poisonous gas called:",
+      "options": [
+        "Mustard gas",
+        "Phosgene",
+        "Tear gas",
+        "Marsh gas"
+      ],
+      "correctAnswer": "Phosgene",
+      "explanation": "2CHCl₃ + O₂ -> 2COCl₂ (phosgene) + 2HCl.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-alcohols-easy-1",
+      "topicId": "che-alc-phenols",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Lucas reagent (conc. HCl + anhydrous ZnCl₂) reacts fastest at room temperature with:",
+      "options": [
+        "Primary alcohol",
+        "Secondary alcohol",
+        "Tertiary alcohol",
+        "Methanol"
+      ],
+      "correctAnswer": "Tertiary alcohol",
+      "explanation": "3° alcohols form a stable 3° carbocation immediately, giving instant turbidity.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-alcohols-medium-1",
+      "topicId": "che-alc-phenols",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Phenol on reaction with CHCl₃ and aqueous NaOH followed by acidification gives:",
+      "options": [
+        "Salicylic acid",
+        "Salicylaldehyde",
+        "Benzoic acid",
+        "Anisole"
+      ],
+      "correctAnswer": "Salicylaldehyde",
+      "explanation": "Reimer-Tiemann reaction introduces a -CHO group ortho to -OH in phenol.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-alcohols-hard-1",
+      "topicId": "che-alc-phenols",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many moles of HI are consumed when 1 mole of anisole (C₆H₅OCH₃) is heated with excess HI?",
+      "options": [],
+      "correctAnswer": "1",
+      "explanation": "Aryl-O bond does not cleave under SN2/SN1; cleavage yields phenol + CH₃I using 1 mole HI.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-alcohols-hard-2",
+      "topicId": "che-alc-phenols",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In Williamson ether synthesis, to prepare tert-butyl methyl ether (CH₃)₃C-O-CH₃ cleanly, one should react:",
+      "options": [
+        "(CH₃)₃C-ONa + CH₃Br",
+        "CH₃ONa + (CH₃)₃C-Br",
+        "(CH₃)₃C-OH + CH₃OH",
+        "(CH₃)₃C-Cl + CH₃Cl"
+      ],
+      "correctAnswer": "(CH₃)₃C-ONa + CH₃Br",
+      "explanation": "Using a 3° halide with alkoxide causes E2 elimination; thus 3° alkoxide + 1° halide must be used.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-alcohols-hard-3",
+      "topicId": "che-alc-phenols",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which of the following is the strongest acid?",
+      "options": [
+        "Phenol",
+        "o-Nitrophenol",
+        "p-Nitrophenol",
+        "p-Cresol"
+      ],
+      "correctAnswer": "p-Nitrophenol",
+      "explanation": "-NO₂ at para exerts strong -M and -I effects without intramolecular H-bonding (unlike ortho).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-carbonyl-hard-1",
+      "topicId": "che-org-reactions",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many α-hydrogens are present in acetophenone (C₆H₅COCH₃)?",
+      "options": [],
+      "correctAnswer": "3",
+      "explanation": "The -CH₃ group adjacent to C=O has 3 α-hydrogens (the benzene ring carbon has none).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-carbonyl-hard-2",
+      "topicId": "che-org-reactions",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which aldehyde does NOT undergo aldol condensation?",
+      "options": [
+        "Acetaldehyde",
+        "Propanal",
+        "Benzaldehyde",
+        "Phenylacetaldehyde"
+      ],
+      "correctAnswer": "Benzaldehyde",
+      "explanation": "Benzaldehyde lacks an α-hydrogen, so it undergoes Cannizzaro reaction instead of aldol.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-carbonyl-hard-3",
+      "topicId": "che-org-reactions",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Carbylamine test (CHCl₃ + alc. KOH) is given specifically by:",
+      "options": [
+        "Primary amines",
+        "Secondary amines",
+        "Tertiary amines",
+        "Quaternary ammonium salts"
+      ],
+      "correctAnswer": "Primary amines",
+      "explanation": "Only 1° aliphatic or aromatic amines form foul-smelling isocyanides in the carbylamine reaction.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-biomolecules-easy-1",
+      "topicId": "che-bio-carbs",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Which vitamin deficiency causes scurvy?",
+      "options": [
+        "Vitamin A",
+        "Vitamin B₁",
+        "Vitamin C",
+        "Vitamin D"
+      ],
+      "correctAnswer": "Vitamin C",
+      "explanation": "Deficiency of ascorbic acid (Vitamin C) causes scurvy.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-biomolecules-medium-1",
+      "topicId": "che-bio-carbs",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Which disaccharide is a non-reducing sugar?",
+      "options": [
+        "Maltose",
+        "Lactose",
+        "Sucrose",
+        "Cellobiose"
+      ],
+      "correctAnswer": "Sucrose",
+      "explanation": "In sucrose, the anomeric carbons of both glucose and fructose are involved in the glycosidic linkage.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-biomolecules-hard-1",
+      "topicId": "che-bio-carbs",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many peptide bonds are present in a tripeptide?",
+      "options": [],
+      "correctAnswer": "2",
+      "explanation": "A tripeptide consists of 3 amino acids joined by 2 peptide (-CONH-) linkages.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-biomolecules-hard-2",
+      "topicId": "che-bio-carbs",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In DNA, adenine pairs with thymine through:",
+      "options": [
+        "2 hydrogen bonds",
+        "3 hydrogen bonds",
+        "1 hydrogen bond",
+        "Disulphide bond"
+      ],
+      "correctAnswer": "2 hydrogen bonds",
+      "explanation": "A=T has 2 hydrogen bonds, while G≡C has 3 hydrogen bonds.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-biomolecules-hard-3",
+      "topicId": "che-bio-carbs",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "Which amino acid is optically inactive?",
+      "options": [
+        "Alanine",
+        "Valine",
+        "Glycine",
+        "Serine"
+      ],
+      "correctAnswer": "Glycine",
+      "explanation": "Glycine (H₂N-CH₂-COOH) has no chiral carbon atom.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-practical-easy-1",
+      "topicId": "che-prac-tests",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "Lassaigne’s extract gives a Prussian blue colour on treatment with FeSO₄, FeCl₃ and dil. H₂SO₄ when the organic compound contains:",
+      "options": [
+        "Sulphur",
+        "Nitrogen",
+        "Chlorine",
+        "Phosphorus"
+      ],
+      "correctAnswer": "Nitrogen",
+      "explanation": "Prussian blue Fe₄[Fe(CN)₆]₃ confirms the presence of nitrogen.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-practical-medium-1",
+      "topicId": "che-prac-tests",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Which indicator is suitable for the titration of a weak acid (CH₃COOH) with a strong base (NaOH)?",
+      "options": [
+        "Methyl orange",
+        "Phenolphthalein",
+        "Methyl red",
+        "Bromothymol blue"
+      ],
+      "correctAnswer": "Phenolphthalein",
+      "explanation": "Equivalence point of weak acid + strong base lies in basic pH (~8.5), matching phenolphthalein (8.2–10).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-practical-hard-1",
+      "topicId": "che-prac-tests",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "In Kjeldahl’s method, 0.56 g of an organic compound evolved NH₃ which neutralized 20 mL of 0.5 M H₂SO₄. Find the percentage of nitrogen in the compound.",
+      "options": [],
+      "correctAnswer": "50",
+      "explanation": "20 mL of 0.5 M H₂SO₄ = 20 mmol H⁺ = 20 mmol NH₃ = 20×14 mg = 0.28 g N. %N = (0.28/0.56)×100 = 50%.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-practical-hard-2",
+      "topicId": "che-prac-tests",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In qualitative analysis, Group II cations (e.g. Cu²⁺, Pb²⁺) are precipitated as sulphides by passing H₂S in the presence of:",
+      "options": [
+        "NH₄OH",
+        "dil. HCl",
+        "NaOH",
+        "CH₃COONa"
+      ],
+      "correctAnswer": "dil. HCl",
+      "explanation": "Common ion H⁺ from dil. HCl suppresses S²⁻ concentration so only low-Ksp Group II sulphides precipitate.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-che-practical-hard-3",
+      "topicId": "che-prac-tests",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A yellow precipitate with AgNO₃ that is insoluble in concentrated NH₃ indicates:",
+      "options": [
+        "Cl⁻",
+        "Br⁻",
+        "I⁻",
+        "F⁻"
+      ],
+      "correctAnswer": "I⁻",
+      "explanation": "AgI is bright yellow and insoluble in NH₄OH.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-sets-rel-easy-1",
+      "topicId": "mat-srf-basics",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "If n(A) = 4, the number of proper subsets of A is:",
+      "options": [
+        "16",
+        "15",
+        "14",
+        "8"
+      ],
+      "correctAnswer": "15",
+      "explanation": "Total subsets = 2⁴ = 16. Proper subsets = 16 - 1 = 15.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-sets-rel-medium-1",
+      "topicId": "mat-srf-basics",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "Let R be a relation on {1, 2, 3} given by R = {(1,1), (2,2), (3,3), (1,2)}. Then R is:",
+      "options": [
+        "Reflexive and symmetric",
+        "Reflexive and transitive",
+        "Symmetric and transitive",
+        "Equivalence relation"
+      ],
+      "correctAnswer": "Reflexive and transitive",
+      "explanation": "All (a,a) are present (reflexive), no violation of transitivity, but (2,1) is missing so not symmetric.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-sets-rel-hard-1",
+      "topicId": "mat-srf-basics",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "In a class of 60 students, 40 play cricket, 30 play football, and 10 play neither. How many students play both?",
+      "options": [],
+      "correctAnswer": "20",
+      "explanation": "n(C ∪ F) = 60 - 10 = 50. n(C ∩ F) = 40 + 30 - 50 = 20.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-sets-rel-hard-2",
+      "topicId": "mat-srf-basics",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The domain of f(x) = √(log₁₀((5x - x²)/4)) is:",
+      "options": [
+        "[1, 4]",
+        "(1, 4)",
+        "[0, 5]",
+        "[1, 5]"
+      ],
+      "correctAnswer": "[1, 4]",
+      "explanation": "(5x - x²)/4 ≥ 1 => x² - 5x + 4 ≤ 0 => (x-1)(x-4) ≤ 0 => x ∈ [1, 4].",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-sets-rel-hard-3",
+      "topicId": "mat-srf-basics",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If f: R → R is defined by f(x) = x³ + x, then f is:",
+      "options": [
+        "One-one and onto",
+        "Many-one and onto",
+        "One-one and into",
+        "Many-one and into"
+      ],
+      "correctAnswer": "One-one and onto",
+      "explanation": "f'(x) = 3x² + 1 > 0 everywhere (strictly increasing => one-one), and range is (-∞, ∞) => onto.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-quad-hard-1",
+      "topicId": "mat-quad-roots",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "If α and β are roots of x² - 5x + 3 = 0, find the value of α² + β².",
+      "options": [],
+      "correctAnswer": "19",
+      "explanation": "α + β = 5, αβ = 3. α² + β² = (α+β)² - 2αβ = 25 - 6 = 19.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-quad-hard-2",
+      "topicId": "mat-complex-argand",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If |z - 4| < |z - 2|, its solution in the Argand plane is:",
+      "options": [
+        "Re(z) > 3",
+        "Re(z) < 3",
+        "Im(z) > 3",
+        "Re(z) > 2"
+      ],
+      "correctAnswer": "Re(z) > 3",
+      "explanation": "z is closer to 4 than to 2; the perpendicular bisector is x = 3, so Re(z) > 3.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-quad-hard-3",
+      "topicId": "mat-quad-roots",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The value of (1 + i)⁸ + (1 - i)⁸ is:",
+      "options": [
+        "16",
+        "32",
+        "64",
+        "0"
+      ],
+      "correctAnswer": "32",
+      "explanation": "(1+i)² = 2i => (1+i)⁸ = 16i⁴ = 16. Similarly (1-i)⁸ = 16. Sum = 32.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-seq-easy-1",
+      "topicId": "mat-seq-prog",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "The 10th term of the AP 3, 7, 11, 15, ... is:",
+      "options": [
+        "39",
+        "43",
+        "35",
+        "41"
+      ],
+      "correctAnswer": "39",
+      "explanation": "a₁₀ = 3 + (10 - 1)4 = 3 + 36 = 39.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-seq-medium-1",
+      "topicId": "mat-seq-prog",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "If the sum of an infinite GP is 15 and the sum of squares of its terms is 45, the common ratio is:",
+      "options": [
+        "2/3",
+        "1/3",
+        "1/2",
+        "3/4"
+      ],
+      "correctAnswer": "2/3",
+      "explanation": "a/(1-r) = 15 and a²/(1-r²) = 45. Dividing: a/(1+r) = 3 => 15(1-r) = 3(1+r) => 12 = 18r => r = 2/3.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-seq-hard-1",
+      "topicId": "mat-seq-prog",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Find the sum of the first 10 terms of the series 1·2 + 2·3 + 3·4 + ...",
+      "options": [],
+      "correctAnswer": "440",
+      "explanation": "Σ k(k+1) = n(n+1)(n+2)/3. For n = 10: 10×11×12/3 = 440.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-seq-hard-2",
+      "topicId": "mat-seq-prog",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If log a, log b, log c are in AP, then a, b, c are in:",
+      "options": [
+        "AP",
+        "GP",
+        "HP",
+        "AGP"
+      ],
+      "correctAnswer": "GP",
+      "explanation": "2 log b = log a + log c => log(b²) = log(ac) => b² = ac, so a, b, c are in GP.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-seq-hard-3",
+      "topicId": "mat-seq-prog",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If x, y, z > 0 and x + y + z = 12, the maximum value of x·y²·z³ is:",
+      "options": [
+        "2⁵ · 3³",
+        "2⁷ · 3³",
+        "2⁶ · 3⁴",
+        "2⁸ · 3²"
+      ],
+      "correctAnswer": "2⁷ · 3³",
+      "explanation": "By AM-GM on x, y/2, y/2, z/3, z/3, z/3 (6 terms summing to 12): each = 2 => x=2, y=4, z=6 => 2·16·216 = 2⁷·3³.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-pnc-hard-1",
+      "topicId": "mat-pnc-counting",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "How many 4-digit numbers divisible by 5 can be formed using the digits 0, 1, 2, 3, 4, 5 without repetition?",
+      "options": [],
+      "correctAnswer": "108",
+      "explanation": "Case 1: ends in 0 -> 5×4×3 = 60. Case 2: ends in 5 -> 4×4×3 = 48. Total = 60 + 48 = 108.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-pnc-hard-2",
+      "topicId": "mat-pnc-counting",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "A fair die is rolled twice. The probability that the sum of numbers is 8 given that the first roll is even is:",
+      "options": [
+        "1/6",
+        "1/9",
+        "5/36",
+        "1/12"
+      ],
+      "correctAnswer": "1/6",
+      "explanation": "First roll ∈ {2,4,6} (18 outcomes). Favourable: (2,6), (4,4), (6,2) -> 3 outcomes. P = 3/18 = 1/6.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-pnc-hard-3",
+      "topicId": "mat-pnc-counting",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In how many ways can 5 boys and 3 girls sit in a row such that no two girls sit together?",
+      "options": [
+        "5! × ⁶P₃",
+        "5! × ⁵P₃",
+        "8! - 5!3!",
+        "5! × 3!"
+      ],
+      "correctAnswer": "5! × ⁶P₃",
+      "explanation": "Arrange 5 boys in 5! ways, creating 6 gaps. Place 3 girls in ⁶P₃ ways.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-binomial-easy-1",
+      "topicId": "mat-bin-coeff",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "The number of terms in the expansion of (x + 2y)¹⁰ is:",
+      "options": [
+        "10",
+        "11",
+        "9",
+        "12"
+      ],
+      "correctAnswer": "11",
+      "explanation": "(a+b)^n has n + 1 = 11 terms.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-binomial-medium-1",
+      "topicId": "mat-bin-coeff",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "The coefficient of x³ in the expansion of (1 + 2x)⁶ is:",
+      "options": [
+        "160",
+        "80",
+        "120",
+        "240"
+      ],
+      "correctAnswer": "160",
+      "explanation": "⁶C₃ (2)³ = 20 × 8 = 160.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-binomial-hard-1",
+      "topicId": "mat-bin-coeff",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Find the term independent of x in the expansion of (x² + 1/x)⁹.",
+      "options": [],
+      "correctAnswer": "84",
+      "explanation": "T_{r+1} = ⁹C_r x^(18-3r). Set 18 - 3r = 0 => r = 6. Value = ⁹C₆ = ⁹C₃ = 84.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-binomial-hard-2",
+      "topicId": "mat-bin-coeff",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The remainder when 7¹⁰³ is divided by 25 is:",
+      "options": [
+        "18",
+        "7",
+        "1",
+        "24"
+      ],
+      "correctAnswer": "18",
+      "explanation": "7¹⁰³ = 7 · (49)⁵¹ = 7 · (50 - 1)⁵¹ ≡ 7(-1) = -7 ≡ 18 (mod 25).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-binomial-hard-3",
+      "topicId": "mat-bin-coeff",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The sum of coefficients of all even powers of x in (1 + 2x)¹⁰ is:",
+      "options": [
+        "(3¹⁰ + 1)/2",
+        "(3¹⁰ - 1)/2",
+        "3¹⁰",
+        "2¹⁰"
+      ],
+      "correctAnswer": "(3¹⁰ + 1)/2",
+      "explanation": "Put x = 1 -> 3¹⁰; put x = -1 -> (-1)¹⁰ = 1. Sum of even powers = (3¹⁰ + 1)/2.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-matrices-hard-1",
+      "topicId": "mat-mat-systems",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "If A is a 3×3 matrix with |A| = 4, find |2A|.",
+      "options": [],
+      "correctAnswer": "32",
+      "explanation": "|kA| = k^n |A| = 2³ × 4 = 32.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-matrices-hard-2",
+      "topicId": "mat-mat-systems",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If A² - 3A + I = O, then A⁻¹ equals:",
+      "options": [
+        "3I - A",
+        "A - 3I",
+        "3A - I",
+        "I - 3A"
+      ],
+      "correctAnswer": "3I - A",
+      "explanation": "Multiply by A⁻¹: A - 3I + A⁻¹ = O => A⁻¹ = 3I - A.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-matrices-hard-3",
+      "topicId": "mat-mat-systems",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The system of equations x + y + z = 6, x + 2y + 3z = 10, x + 2y + λz = μ has no solution if:",
+      "options": [
+        "λ = 3, μ ≠ 10",
+        "λ ≠ 3, μ = 10",
+        "λ = 3, μ = 10",
+        "λ ≠ 3, μ ≠ 10"
+      ],
+      "correctAnswer": "λ = 3, μ ≠ 10",
+      "explanation": "When λ = 3, rows 2 and 3 have identical LHS; if μ ≠ 10, the planes are parallel and inconsistent (no solution).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-trig-easy-1",
+      "topicId": "mat-trig-eq",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "The value of sin 15° is:",
+      "options": [
+        "(√3 - 1)/(2√2)",
+        "(√3 + 1)/(2√2)",
+        "(√3 - 1)/2",
+        "1/2"
+      ],
+      "correctAnswer": "(√3 - 1)/(2√2)",
+      "explanation": "sin(45° - 30°) = sin45°cos30° - cos45°sin30° = (√3 - 1)/(2√2).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-trig-medium-1",
+      "topicId": "mat-trig-eq",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "The number of solutions of 2 sin²x + 3 sin x - 2 = 0 in [0, 2π] is:",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": "2",
+      "explanation": "(2 sin x - 1)(sin x + 2) = 0 => sin x = 1/2 => x = π/6, 5π/6 (2 solutions).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-trig-hard-1",
+      "topicId": "mat-trig-eq",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Find the maximum value of 3 sin x + 4 cos x + 5.",
+      "options": [],
+      "correctAnswer": "10",
+      "explanation": "Max value of a sin x + b cos x is √(a² + b²) = √(9+16) = 5. Total max = 5 + 5 = 10.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-trig-hard-2",
+      "topicId": "mat-trig-eq",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The general solution of tan 2x = -cot(x + π/3) is:",
+      "options": [
+        "nπ + π/6",
+        "nπ - π/6",
+        "2nπ + π/6",
+        "nπ + π/3"
+      ],
+      "correctAnswer": "nπ - π/6",
+      "explanation": "Testing x = nπ - π/6: tan(-π/3) = -√3 and -cot(π/6) = -√3.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-trig-hard-3",
+      "topicId": "mat-trig-eq",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The value of cos(20°) cos(40°) cos(80°) is:",
+      "options": [
+        "1/8",
+        "1/4",
+        "1/16",
+        "3/8"
+      ],
+      "correctAnswer": "1/8",
+      "explanation": "Using cos θ cos 2θ cos 4θ = sin(8θ)/(8 sin θ) with θ = 20°: sin(160°)/(8 sin 20°) = 1/8.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-itf-easy-1",
+      "topicId": "mat-itf-prop",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "The principal value of sin⁻¹(-1/2) is:",
+      "options": [
+        "-π/6",
+        "π/6",
+        "5π/6",
+        "-π/3"
+      ],
+      "correctAnswer": "-π/6",
+      "explanation": "Principal branch of sin⁻¹ is [-π/2, π/2], so sin⁻¹(-1/2) = -π/6.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-itf-medium-1",
+      "topicId": "mat-itf-prop",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "The value of tan⁻¹(1/2) + tan⁻¹(1/3) is:",
+      "options": [
+        "π/4",
+        "π/6",
+        "π/3",
+        "π/2"
+      ],
+      "correctAnswer": "π/4",
+      "explanation": "tan⁻¹((1/2 + 1/3)/(1 - 1/6)) = tan⁻¹(1) = π/4.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-itf-hard-1",
+      "topicId": "mat-itf-prop",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Evaluate (180/π) × cos⁻¹(cos(7π/6)) in degrees.",
+      "options": [],
+      "correctAnswer": "150",
+      "explanation": "cos(7π/6) = cos(2π - 5π/6) = cos(5π/6). Principal value in [0, π] is 5π/6 = 150°.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-itf-hard-2",
+      "topicId": "mat-itf-prop",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If sin⁻¹x + sin⁻¹y = 2π/3, then cos⁻¹x + cos⁻¹y equals:",
+      "options": [
+        "π/3",
+        "2π/3",
+        "π/6",
+        "π/2"
+      ],
+      "correctAnswer": "π/3",
+      "explanation": "(π/2 - cos⁻¹x) + (π/2 - cos⁻¹y) = 2π/3 => cos⁻¹x + cos⁻¹y = π - 2π/3 = π/3.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-itf-hard-3",
+      "topicId": "mat-itf-prop",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The domain of f(x) = sin⁻¹(2x - 3) is:",
+      "options": [
+        "[1, 2]",
+        "[-1, 1]",
+        "[0, 2]",
+        "[1, 3]"
+      ],
+      "correctAnswer": "[1, 2]",
+      "explanation": "-1 ≤ 2x - 3 ≤ 1 => 2 ≤ 2x ≤ 4 => 1 ≤ x ≤ 2.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-calc-diff-hard-1",
+      "topicId": "mat-calc-limits",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Evaluate lim(x→0) (1 - cos 4x) / x².",
+      "options": [],
+      "correctAnswer": "8",
+      "explanation": "1 - cos 4x = 2 sin²(2x). Limit = 2 × (sin(2x)/x)² = 2 × 4 = 8.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-calc-diff-hard-2",
+      "topicId": "mat-calc-aod",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The function f(x) = x³ - 3x² - 9x + 5 is strictly increasing on:",
+      "options": [
+        "(-∞, -1) ∪ (3, ∞)",
+        "(-1, 3)",
+        "(-∞, 3)",
+        "(-1, ∞)"
+      ],
+      "correctAnswer": "(-∞, -1) ∪ (3, ∞)",
+      "explanation": "f'(x) = 3(x-3)(x+1) > 0 for x < -1 or x > 3.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-calc-diff-hard-3",
+      "topicId": "mat-calc-limits",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If y = x^x (x > 0), then dy/dx at x = 1 is:",
+      "options": [
+        "0",
+        "1",
+        "e",
+        "-1"
+      ],
+      "correctAnswer": "1",
+      "explanation": "dy/dx = x^x(1 + ln x). At x = 1: 1(1 + 0) = 1.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-calc-int-hard-1",
+      "topicId": "mat-int-indef",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Evaluate the definite integral ∫₀^(π/2) (sin⁴x / (sin⁴x + cos⁴x)) dx (multiply answer by 4/π).",
+      "options": [],
+      "correctAnswer": "1",
+      "explanation": "By King’s property I = ∫₀^(π/2) cos⁴x/(sin⁴x+cos⁴x) dx => 2I = π/2 => I = π/4 => (4/π)I = 1.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-calc-int-hard-2",
+      "topicId": "mat-int-definite",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The solution of the differential equation dy/dx + y/x = x² is:",
+      "options": [
+        "xy = x⁴/4 + C",
+        "y = x³/4 + C/x",
+        "x²y = x⁴/4 + C",
+        "Both A and B"
+      ],
+      "correctAnswer": "Both A and B",
+      "explanation": "Integrating factor IF = x. d(xy)/dx = x³ => xy = x⁴/4 + C, which is identical to y = x³/4 + C/x (Wait: x³/3? No, ∫x³dx = x⁴/4 => y = x³/4 + C/x!).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-calc-int-hard-3",
+      "topicId": "mat-de-first",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The area bounded by the parabola y = x² and the line y = x is:",
+      "options": [
+        "1/6",
+        "1/3",
+        "1/2",
+        "2/3"
+      ],
+      "correctAnswer": "1/6",
+      "explanation": "Intersection at x = 0, 1. Area = ∫₀¹ (x - x²) dx = 1/2 - 1/3 = 1/6.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-coord-hard-1",
+      "topicId": "mat-coord-circles",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Find the length of the latus rectum of the ellipse 9x² + 16y² = 144.",
+      "options": [],
+      "correctAnswer": "4.5",
+      "explanation": "x²/16 + y²/9 = 1 => a = 4, b = 3. Latus rectum = 2b²/a = 18/4 = 4.5.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-coord-hard-2",
+      "topicId": "mat-coord-conics",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The equation of the tangent to the circle x² + y² = 25 at (3, 4) is:",
+      "options": [
+        "3x + 4y = 25",
+        "4x + 3y = 25",
+        "3x - 4y = 25",
+        "3x + 4y = 5"
+      ],
+      "correctAnswer": "3x + 4y = 25",
+      "explanation": "Tangent at (x₁, y₁) to x² + y² = r² is xx₁ + yy₁ = r².",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-coord-hard-3",
+      "topicId": "mat-coord-circles",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The eccentricity of the hyperbola 16x² - 9y² = 144 is:",
+      "options": [
+        "5/3",
+        "5/4",
+        "4/3",
+        "3/5"
+      ],
+      "correctAnswer": "5/3",
+      "explanation": "x²/9 - y²/16 = 1 => a = 3, b = 4. e = √(1 + b²/a²) = √(1 + 16/9) = 5/3.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-vectors-hard-1",
+      "topicId": "mat-vec-3d",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Find the magnitude of (a × b) if |a| = 3, |b| = 4, and a · b = 6√3.",
+      "options": [],
+      "correctAnswer": "6",
+      "explanation": "|a·b| = 12 cosθ = 6√3 => cosθ = √3/2 => sinθ = 1/2. |a × b| = 12 × 1/2 = 6.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-vectors-hard-2",
+      "topicId": "mat-vec-3d",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If vectors a = 2î - ĵ + k̂ and b = î + 2ĵ - 3k̂, then the angle between them is:",
+      "options": [
+        "cos⁻¹(-3/√84)",
+        "cos⁻¹(3/√84)",
+        "90°",
+        "60°"
+      ],
+      "correctAnswer": "cos⁻¹(-3/√84)",
+      "explanation": "a · b = 2 - 2 - 3 = -3. |a| = √6, |b| = √14 => cosθ = -3/√84.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-vectors-hard-3",
+      "topicId": "mat-vec-3d",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The shortest distance between parallel lines r = î + t(2î + ĵ + 2k̂) and r = 3î + 2ĵ + s(2î + ĵ + 2k̂) is:",
+      "options": [
+        "2",
+        "3",
+        "√5",
+        "1"
+      ],
+      "correctAnswer": "2",
+      "explanation": "d = |(2î+2ĵ) × (2î+ĵ+2k̂)| / |2î+ĵ+2k̂| = |4î - 4ĵ - 2k̂| / 3 = 6 / 3 = 2.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-stats-easy-1",
+      "topicId": "mat-stats-var",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "The mean of the first 10 natural numbers is:",
+      "options": [
+        "5",
+        "5.5",
+        "6",
+        "4.5"
+      ],
+      "correctAnswer": "5.5",
+      "explanation": "Sum = 10×11/2 = 55. Mean = 55/10 = 5.5.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-stats-medium-1",
+      "topicId": "mat-stats-var",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "If each observation in a dataset is increased by 5, its standard deviation:",
+      "options": [
+        "Increases by 5",
+        "Decreases by 5",
+        "Remains unchanged",
+        "Becomes 5 times"
+      ],
+      "correctAnswer": "Remains unchanged",
+      "explanation": "Standard deviation is independent of change of origin (adding a constant).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-stats-hard-1",
+      "topicId": "mat-stats-var",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "Find the variance of the numbers 2, 4, 6, 8, 10.",
+      "options": [],
+      "correctAnswer": "8",
+      "explanation": "Mean = 6. Deviations: -4, -2, 0, 2, 4. Sum of squares = 16+4+0+4+16 = 40. Variance = 40/5 = 8.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-stats-hard-2",
+      "topicId": "mat-stats-var",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "If the variance of 2x₁, 2x₂, ..., 2xₙ is 36, then the standard deviation of x₁, x₂, ..., xₙ is:",
+      "options": [
+        "3",
+        "6",
+        "9",
+        "18"
+      ],
+      "correctAnswer": "3",
+      "explanation": "Var(2X) = 4 Var(X) = 36 => Var(X) = 9 => SD(X) = 3.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-stats-hard-3",
+      "topicId": "mat-stats-var",
+      "examType": "JEE_MAIN",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "The mean of 5 observations is 4 and variance is 5.2. If three of them are 1, 2, 6, the other two observations are:",
+      "options": [
+        "4 and 7",
+        "3 and 8",
+        "5 and 6",
+        "2 and 9"
+      ],
+      "correctAnswer": "4 and 7",
+      "explanation": "Sum = 20 => x + y = 11. Σx² = 5(5.2 + 16) = 106 => 1+4+36+x²+y² = 106 => x²+y² = 65 => 4²+7² = 16+49 = 65!",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-pot-easy-1",
+      "topicId": "mat-pot-sol",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "EASY",
+      "questionType": "MCQ",
+      "prompt": "In any triangle ABC, by the Sine Rule, a / sin A equals:",
+      "options": [
+        "R",
+        "2R",
+        "r",
+        "2r"
+      ],
+      "correctAnswer": "2R",
+      "explanation": "a/sinA = b/sinB = c/sinC = 2R, where R is the circumradius.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-pot-medium-1",
+      "topicId": "mat-pot-sol",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "MEDIUM",
+      "questionType": "MCQ",
+      "prompt": "In triangle ABC, if a = 3, b = 4, and C = 60°, then side c equals:",
+      "options": [
+        "√13",
+        "√37",
+        "5",
+        "√7"
+      ],
+      "correctAnswer": "√13",
+      "explanation": "c² = a² + b² - 2ab cosC = 9 + 16 - 2(12)(1/2) = 13 => c = √13.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-pot-hard-1",
+      "topicId": "mat-pot-sol",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "NUMERICAL",
+      "prompt": "In a triangle with sides 5, 12, and 13, find the inradius r.",
+      "options": [],
+      "correctAnswer": "2",
+      "explanation": "5-12-13 is a right triangle. Δ = ½×5×12 = 30, s = (5+12+13)/2 = 15. r = Δ/s = 30/15 = 2.",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-pot-hard-2",
+      "topicId": "mat-pot-sol",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In ΔABC, if a cos A = b cos B, then the triangle is:",
+      "options": [
+        "Equilateral only",
+        "Isosceles or right-angled",
+        "Right-angled only",
+        "Obtuse-angled"
+      ],
+      "correctAnswer": "Isosceles or right-angled",
+      "explanation": "sin 2A = sin 2B => 2A = 2B (A=B, isosceles) or 2A + 2B = π (A+B = π/2, right-angled).",
+      "isVerifiedPyq": false
+    },
+    {
+      "id": "q-mat-pot-hard-3",
+      "topicId": "mat-pot-sol",
+      "examType": "JEE_ADVANCED",
+      "examYear": null,
+      "sourceLabel": "JEE Pattern Practice",
+      "difficulty": "HARD",
+      "questionType": "MCQ",
+      "prompt": "In ΔABC, if r₁ = r₂ + r₃ + r, then angle A is:",
+      "options": [
+        "60°",
+        "90°",
+        "45°",
+        "120°"
+      ],
+      "correctAnswer": "90°",
+      "explanation": "r₁ - r = r₂ + r₃ => 4R sin²(A/2)? Using identity r₁+r₂+r₃-r = 4R, or directly for right triangle at A: r₁ = s, r₂+r₃+r = a + (s-a) = s.",
       "isVerifiedPyq": false
     }
   ]

@@ -591,6 +591,19 @@ button, input, select, textarea {
   .sidebar-link {
     min-height: 44px;
   }
+
+  .main-content {
+    padding: 64px 12px 20px !important;
+  }
+
+  .clay-card {
+    padding: 14px !important;
+  }
+
+  .main-content h1 {
+    font-size: 21px !important;
+    line-height: 1.25 !important;
+  }
 }
 
 /* Subtle Reward Celebration Animation */
