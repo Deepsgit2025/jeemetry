@@ -414,6 +414,16 @@ authRouter.post('/google', async (req, res) => {
       );
     }
 
+    // Enforce single active session / single device per Google account:
+    // signing in on a new device revokes all previous sessions for this user.
+    db.prepare('UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL').run(
+      now,
+      user.id,
+    );
+    db.prepare(
+      'UPDATE device_registrations SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
+    ).run(now, user.id);
+
     const tokens = createSessionAndTokens({
       userId: user.id,
       email: user.email,
