@@ -104,7 +104,7 @@ export function LandingPage() {
             }}
           >
             <Link
-              to="/register"
+              to="/login"
               style={{
                 minHeight: 48,
                 background: '#FFFFFF',
@@ -119,25 +119,7 @@ export function LandingPage() {
                 gap: 8,
               }}
             >
-              Start Studying <ArrowRight size={17} />
-            </Link>
-            <Link
-              to="/login"
-              style={{
-                minHeight: 44,
-                background: 'transparent',
-                color: '#B3B3B3',
-                textDecoration: 'none',
-                borderRadius: 12,
-                fontSize: 14,
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: '1px solid #262626',
-              }}
-            >
-              I already have an account
+              Continue with Google <ArrowRight size={17} />
             </Link>
           </div>
         </motion.div>
