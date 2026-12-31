@@ -107,10 +107,10 @@ export function PyqPage() {
     }
   };
 
-  // CHAPTER SELECTION VIEW (3 Subjects + 1-line chapters only)
+  // CHAPTER SELECTION VIEW — full mobile screen height
   if (!chapterId) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 'calc(100svh - 104px)' }}>
         <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>PYQ</h1>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
@@ -123,14 +123,14 @@ export function PyqPage() {
               key={code}
               variant={activeSubCode === code ? 'primary' : 'ghost'}
               onClick={() => setActiveSubCode(code)}
-              style={{ minHeight: 40, fontSize: 12, padding: '0 6px' }}
+              style={{ minHeight: 42, fontSize: 13, padding: '0 6px' }}
             >
               {label}
             </ClayButton>
           ))}
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
           {(activeSubject?.chapters ?? []).map((ch) => (
             <button
               key={ch.id}
@@ -143,7 +143,7 @@ export function PyqPage() {
                 borderRadius: 12,
                 background: 'var(--bg-card)',
                 border: '1px solid #2A2A2A',
-                boxShadow: '0 3px 10px rgba(0,0,0,0.35)',
+                boxShadow: '0 3px 10px rgba(0,0,0,0.38)',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
@@ -172,12 +172,12 @@ export function PyqPage() {
     );
   }
 
-  // QUESTION SOLVING VIEW (clean, distraction-free, 1 question at a time)
+  // QUESTION SOLVING VIEW — fills full available mobile screen height cleanly
   const q = questions[activeIndex];
   const fb = q ? feedback[q.id] : undefined;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 'calc(100svh - 104px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <button
           type="button"
@@ -187,7 +187,7 @@ export function PyqPage() {
             padding: '0 10px',
             borderRadius: 8,
             background: '#1A1A1A',
-            border: '1px solid #262626',
+            border: '1px solid #2A2A2A',
             color: '#FFFFFF',
             fontSize: 12,
             fontWeight: 600,
@@ -195,6 +195,7 @@ export function PyqPage() {
             alignItems: 'center',
             gap: 5,
             cursor: 'pointer',
+            flexShrink: 0,
           }}
         >
           <ArrowLeft size={14} /> Chapters
@@ -223,8 +224,8 @@ export function PyqPage() {
                 type="button"
                 onClick={() => setActiveIndex(idx)}
                 style={{
-                  minWidth: 34,
-                  minHeight: 34,
+                  minWidth: 36,
+                  minHeight: 36,
                   borderRadius: 8,
                   border: idx === activeIndex ? '2px solid #FFFFFF' : '1px solid #262626',
                   background: feedback[item.id]
@@ -266,24 +267,24 @@ export function PyqPage() {
       )}
 
       {loading ? (
-        <div className="clay-card" style={{ height: 180, opacity: 0.5 }} />
+        <div className="clay-card" style={{ flex: 1, minHeight: 240, opacity: 0.5 }} />
       ) : !q ? (
         <ClayCard style={{ padding: 20, textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
           No questions available for this chapter.
         </ClayCard>
       ) : (
-        <ClayCard style={{ padding: '14px' }}>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+        <ClayCard style={{ padding: '16px 14px', flex: 1, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <ClayBadge tone={q.difficulty === 'HARD' ? 'coral' : q.difficulty === 'MEDIUM' ? 'gold' : 'mint'}>
               {q.difficulty}
             </ClayBadge>
             <ClayBadge tone="neutral">{q.questionType}</ClayBadge>
           </div>
 
-          <p style={{ fontSize: 15, fontWeight: 500, margin: '0 0 12px', lineHeight: 1.55 }}>{q.prompt}</p>
+          <p style={{ fontSize: 15, fontWeight: 500, margin: 0, lineHeight: 1.6 }}>{q.prompt}</p>
 
           {q.questionType === 'MCQ' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
               {q.options.map((opt) => {
                 const selected = answers[q.id] === opt;
                 return (
@@ -292,13 +293,14 @@ export function PyqPage() {
                     type="button"
                     onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
                     style={{
-                      minHeight: 44,
-                      padding: '10px 12px',
-                      borderRadius: 10,
+                      minHeight: 48,
+                      padding: '10px 14px',
+                      borderRadius: 12,
                       textAlign: 'left',
                       cursor: 'pointer',
-                      background: selected ? '#222222' : '#0A0A0A',
-                      border: selected ? '1px solid #FFFFFF' : '1px solid #262626',
+                      background: selected ? '#242424' : '#0A0A0A',
+                      border: selected ? '1px solid #FFFFFF' : '1px solid #2A2A2A',
+                      boxShadow: selected ? '0 3px 10px rgba(0,0,0,0.45)' : 'none',
                       color: '#FFFFFF',
                       fontSize: 14,
                     }}
@@ -317,16 +319,9 @@ export function PyqPage() {
             />
           )}
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-            <ClayButton onClick={() => void submitAttempt(q)} style={{ minHeight: 42, padding: '0 18px' }}>
-              Check Answer
-            </ClayButton>
-          </div>
-
           {fb && (
             <div
               style={{
-                marginTop: 12,
                 padding: 12,
                 borderRadius: 10,
                 background: fb.isCorrect ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)',
@@ -340,6 +335,12 @@ export function PyqPage() {
               <p style={{ fontSize: 13, color: '#D4D4D4', margin: '6px 0 0', lineHeight: 1.5 }}>{fb.explanation}</p>
             </div>
           )}
+
+          <div style={{ marginTop: 'auto', paddingTop: 6 }}>
+            <ClayButton fullWidth onClick={() => void submitAttempt(q)} style={{ minHeight: 46, fontSize: 14 }}>
+              Check Answer
+            </ClayButton>
+          </div>
         </ClayCard>
       )}
     </div>

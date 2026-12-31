@@ -597,7 +597,7 @@ button, input, select, textarea {
   }
 
   .main-content {
-    padding: 14px 12px 86px !important;
+    padding: 14px 12px 92px !important;
   }
 
   .clay-card {
@@ -616,15 +616,15 @@ button, input, select, textarea {
 
   .mobile-bottom-nav {
     position: fixed !important;
-    left: 8px !important;
-    right: 8px !important;
-    bottom: max(8px, env(safe-area-inset-bottom)) !important;
-    border-radius: 18px !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    border-radius: 22px !important;
     background: rgba(18, 18, 18, 0.96) !important;
-    backdrop-filter: blur(12px);
-    border: 1px solid #2D2D2D !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6) !important;
-    padding: 5px 4px !important;
+    backdrop-filter: blur(14px);
+    border: 1px solid #303030 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+    padding: 6px 6px !important;
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     align-items: center !important;
