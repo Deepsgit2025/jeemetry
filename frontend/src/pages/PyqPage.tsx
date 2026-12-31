@@ -22,6 +22,7 @@ export function PyqPage() {
   const [loading, setLoading] = useState(false);
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState('');
   const [feedback, setFeedback] = useState<
     Record<string, { isCorrect: boolean; correctAnswer: string; explanation: string }>
   >({});
@@ -76,34 +77,42 @@ export function PyqPage() {
 
   const submitAttempt = async (q: Question) => {
     const ans = (answers[q.id] ?? '').trim();
-    if (!ans) return;
+    if (!ans) {
+      setSubmitError('Please select or enter an answer first.');
+      return;
+    }
+    setSubmitError('');
 
-    const res = await apiFetch<{
-      isCorrect: boolean;
-      correctAnswer: string;
-      explanation: string;
-      unlockedAchievements: RewardGrant['unlockedAchievements'];
-    }>(`/questions/${q.id}/attempt`, {
-      method: 'POST',
-      body: JSON.stringify({ studentAnswer: ans, timeTakenSeconds: 45 }),
-    });
-
-    setFeedback((prev) => ({
-      ...prev,
-      [q.id]: {
-        isCorrect: res.isCorrect,
-        correctAnswer: res.correctAnswer,
-        explanation: res.explanation,
-      },
-    }));
-    recordMoodActivity(`pyq:${q.id}`, 1);
-
-    if (res.unlockedAchievements.length > 0) {
-      showReward({
-        xpDelta: res.unlockedAchievements.reduce((a, b) => a + b.xpReward, 0),
-        coinsDelta: res.unlockedAchievements.reduce((a, b) => a + b.coinsReward, 0),
-        unlockedAchievements: res.unlockedAchievements,
+    try {
+      const res = await apiFetch<{
+        isCorrect: boolean;
+        correctAnswer: string;
+        explanation: string;
+        unlockedAchievements?: RewardGrant['unlockedAchievements'];
+      }>(`/questions/${encodeURIComponent(q.id)}/attempt`, {
+        method: 'POST',
+        body: JSON.stringify({ studentAnswer: ans, timeTakenSeconds: 45 }),
       });
+
+      setFeedback((prev) => ({
+        ...prev,
+        [q.id]: {
+          isCorrect: res.isCorrect,
+          correctAnswer: res.correctAnswer,
+          explanation: res.explanation,
+        },
+      }));
+      recordMoodActivity(`pyq:${q.id}`, 1);
+
+      if (res.unlockedAchievements && res.unlockedAchievements.length > 0) {
+        showReward({
+          xpDelta: res.unlockedAchievements.reduce((a, b) => a + b.xpReward, 0),
+          coinsDelta: res.unlockedAchievements.reduce((a, b) => a + b.coinsReward, 0),
+          unlockedAchievements: res.unlockedAchievements,
+        });
+      }
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Unable to check answer. Please try again.');
     }
   };
 
@@ -334,6 +343,10 @@ export function PyqPage() {
               </div>
               <p style={{ fontSize: 13, color: '#D4D4D4', margin: '6px 0 0', lineHeight: 1.5 }}>{fb.explanation}</p>
             </div>
+          )}
+
+          {submitError && (
+            <div style={{ fontSize: 12, color: '#F87171', fontWeight: 600 }}>{submitError}</div>
           )}
 
           <div style={{ marginTop: 'auto', paddingTop: 6 }}>

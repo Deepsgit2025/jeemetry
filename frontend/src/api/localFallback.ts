@@ -1166,6 +1166,83 @@ export async function handleLocalApi<T>(
     return { questions: filtered.slice(0, 400) } as T;
   }
 
+  const qAttemptMatch = cleanPath.match(/^\/questions\/([^/]+)\/attempt$/);
+  if (qAttemptMatch && method === 'POST') {
+    const qId = decodeURIComponent(qAttemptMatch[1]);
+    const b = body as { studentAnswer?: string; timeTakenSeconds?: number };
+    const studentAnswer = String(b.studentAnswer ?? '').trim();
+    const allQ = getAllQuestions(db);
+    const q = allQ.find((item) => item.id === qId);
+    if (!q) err(404, 'Question not found');
+
+    const norm = (v: string) => v.trim().toLowerCase().replace(/\s+/g, ' ');
+    let isCorrect = norm(studentAnswer) === norm(String(q.correctAnswer));
+    if (!isCorrect && q.questionType === 'NUMERICAL') {
+      const a = Number(norm(studentAnswer));
+      const c = Number(norm(String(q.correctAnswer)));
+      if (!Number.isNaN(a) && !Number.isNaN(c)) {
+        isCorrect = Math.abs(a - c) <= 0.01;
+      }
+    }
+
+    const prevCount = db.attempts.filter((a) => a.user_id === user.id && a.question_id === qId).length;
+    db.attempts.push({
+      id: crypto.randomUUID(),
+      user_id: user.id,
+      question_id: qId,
+      topic_id: q.topicId,
+      context: 'PRACTICE',
+      student_answer: studentAnswer,
+      correct_answer: String(q.correctAnswer),
+      is_correct: isCorrect ? 1 : 0,
+      time_taken_seconds: Number(b.timeTakenSeconds ?? 45),
+      attempt_number: prevCount + 1,
+      created_at: new Date().toISOString(),
+    });
+
+    const userProg = db.topicProgress[user.id] || (db.topicProgress[user.id] = {});
+    const curProg = (userProg[q.topicId] as Record<string, unknown> | undefined) || {
+      status: 'PRACTICING',
+      completionPct: 20,
+      checklistDone: [],
+      questionsAttempted: 0,
+      correctAnswers: 0,
+      accuracyPct: 0,
+      timeSpentSeconds: 0,
+      lastStudiedAt: null,
+      challengeUnlockedAt: null,
+    };
+    const nextAtt = Number(curProg.questionsAttempted || 0) + 1;
+    const nextCor = Number(curProg.correctAnswers || 0) + (isCorrect ? 1 : 0);
+    userProg[q.topicId] = {
+      ...curProg,
+      questionsAttempted: nextAtt,
+      correctAnswers: nextCor,
+      accuracyPct: Math.round((nextCor / nextAtt) * 100),
+      lastStudiedAt: new Date().toISOString(),
+    };
+    touchStreak(db, user.id);
+    saveDb(db);
+
+    return {
+      isCorrect,
+      correctAnswer: String(q.correctAnswer),
+      explanation: String(q.explanation || ''),
+      unlockedAchievements: [],
+    } as T;
+  }
+
+  const qBookmarkMatch = cleanPath.match(/^\/questions\/([^/]+)\/bookmark$/);
+  if (qBookmarkMatch && method === 'POST') {
+    const qId = decodeURIComponent(qBookmarkMatch[1]);
+    const list = db.bookmarks[user.id] || (db.bookmarks[user.id] = []);
+    const idx = list.indexOf(qId);
+    if (idx >= 0) list.splice(idx, 1);
+    else list.push(qId);
+    saveDb(db);
+    return { bookmarked: idx < 0 } as T;
+  }
+
   if (cleanPath === '/challenges') {
     if (method === 'GET') {
       return { challenges: db.challenges.filter((c) => c.user_id === user.id), templates: [] } as T;

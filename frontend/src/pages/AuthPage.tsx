@@ -1,19 +1,36 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { ClayButton } from '../components/ui/ClayButton';
 import { JeemetryLogo } from '../components/ui/JeemetryLogo';
-import { CLERK_PUBLISHABLE_KEY } from '../config/clerk';
 import { useAuth } from '../context/AuthContext';
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: {
+          initialize: (cfg: {
+            client_id: string;
+            callback: (resp: { credential?: string }) => void;
+          }) => void;
+          renderButton: (el: HTMLElement, opts: Record<string, unknown>) => void;
+        };
+      };
+    };
+  }
+}
+
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || '';
 
 type Mode = 'LOGIN' | 'REGISTER' | 'FORGOT' | 'RESET';
 
 export function AuthPage({ initialMode = 'LOGIN' }: { initialMode?: Mode }) {
-  const { login, register } = useAuth();
+  const { login, register, googleLogin } = useAuth();
   const navigate = useNavigate();
+  const googleBtnRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,6 +42,53 @@ export function AuthPage({ initialMode = 'LOGIN' }: { initialMode?: Mode }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || !googleBtnRef.current) return;
+    if (mode !== 'LOGIN' && mode !== 'REGISTER') return;
+
+    const render = () => {
+      if (!window.google?.accounts?.id || !googleBtnRef.current) return;
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: async (resp) => {
+          if (!resp.credential) {
+            setError('Google sign-in did not return a credential.');
+            return;
+          }
+          setError('');
+          setBusy(true);
+          try {
+            await googleLogin(resp.credential);
+            navigate('/dashboard');
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'Google sign-in failed');
+          } finally {
+            setBusy(false);
+          }
+        },
+      });
+      googleBtnRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: 'filled_black',
+        size: 'large',
+        width: 280,
+        text: 'continue_with',
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      render();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = render;
+    document.head.appendChild(script);
+  }, [mode, googleLogin, navigate]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -434,61 +498,24 @@ export function AuthPage({ initialMode = 'LOGIN' }: { initialMode?: Mode }) {
             )}
           </form>
 
-          {/* Clerk Authentication */}
-          {CLERK_PUBLISHABLE_KEY && (mode === 'LOGIN' || mode === 'REGISTER') && (
-            <div style={{ marginTop: 22 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+          {/* Direct Google Account Sign-In (No Clerk) */}
+          {(mode === 'LOGIN' || mode === 'REGISTER') && (
+            <div style={{ marginTop: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                 <div style={{ flex: 1, height: 1, background: '#262626' }} />
                 <span style={{ fontSize: 11, fontWeight: 600, color: '#7A7A7A', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  Or continue with Clerk
+                  Or
                 </span>
                 <div style={{ flex: 1, height: 1, background: '#262626' }} />
               </div>
 
-              <ClerkLoading>
-                <div style={{ textAlign: 'center', fontSize: 12, color: '#B3B3B3', padding: '12px 0' }}>
-                  Loading Clerk sign-in...
+              {GOOGLE_CLIENT_ID ? (
+                <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center', minHeight: 44 }} />
+              ) : (
+                <div style={{ textAlign: 'center', fontSize: 12, color: '#888888', padding: '8px 10px', borderRadius: 10, border: '1px solid #262626', background: '#0A0A0A' }}>
+                  Google Sign-In ready — add <strong style={{ color: '#FFFFFF' }}>VITE_GOOGLE_CLIENT_ID</strong> in your environment to enable your Google account picker.
                 </div>
-              </ClerkLoading>
-              <ClerkLoaded>
-                <div style={{ display: 'flex', justifyContent: 'center' }}>
-                  <SignIn
-                    routing="hash"
-                    appearance={{
-                      variables: {
-                        colorPrimary: '#FFFFFF',
-                        colorBackground: '#0A0A0A',
-                        colorForeground: '#FFFFFF',
-                        borderRadius: '10px',
-                      },
-                      elements: {
-                        card: {
-                          backgroundColor: '#0A0A0A',
-                          border: '1px solid #262626',
-                          boxShadow: 'none',
-                        },
-                        formFieldInput: {
-                          backgroundColor: '#1A1A1A',
-                          color: '#FFFFFF',
-                          borderColor: '#262626',
-                        },
-                        formFieldLabel: { color: '#FFFFFF' },
-                        headerTitle: { color: '#FFFFFF' },
-                        headerSubtitle: { color: '#B3B3B3' },
-                        socialButtonsBlockButton: {
-                          backgroundColor: '#1A1A1A',
-                          border: '1px solid #262626',
-                          color: '#FFFFFF',
-                        },
-                        formButtonPrimary: {
-                          backgroundColor: '#FFFFFF',
-                          color: '#000000',
-                        },
-                      },
-                    }}
-                  />
-                </div>
-              </ClerkLoaded>
+              )}
             </div>
           )}
 

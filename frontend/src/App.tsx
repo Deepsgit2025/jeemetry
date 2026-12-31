@@ -4,9 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { initOfflineAutoSync } from './api/client';
-import { ClerkSyncBridge } from './components/auth/ClerkSyncBridge';
 import { AppShell } from './components/layout/AppShell';
-import { CLERK_PUBLISHABLE_KEY } from './config/clerk';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { FocusTimerProvider } from './context/FocusTimerContext';
 import { MoodProvider } from './context/MoodContext';
@@ -288,8 +286,6 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
   }
 }
 
-const hasClerkKey = Boolean(CLERK_PUBLISHABLE_KEY);
-
 export function App() {
   return (
     <ThemeProvider>
@@ -299,7 +295,6 @@ export function App() {
           <AuthProvider>
             <MoodProvider>
               <FocusTimerProvider>
-                {hasClerkKey && <ClerkSyncBridge />}
                 <AppRoutes />
               </FocusTimerProvider>
             </MoodProvider>
