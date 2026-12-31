@@ -68,7 +68,24 @@ export function ChapterDetailPage() {
             {chapter.examScope === 'JEE_MAIN' ? 'JEE Main Only' : chapter.examScope === 'JEE_ADVANCED' ? 'JEE Advanced Only' : 'Main & Advanced'}
           </ClayBadge>
         </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, marginTop: 10, marginBottom: 4 }}>{chapter.name}</h1>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
+          <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>{chapter.name}</h1>
+          <Link
+            to={`/formulas/${chapter.id}`}
+            style={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: '#D8AE70',
+              textDecoration: 'none',
+              padding: '6px 12px',
+              borderRadius: 8,
+              border: '1px solid rgba(216, 174, 112, 0.35)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            View Formulas
+          </Link>
+        </div>
         <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
           {chapter.masteredTopics}/{chapter.totalTopics} topics mastered &middot; {chapter.completionPct}% overall &middot; Requires 2 correct PYQs per topic
         </div>

@@ -9,14 +9,12 @@ import {
   ClipboardCheck,
   Clock,
   Cloud,
-  FileEdit,
   FileQuestion,
   LayoutDashboard,
   ListTodo,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  RefreshCw,
   User,
   WifiOff,
   X,
@@ -31,16 +29,22 @@ import { SponsoredAdCard } from '../ui/SponsoredAdCard';
 
 const PRIMARY_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/study-plan', label: 'My Study Plan', icon: Calendar },
+  { to: '/study-plan', label: 'Study Plan', icon: Calendar },
   { to: '/tasks', label: 'Daily Tasks', icon: ListTodo },
   { to: '/subjects', label: 'Subjects', icon: BookOpen },
   { to: '/chapters', label: 'Chapters', icon: BookMarked },
-  { to: '/pyq', label: 'PYQ Practice', icon: FileQuestion },
-  { to: '/notes', label: 'Short Notes', icon: FileEdit },
-  { to: '/intelligence', label: 'Revision', icon: RefreshCw },
+  { to: '/pyq', label: 'PYQ', icon: FileQuestion },
   { to: '/test-reviews', label: 'Mock Tests', icon: ClipboardCheck },
   { to: '/progress', label: 'My Progress', icon: BarChart3 },
   { to: '/profile', label: 'Profile', icon: User },
+];
+
+const MOBILE_BOTTOM_NAV = [
+  { to: '/dashboard', label: 'Home', icon: LayoutDashboard, center: false },
+  { to: '/chapters', label: 'Chapters', icon: BookMarked, center: false },
+  { to: '/study-plan', label: 'Study Plan', icon: Calendar, center: true },
+  { to: '/pyq', label: 'PYQ', icon: FileQuestion, center: false },
+  { to: '/profile', label: 'Profile', icon: User, center: false },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -389,18 +393,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         </AnimatePresence>
       </main>
 
-      {/* Mobile Bottom Navigation (hidden on desktop > 900px via .mobile-bottom-nav) */}
+      {/* Floating Mobile Bottom Navigation (Study Plan centered) */}
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-        {[PRIMARY_NAV[0], PRIMARY_NAV[1], PRIMARY_NAV[3], PRIMARY_NAV[6], PRIMARY_NAV[7]].map((item) => {
+        {MOBILE_BOTTOM_NAV.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
+              className={({ isActive }) =>
+                `mobile-nav-item ${isActive ? 'active' : ''} ${item.center ? 'mobile-nav-center' : ''}`
+              }
             >
-              <Icon size={18} />
-              <span>{item.label.replace('My ', '')}</span>
+              <span className={item.center ? 'mobile-nav-center-pill' : undefined}>
+                <Icon size={item.center ? 20 : 18} />
+              </span>
+              <span>{item.label}</span>
             </NavLink>
           );
         })}

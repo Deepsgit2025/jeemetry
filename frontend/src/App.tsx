@@ -12,6 +12,7 @@ import { FocusTimerProvider } from './context/FocusTimerContext';
 import { MoodProvider } from './context/MoodContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { SimpleFocusModal } from './components/focus/SimpleFocusModal';
+import { JeemetryIntro } from './components/ui/JeemetryIntro';
 import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LandingPage } from './pages/LandingPage';
@@ -58,6 +59,7 @@ const BackupExportPage = lazyRetry(() => import('./pages/BackupExportPage'), 'Ba
 const CalendarPage = lazyRetry(() => import('./pages/CalendarPage'), 'CalendarPage');
 const ChallengesPage = lazyRetry(() => import('./pages/ChallengesPage'), 'ChallengesPage');
 const ChapterDetailPage = lazyRetry(() => import('./pages/ChapterDetailPage'), 'ChapterDetailPage');
+const ChapterFormulasPage = lazyRetry(() => import('./pages/ChapterFormulasPage'), 'ChapterFormulasPage');
 const ChaptersPage = lazyRetry(() => import('./pages/ChaptersPage'), 'ChaptersPage');
 const DependencyMapPage = lazyRetry(() => import('./pages/DependencyMapPage'), 'DependencyMapPage');
 const DoubtsPage = lazyRetry(() => import('./pages/DoubtsPage'), 'DoubtsPage');
@@ -190,6 +192,7 @@ function AppRoutes() {
             <Route path="/syllabus" element={<SyllabusPage />} />
             <Route path="/chapters" element={<ChaptersPage />} />
             <Route path="/syllabus/chapter/:chapterId" element={<ChapterDetailPage />} />
+            <Route path="/formulas/:chapterId" element={<ChapterFormulasPage />} />
             <Route path="/syllabus/topic/:topicId" element={<TopicDetailPage />} />
             <Route path="/topics/:topicId" element={<TopicDetailPage />} />
             <Route path="/topic/:topicId" element={<TopicDetailPage />} />
@@ -289,6 +292,7 @@ export function App() {
   return (
     <ThemeProvider>
       <AppErrorBoundary>
+        <JeemetryIntro />
         <BrowserRouter>
           <AuthProvider>
             <MoodProvider>
