@@ -248,6 +248,11 @@ export function handlePlannerFallback(
     return { planId, durationMonths, totalDays, startDate: todayIso, examDate, dailyHours, coverageSummary };
   }
 
+  if (cleanPath === '/planner/current' && method === 'DELETE') {
+    saveStore(userId, { plan: null, days: [] });
+    return { deleted: true };
+  }
+
   const dayMatch = cleanPath.match(/^\/planner\/day\/([^/]+)$/);
   if (dayMatch) {
     const day = store.days.find((d) => d.plan_date === dayMatch[1].slice(0, 10)) ?? null;

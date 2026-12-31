@@ -142,3 +142,9 @@ plannerRouter.post('/checkin', (req: AuthenticatedRequest, res) => {
 plannerRouter.get('/motivation', (req: AuthenticatedRequest, res) => {
   res.json(getMotivationSummary(req.userId!));
 });
+
+plannerRouter.delete('/current', (req: AuthenticatedRequest, res) => {
+  const db = getDb();
+  db.prepare('DELETE FROM study_plans WHERE user_id = ?').run(req.userId!);
+  res.json({ deleted: true });
+});

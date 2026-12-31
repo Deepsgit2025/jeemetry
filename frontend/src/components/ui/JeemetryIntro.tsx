@@ -58,13 +58,13 @@ export function JeemetryIntro({ onDone }: { onDone?: () => void }) {
             padding: 24,
           }}
         >
-          {/* Assembling Jeemetry Emblem */}
-          <svg width="88" height="88" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          {/* Assembling Jeemetry Emblem (Larger & Higher Contrast) */}
+          <svg width="124" height="124" viewBox="0 0 64 64" fill="none" aria-hidden="true">
             <motion.rect
               width="64"
               height="64"
               rx="16"
-              fill="#0A0A0A"
+              fill="#111111"
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -75,8 +75,8 @@ export function JeemetryIntro({ onDone }: { onDone?: () => void }) {
               width="61"
               height="61"
               rx="14.5"
-              stroke="#262626"
-              strokeWidth="1.5"
+              stroke="#3F3F3F"
+              strokeWidth="1.8"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={{ duration: 0.45, delay: 0.08 }}
@@ -145,7 +145,7 @@ export function JeemetryIntro({ onDone }: { onDone?: () => void }) {
             <div
               style={{
                 fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-                fontSize: 28,
+                fontSize: 34,
                 fontWeight: 800,
                 letterSpacing: '-0.03em',
                 color: '#FFFFFF',

@@ -60,6 +60,7 @@ const CalendarPage = lazyRetry(() => import('./pages/CalendarPage'), 'CalendarPa
 const ChallengesPage = lazyRetry(() => import('./pages/ChallengesPage'), 'ChallengesPage');
 const ChapterDetailPage = lazyRetry(() => import('./pages/ChapterDetailPage'), 'ChapterDetailPage');
 const ChapterFormulasPage = lazyRetry(() => import('./pages/ChapterFormulasPage'), 'ChapterFormulasPage');
+const FormulasIndexPage = lazyRetry(() => import('./pages/FormulasIndexPage'), 'FormulasIndexPage');
 const ChaptersPage = lazyRetry(() => import('./pages/ChaptersPage'), 'ChaptersPage');
 const DependencyMapPage = lazyRetry(() => import('./pages/DependencyMapPage'), 'DependencyMapPage');
 const DoubtsPage = lazyRetry(() => import('./pages/DoubtsPage'), 'DoubtsPage');
@@ -192,6 +193,7 @@ function AppRoutes() {
             <Route path="/syllabus" element={<SyllabusPage />} />
             <Route path="/chapters" element={<ChaptersPage />} />
             <Route path="/syllabus/chapter/:chapterId" element={<ChapterDetailPage />} />
+            <Route path="/formulas" element={<FormulasIndexPage />} />
             <Route path="/formulas/:chapterId" element={<ChapterFormulasPage />} />
             <Route path="/syllabus/topic/:topicId" element={<TopicDetailPage />} />
             <Route path="/topics/:topicId" element={<TopicDetailPage />} />

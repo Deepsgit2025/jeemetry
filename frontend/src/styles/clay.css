@@ -592,12 +592,21 @@ button, input, select, textarea {
     min-height: 44px;
   }
 
+  .mobile-top-bar {
+    display: none !important;
+  }
+
   .main-content {
-    padding: 60px 12px 96px !important;
+    padding: 14px 12px 86px !important;
   }
 
   .clay-card {
     padding: 14px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  }
+
+  .clay-btn {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   }
 
   .main-content h1 {
@@ -607,15 +616,15 @@ button, input, select, textarea {
 
   .mobile-bottom-nav {
     position: fixed !important;
-    left: 10px !important;
-    right: 10px !important;
-    bottom: max(10px, env(safe-area-inset-bottom)) !important;
-    border-radius: 20px !important;
-    background: rgba(17, 17, 17, 0.94) !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    border-radius: 18px !important;
+    background: rgba(18, 18, 18, 0.96) !important;
     backdrop-filter: blur(12px);
-    border: 1px solid #2A2A2A !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
-    padding: 6px 8px !important;
+    border: 1px solid #2D2D2D !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6) !important;
+    padding: 5px 4px !important;
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     align-items: center !important;
@@ -629,25 +638,28 @@ button, input, select, textarea {
     justify-content: center !important;
     gap: 2px !important;
     font-size: 10px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
     min-height: 46px !important;
+    padding: 2px 2px !important;
     border-radius: 12px !important;
     transition: transform 150ms ease, color 150ms ease, background-color 150ms ease !important;
   }
 
   .mobile-nav-center {
-    transform: translateY(-6px);
+    transform: translateY(-2px);
   }
 
   .mobile-nav-center-pill {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border-radius: 999px;
     background: #FFFFFF;
     color: #000000;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
     transition: transform 150ms ease;
   }
 

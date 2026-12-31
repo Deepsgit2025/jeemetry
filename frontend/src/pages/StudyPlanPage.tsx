@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Calendar as CalendarIcon,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ListChecks,
   Play,
   Plus,
+  Trash2,
 } from 'lucide-react';
 import syllabusData from '../../../data/syllabus/jee-syllabus.json';
 import { apiFetch } from '../api/client';
@@ -52,23 +54,43 @@ interface CurrentPlanResponse {
 
 type ChapterChoice = 'COMPLETED' | 'PENDING' | 'NEEDS_REVISION';
 
+const STATUS_STYLE: Record<ChapterChoice, { bg: string; border: string; text: string; label: string }> = {
+  COMPLETED: {
+    bg: 'rgba(34, 197, 94, 0.16)',
+    border: 'rgba(34, 197, 94, 0.55)',
+    text: '#4ADE80',
+    label: 'Completed',
+  },
+  PENDING: {
+    bg: 'rgba(239, 68, 68, 0.14)',
+    border: 'rgba(239, 68, 68, 0.5)',
+    text: '#F87171',
+    label: 'Pending',
+  },
+  NEEDS_REVISION: {
+    bg: 'rgba(234, 179, 8, 0.16)',
+    border: 'rgba(234, 179, 8, 0.55)',
+    text: '#FACC15',
+    label: 'Revision',
+  },
+};
+
 export function StudyPlanPage() {
   const { profile } = useAuth();
   const [data, setData] = useState<CurrentPlanResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<'CALENDAR' | 'CREATE' | 'CHAPTERS'>('CALENDAR');
+  const [view, setView] = useState<'TODAY' | 'CREATE' | 'CHAPTERS'>('TODAY');
+  const [showCalendar, setShowCalendar] = useState(false);
 
-  // Single duration selector + optional exam date
   const [durationDays, setDurationDays] = useState<number>(90);
   const [examDate, setExamDate] = useState<string>('');
   const [dailyHours, setDailyHours] = useState<number>(profile?.dailyHours ?? 6);
   const [generating, setGenerating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-  // Tap Chapters Completed (radio status per chapter, NO confidence scores)
   const [activeSubCode, setActiveSubCode] = useState<'PHY' | 'CHE' | 'MAT'>('PHY');
   const [chapterStatus, setChapterStatus] = useState<Record<string, ChapterChoice>>({});
 
-  // Calendar state
   const todayIso = new Date().toISOString().slice(0, 10);
   const [selectedDate, setSelectedDate] = useState<string>(todayIso);
   const [calMonth, setCalMonth] = useState<Date>(() => {
@@ -140,9 +162,21 @@ export function StudyPlanPage() {
         }),
       });
       await load();
-      setView('CALENDAR');
+      setView('TODAY');
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const deletePlan = async () => {
+    setDeleting(true);
+    try {
+      await apiFetch('/planner/current', { method: 'DELETE' });
+      setData({ plan: null, days: [] });
+      setShowCalendar(false);
+      setView('CREATE');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -185,36 +219,49 @@ export function StudyPlanPage() {
     syllabusData.subjects.find((s) => s.code === activeSubCode) ?? syllabusData.subjects[0];
 
   if (loading) {
-    return <div className="clay-card" style={{ height: 140, opacity: 0.5 }} />;
+    return <div className="clay-card" style={{ height: 120, opacity: 0.5 }} />;
   }
+
+  const hasPlan = Boolean(data?.plan);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {/* Compact Header — single line */}
+      {/* Compact Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <h1 style={{ fontSize: 18, fontWeight: 800, margin: 0, whiteSpace: 'nowrap' }}>
+        <h1 style={{ fontSize: 19, fontWeight: 800, margin: 0, whiteSpace: 'nowrap' }}>
           Study Plan
         </h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <ClayButton
             variant={view === 'CHAPTERS' ? 'primary' : 'ghost'}
-            onClick={() => setView('CHAPTERS')}
+            onClick={() => setView(view === 'CHAPTERS' ? (hasPlan ? 'TODAY' : 'CREATE') : 'CHAPTERS')}
             style={{ minHeight: 38, padding: '0 10px', fontSize: 12, whiteSpace: 'nowrap' }}
           >
-            <ListChecks size={14} /> Tap Chapters
+            <ListChecks size={14} /> Chapters
           </ClayButton>
-          <ClayButton
-            variant={view === 'CREATE' ? 'primary' : 'secondary'}
-            onClick={() => setView(view === 'CREATE' ? 'CALENDAR' : 'CREATE')}
-            style={{ minHeight: 38, padding: '0 12px', fontSize: 12, whiteSpace: 'nowrap' }}
-          >
-            <Plus size={14} /> Plan
-          </ClayButton>
+          {hasPlan ? (
+            <ClayButton
+              variant="ghost"
+              disabled={deleting}
+              onClick={() => void deletePlan()}
+              style={{ minHeight: 38, padding: '0 10px', fontSize: 12, color: '#F87171', borderColor: 'rgba(239,68,68,0.4)', whiteSpace: 'nowrap' }}
+            >
+              <Trash2 size={14} /> Delete Plan
+            </ClayButton>
+          ) : (
+            <ClayButton
+              variant={view === 'CREATE' ? 'primary' : 'secondary'}
+              onClick={() => setView('CREATE')}
+              style={{ minHeight: 38, padding: '0 12px', fontSize: 12, whiteSpace: 'nowrap' }}
+            >
+              <Plus size={14} /> Plan
+            </ClayButton>
+          )}
         </div>
       </div>
 
-      {/* PANEL: CREATE STUDY PLAN (Single duration input + optional exam date) */}
-      {view === 'CREATE' && (
+      {/* CREATE STUDY PLAN */}
+      {view === 'CREATE' && !hasPlan && (
         <ClayCard style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
             <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -230,7 +277,7 @@ export function StudyPlanPage() {
               />
             </label>
             <label style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-              JEE Exam Date (optional)
+              Exam Date (optional)
               <input
                 type="date"
                 className="clay-input"
@@ -254,7 +301,7 @@ export function StudyPlanPage() {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              {examDate ? `Auto: ${computeEffectiveDays()} days until exam` : `Using ${computeEffectiveDays()} days`}
+              {examDate ? `${computeEffectiveDays()} days until exam` : `${computeEffectiveDays()} days plan`}
             </span>
             <ClayButton
               disabled={generating}
@@ -267,7 +314,7 @@ export function StudyPlanPage() {
         </ClayCard>
       )}
 
-      {/* PANEL: TAP CHAPTERS COMPLETED (Radio buttons: Completed / Pending / Needs Revision) */}
+      {/* COLOUR-CODED CHAPTER STATUS PANEL (Green / Red / Yellow) */}
       {view === 'CHAPTERS' && (
         <ClayCard style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', gap: 6 }}>
@@ -293,7 +340,7 @@ export function StudyPlanPage() {
                     padding: '8px 10px',
                     borderRadius: 10,
                     background: 'var(--bg-inset)',
-                    border: '1px solid var(--border-subtle)',
+                    border: '1px solid #262626',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 6,
@@ -301,41 +348,28 @@ export function StudyPlanPage() {
                 >
                   <div style={{ fontSize: 12, fontWeight: 600, color: '#FFFFFF' }}>{ch.name}</div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 5 }}>
-                    {([
-                      ['COMPLETED', 'Completed'],
-                      ['PENDING', 'Pending'],
-                      ['NEEDS_REVISION', 'Revision'],
-                    ] as const).map(([val, label]) => {
+                    {(['COMPLETED', 'PENDING', 'NEEDS_REVISION'] as const).map((val) => {
+                      const st = STATUS_STYLE[val];
                       const active = cur === val;
                       return (
-                        <label
+                        <button
                           key={val}
+                          type="button"
+                          onClick={() => setChapterStatus((prev) => ({ ...prev, [ch.id]: val }))}
                           style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 4,
                             minHeight: 34,
-                            padding: '2px 4px',
                             borderRadius: 7,
                             fontSize: 11,
                             fontWeight: active ? 700 : 500,
                             cursor: 'pointer',
-                            border: active ? '1px solid #FFFFFF' : '1px solid #262626',
-                            background: active ? '#1F1F1F' : 'transparent',
-                            color: active ? '#FFFFFF' : '#999999',
+                            border: active ? `1px solid ${st.border}` : '1px solid #262626',
+                            background: active ? st.bg : 'transparent',
+                            color: active ? st.text : '#888888',
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          <input
-                            type="radio"
-                            name={`ch-${ch.id}`}
-                            checked={active}
-                            onChange={() => setChapterStatus((prev) => ({ ...prev, [ch.id]: val }))}
-                            style={{ margin: 0, accentColor: '#FFFFFF' }}
-                          />
-                          {label}
-                        </label>
+                          {st.label}
+                        </button>
                       );
                     })}
                   </div>
@@ -344,94 +378,103 @@ export function StudyPlanPage() {
             })}
           </div>
 
-          <div style={{ position: 'sticky', bottom: 0, paddingTop: 6, background: 'var(--bg-card)' }}>
-            <ClayButton
-              fullWidth
-              disabled={generating}
-              onClick={() => void generatePlan(chapterStatus)}
-              style={{ minHeight: 44 }}
-            >
-              {generating ? 'Updating Plan...' : 'Save & Update Study Plan'}
-            </ClayButton>
-          </div>
+          <ClayButton
+            fullWidth
+            disabled={generating}
+            onClick={() => void generatePlan(chapterStatus)}
+            style={{ minHeight: 44 }}
+          >
+            {generating ? 'Saving...' : 'Save & Update Plan'}
+          </ClayButton>
         </ClayCard>
       )}
 
-      {/* DAILY STUDY CALENDAR */}
-      {view === 'CALENDAR' && (
+      {/* ACTIVE PLAN VIEW (Compact Daily Progress + View Calendar toggle) */}
+      {view === 'TODAY' && hasPlan && (
         <>
           <ClayCard style={{ padding: '12px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <button
-                type="button"
-                aria-label="Previous month"
-                onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}
-                style={{ minWidth: 36, minHeight: 36, background: '#1A1A1A', border: '1px solid #262626', borderRadius: 8, color: '#FFFFFF', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>
+                  {selectedDay ? `Day ${selectedDay.day_number} · ${selectedDay.plan_date}` : selectedDate}
+                </div>
+                <div className="mono" style={{ fontSize: 11, color: '#888888', marginTop: 2 }}>
+                  {data?.plan?.total_days} days · {data?.plan?.daily_hours}h/day
+                </div>
+              </div>
+              <ClayButton
+                variant={showCalendar ? 'primary' : 'secondary'}
+                onClick={() => setShowCalendar((v) => !v)}
+                style={{ minHeight: 38, padding: '0 12px', fontSize: 12, whiteSpace: 'nowrap' }}
               >
-                <ChevronLeft size={16} />
-              </button>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>
-                {calMonth.toLocaleString(undefined, { month: 'long', year: 'numeric' })}
-              </span>
-              <button
-                type="button"
-                aria-label="Next month"
-                onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}
-                style={{ minWidth: 36, minHeight: 36, background: '#1A1A1A', border: '1px solid #262626', borderRadius: 8, color: '#FFFFFF', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, textAlign: 'center', fontSize: 10, color: '#7A7A7A', marginBottom: 4 }}>
-              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <div key={i}>{d}</div>)}
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
-              {calendarCells.map((cell, i) => {
-                if (!cell) return <div key={`empty-${i}`} />;
-                const planDay = dayMap.get(cell.dateStr);
-                const isSelected = cell.dateStr === selectedDate;
-                const isToday = cell.dateStr === todayIso;
-                return (
-                  <button
-                    key={cell.dateStr}
-                    type="button"
-                    onClick={() => setSelectedDate(cell.dateStr)}
-                    style={{
-                      minHeight: 34,
-                      borderRadius: 8,
-                      border: isSelected ? '1px solid #FFFFFF' : isToday ? '1px solid #77B69A' : '1px solid #1E1E1E',
-                      background: isSelected ? '#FFFFFF' : planDay ? '#1A1A1A' : 'transparent',
-                      color: isSelected ? '#000000' : planDay ? '#FFFFFF' : '#666666',
-                      fontSize: 12,
-                      fontWeight: isSelected || isToday ? 700 : 500,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {cell.dayNum}
-                  </button>
-                );
-              })}
+                <CalendarIcon size={14} /> {showCalendar ? 'Hide Calendar' : 'View Calendar'}
+              </ClayButton>
             </div>
           </ClayCard>
 
-          {/* Compact Selected Day Tasks */}
-          <ClayCard style={{ padding: '12px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>
-                {selectedDay ? `Day ${selectedDay.day_number} · ${selectedDay.plan_date}` : selectedDate}
-              </span>
-              {data?.plan && (
-                <span className="mono" style={{ fontSize: 11, color: '#888888' }}>
-                  {data.plan.daily_hours}h/day
+          {showCalendar && (
+            <ClayCard style={{ padding: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <button
+                  type="button"
+                  aria-label="Previous month"
+                  onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}
+                  style={{ minWidth: 36, minHeight: 36, background: '#1A1A1A', border: '1px solid #262626', borderRadius: 8, color: '#FFFFFF', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <span style={{ fontSize: 13, fontWeight: 700 }}>
+                  {calMonth.toLocaleString(undefined, { month: 'long', year: 'numeric' })}
                 </span>
-              )}
-            </div>
+                <button
+                  type="button"
+                  aria-label="Next month"
+                  onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}
+                  style={{ minWidth: 36, minHeight: 36, background: '#1A1A1A', border: '1px solid #262626', borderRadius: 8, color: '#FFFFFF', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, textAlign: 'center', fontSize: 10, color: '#7A7A7A', marginBottom: 4 }}>
+                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <div key={i}>{d}</div>)}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
+                {calendarCells.map((cell, i) => {
+                  if (!cell) return <div key={`empty-${i}`} />;
+                  const planDay = dayMap.get(cell.dateStr);
+                  const isSelected = cell.dateStr === selectedDate;
+                  const isToday = cell.dateStr === todayIso;
+                  return (
+                    <button
+                      key={cell.dateStr}
+                      type="button"
+                      onClick={() => setSelectedDate(cell.dateStr)}
+                      style={{
+                        minHeight: 34,
+                        borderRadius: 8,
+                        border: isSelected ? '1px solid #FFFFFF' : isToday ? '1px solid #77B69A' : '1px solid #1E1E1E',
+                        background: isSelected ? '#FFFFFF' : planDay ? '#1A1A1A' : 'transparent',
+                        color: isSelected ? '#000000' : planDay ? '#FFFFFF' : '#666666',
+                        fontSize: 12,
+                        fontWeight: isSelected || isToday ? 700 : 500,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {cell.dayNum}
+                    </button>
+                  );
+                })}
+              </div>
+            </ClayCard>
+          )}
+
+          {/* Selected Day Tasks */}
+          <ClayCard style={{ padding: '12px' }}>
             {!selectedDay || selectedDay.tasks.length === 0 ? (
               <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                No scheduled tasks for this date. Tap <strong>+ Plan</strong> to generate a schedule.
+                No targets scheduled for this day.
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -444,7 +487,7 @@ export function StudyPlanPage() {
                         padding: '8px 10px',
                         borderRadius: 10,
                         background: 'var(--bg-inset)',
-                        border: '1px solid var(--border-subtle)',
+                        border: '1px solid #262626',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -470,7 +513,7 @@ export function StudyPlanPage() {
                           fontSize: 13,
                         }}
                       >
-                        <CheckCircle2 size={15} color={done ? '#77B69A' : '#525252'} style={{ flexShrink: 0 }} />
+                        <CheckCircle2 size={15} color={done ? '#4ADE80' : '#525252'} style={{ flexShrink: 0 }} />
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {t.subject_code}: {t.title}
                         </span>
