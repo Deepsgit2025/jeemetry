@@ -33,7 +33,9 @@ export const env = {
     process.env.JWT_REFRESH_SECRET ?? 'dev-only-change-in-production-refresh-key-2026',
   adminSecretKey: process.env.ADMIN_SECRET_KEY ?? 'jeetracker-admin-2026',
   databasePath: resolve(rootDir, 'backend', process.env.DATABASE_PATH ?? 'data/jeetracker.db'),
-  googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
+  googleClientId:
+    process.env.GOOGLE_CLIENT_ID ||
+    '243527800314-0k31la6mcuqjsiuuq3fc0ra1rctph5nc.apps.googleusercontent.com',
   razorpayKeyId: process.env.RAZORPAY_KEY_ID ?? '',
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET ?? '',
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET ?? '',

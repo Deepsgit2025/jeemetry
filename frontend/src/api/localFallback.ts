@@ -237,6 +237,59 @@ export async function handleLocalApi<T>(
     } as T;
   }
 
+  if (cleanPath === '/auth/google' && method === 'POST') {
+    const idToken = String(body.idToken || '').trim();
+    if (!idToken) err(400, 'Missing Google idToken');
+    let payload: { aud?: string; email?: string; name?: string; sub?: string } = {};
+    try {
+      const part = idToken.split('.')[1];
+      if (!part) throw new Error('Invalid JWT');
+      const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      payload = JSON.parse(atob(b64)) as typeof payload;
+    } catch {
+      err(401, 'Invalid Google credential');
+    }
+    const email = String(payload.email || '').trim().toLowerCase();
+    const fullName = String(payload.name || email.split('@')[0] || 'Student').trim();
+    if (!email) err(401, 'Google account email missing');
+    let user = db.users.find((u) => u.email === email);
+    if (!user) {
+      user = {
+        id: crypto.randomUUID(),
+        email,
+        password: `google:${payload.sub || crypto.randomUUID()}`,
+        created_at: new Date().toISOString(),
+      };
+      db.users.push(user);
+      db.profiles[user.id] = {
+        userId: user.id,
+        fullName,
+        examTrack: 'JEE_MAIN_ADVANCED',
+        targetYear: 2027,
+        prepLevel: 'INTERMEDIATE',
+        dailyHours: 6,
+        targetScoreOrPercentile: '99+ percentile',
+        xp: 0,
+        coins: 0,
+        streakDays: 0,
+        longestStreak: 0,
+        profileTheme: 'VIOLET',
+        lastStudyDate: null,
+        onboardingCompleted: false,
+      };
+      saveDb(db);
+    }
+    const profile = db.profiles[user.id];
+    return {
+      accessToken: `local:${user.id}`,
+      refreshToken: `local:${user.id}`,
+      sessionId: 'local-session',
+      user: { id: user.id, email: user.email, created_at: user.created_at },
+      profile,
+      isPremium: true,
+    } as T;
+  }
+
   if (cleanPath === '/auth/clerk-sync' && method === 'POST') {
     const email = String(body.email || '').trim().toLowerCase();
     const fullName = String(body.fullName || email.split('@')[0] || 'Aspirant').trim();

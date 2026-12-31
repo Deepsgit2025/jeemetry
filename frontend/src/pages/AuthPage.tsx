@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Lock, Mail, ShieldCheck, User } from 'lucide-rea
 import { apiFetch } from '../api/client';
 import { ClayButton } from '../components/ui/ClayButton';
 import { JeemetryLogo } from '../components/ui/JeemetryLogo';
+import { GOOGLE_CLIENT_ID } from '../config/google';
 import { useAuth } from '../context/AuthContext';
 
 declare global {
@@ -22,8 +23,6 @@ declare global {
     };
   }
 }
-
-const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || '';
 
 type Mode = 'LOGIN' | 'REGISTER' | 'FORGOT' | 'RESET';
 
