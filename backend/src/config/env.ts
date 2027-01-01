@@ -32,6 +32,8 @@ export const env = {
   jwtRefreshSecret:
     process.env.JWT_REFRESH_SECRET ?? 'dev-only-change-in-production-refresh-key-2026',
   adminSecretKey: process.env.ADMIN_SECRET_KEY ?? 'jeetracker-admin-2026',
+  adminUsername: process.env.ADMIN_USERNAME ?? 'jeemetry_admin',
+  adminPasswordHash: process.env.ADMIN_PASSWORD_HASH ?? '',
   databasePath: resolve(rootDir, 'backend', process.env.DATABASE_PATH ?? 'data/jeetracker.db'),
   googleClientId:
     process.env.GOOGLE_CLIENT_ID ||

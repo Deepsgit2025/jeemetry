@@ -1,8 +1,16 @@
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { getDb } from '../db/client.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
+
+const adminLoginLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  keyPrefix: 'admin-auth',
+});
 
 const safeHttpUrl = z
   .string()
@@ -32,16 +40,74 @@ function isValidAdminKey(provided: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-function requireAdmin(req: Request, res: Response, next: NextFunction): void {
-  const key = String(req.headers['x-admin-key'] ?? '');
-  if (!key || !isValidAdminKey(key)) {
-    res.status(401).json({ error: 'Invalid admin secret key' });
-    return;
+function verifyAdminPassword(password: string): boolean {
+  const stored = env.adminPasswordHash;
+  if (!stored || !stored.includes(':')) {
+    return isValidAdminKey(password);
   }
-  next();
+  const [salt, expectedHex] = stored.split(':');
+  if (!salt || !expectedHex) return false;
+  const derived = scryptSync(password, salt, 64);
+  const expected = Buffer.from(expectedHex, 'hex');
+  if (derived.length !== expected.length) return false;
+  return timingSafeEqual(derived, expected);
 }
 
-adminRouter.post('/verify-key', (req, res) => {
+function verifyAdminToken(token: string): boolean {
+  try {
+    const payload = jwt.verify(token, env.jwtSecret) as { role?: string; sub?: string };
+    return payload.role === 'ADMIN' && payload.sub === env.adminUsername;
+  } catch {
+    return false;
+  }
+}
+
+function requireAdmin(req: Request, res: Response, next: NextFunction): void {
+  const authHeader = String(req.headers.authorization ?? '');
+  if (authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice('Bearer '.length).trim();
+    if (token && verifyAdminToken(token)) {
+      next();
+      return;
+    }
+  }
+  const key = String(req.headers['x-admin-key'] ?? '');
+  if (key && isValidAdminKey(key)) {
+    next();
+    return;
+  }
+  res.status(401).json({ error: 'Admin authentication required' });
+}
+
+adminRouter.post('/login', adminLoginLimiter, (req, res) => {
+  const schema = z.object({
+    username: z.string().min(1).max(100),
+    password: z.string().min(1).max(200),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Admin ID and password are required' });
+    return;
+  }
+  const uBuf = Buffer.from(parsed.data.username.trim());
+  const eBuf = Buffer.from(env.adminUsername);
+  const userOk = uBuf.length === eBuf.length && timingSafeEqual(uBuf, eBuf);
+  const passOk = verifyAdminPassword(parsed.data.password);
+
+  if (!userOk || !passOk) {
+    res.status(401).json({ error: 'Invalid admin ID or password' });
+    return;
+  }
+
+  const token = jwt.sign(
+    { sub: env.adminUsername, role: 'ADMIN' },
+    env.jwtSecret,
+    { expiresIn: '6h' },
+  );
+  res.json({ token, username: env.adminUsername });
+});
+
+adminRouter.post('/verify-key', adminLoginLimiter, (req, res) => {
   const key = String(req.body?.key ?? '');
   if (!key || !isValidAdminKey(key)) {
     res.status(401).json({ error: 'Invalid admin secret key' });
@@ -260,19 +326,69 @@ adminRouter.get('/audit-logs', (_req, res) => {
   res.json({ logs });
 });
 
-adminRouter.get('/users', (_req, res) => {
+adminRouter.get('/stats', (_req, res) => {
   const db = getDb();
-  const rows = db
+  const totalUsers = (db.prepare('SELECT COUNT(*) as cnt FROM users').get() as { cnt: number }).cnt;
+  const googleUsers = (db.prepare('SELECT COUNT(*) as cnt FROM users WHERE google_sub IS NOT NULL').get() as { cnt: number }).cnt;
+  const activeSessions = (db.prepare('SELECT COUNT(*) as cnt FROM sessions WHERE revoked_at IS NULL AND expires_at > ?').get(new Date().toISOString()) as { cnt: number }).cnt;
+  const totalLogins = (db.prepare('SELECT COUNT(*) as cnt FROM sessions').get() as { cnt: number }).cnt;
+  const totalPyqAttempts = (db.prepare('SELECT COUNT(*) as cnt FROM question_attempts').get() as { cnt: number }).cnt;
+  const totalTasks = (db.prepare('SELECT COUNT(*) as cnt FROM tasks').get() as { cnt: number }).cnt;
+  const focusSeconds = (db.prepare('SELECT COALESCE(SUM(duration_seconds), 0) as total FROM study_sessions').get() as { total: number }).total;
+  res.json({
+    totalUsers,
+    googleUsers,
+    activeSessions,
+    totalLogins,
+    totalPyqAttempts,
+    totalTasks,
+    totalFocusHours: Number((focusSeconds / 3600).toFixed(1)),
+  });
+});
+
+adminRouter.get('/sessions', (_req, res) => {
+  const db = getDb();
+  const sessions = db
     .prepare(
-      `SELECT u.id, u.email, u.created_at, p.full_name, p.xp, p.coins, p.streak_days,
-              EXISTS(SELECT 1 FROM purchase_entitlements pe WHERE pe.user_id = u.id AND pe.status = 'ACTIVE') as is_premium,
-              (SELECT COUNT(*) FROM device_registrations dr WHERE dr.user_id = u.id AND dr.revoked_at IS NULL) as active_devices
-       FROM users u
-       LEFT JOIN profiles p ON p.user_id = u.id
-       ORDER BY u.created_at DESC
-       LIMIT 100`,
+      `SELECT s.id, s.user_id, u.email, p.full_name, s.device_id, s.device_name,
+              s.created_at, s.expires_at, s.revoked_at
+       FROM sessions s
+       JOIN users u ON u.id = s.user_id
+       LEFT JOIN profiles p ON p.user_id = s.user_id
+       ORDER BY s.created_at DESC
+       LIMIT 150`,
     )
     .all();
+  res.json({ sessions });
+});
+
+adminRouter.post('/sessions/:sessionId/revoke', (req, res) => {
+  const db = getDb();
+  const sessionId = String(req.params.sessionId);
+  db.prepare('UPDATE sessions SET revoked_at = ? WHERE id = ?').run(new Date().toISOString(), sessionId);
+  res.json({ revoked: true, sessionId });
+});
+
+adminRouter.get('/users', (_req, res) => {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const rows = db
+    .prepare(
+      `SELECT u.id, u.email, u.google_sub, u.created_at,
+              p.full_name, p.exam_track, p.target_year, p.daily_hours, p.xp, p.coins, p.streak_days,
+              EXISTS(SELECT 1 FROM purchase_entitlements pe WHERE pe.user_id = u.id AND pe.status = 'ACTIVE') as is_premium,
+              (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > ?) as active_sessions,
+              (SELECT MAX(s.created_at) FROM sessions s WHERE s.user_id = u.id) as last_login_at,
+              (SELECT s.device_name FROM sessions s WHERE s.user_id = u.id ORDER BY s.created_at DESC LIMIT 1) as last_device_name,
+              (SELECT COUNT(*) FROM question_attempts qa WHERE qa.user_id = u.id) as questions_attempted,
+              (SELECT COUNT(*) FROM tasks t WHERE t.user_id = u.id AND t.status = 'COMPLETED') as tasks_completed,
+              (SELECT COALESCE(ROUND(SUM(ss.duration_seconds) / 60.0), 0) FROM study_sessions ss WHERE ss.user_id = u.id) as focus_minutes
+       FROM users u
+       LEFT JOIN profiles p ON p.user_id = u.id
+       ORDER BY COALESCE(last_login_at, u.created_at) DESC
+       LIMIT 200`,
+    )
+    .all(now);
   res.json({ users: rows });
 });
 
