@@ -1,8 +1,24 @@
 {
   "name": "jeemetry",
-  "compatibility_date": "2025-12-01",
+  "main": "./worker/index.js",
+  "compatibility_date": "2027-01-01",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./frontend/dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jeemetry-db",
+      "database_id": "11fae2fe-95cd-4f7c-9ff4-4093f1729d01"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
   }
 }

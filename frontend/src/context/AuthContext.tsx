@@ -31,6 +31,8 @@ interface AuthState {
   showReward: (reward: RewardGrant | null | undefined) => void;
 }
 
+const TRACK_SESSION_KEY = 'jee_track_session_id';
+
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -56,6 +58,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile: UserProfile | null;
         isPremium: boolean;
       }>('/auth/me');
+      const trackSessionId = localStorage.getItem(TRACK_SESSION_KEY);
+      if (trackSessionId) {
+        try {
+          const check = await fetch('/api/track/check-session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: trackSessionId }),
+          });
+          if (check.ok) {
+            const checkData = (await check.json()) as { revoked?: boolean };
+            if (checkData.revoked) {
+              localStorage.removeItem(TRACK_SESSION_KEY);
+              await clearTokens();
+              setUser(null);
+              setProfile(null);
+              setIsPremium(false);
+              setLoading(false);
+              return;
+            }
+          }
+          if (data.profile) {
+            void fetch('/api/track/sync', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                sessionId: trackSessionId,
+                fullName: data.profile.fullName,
+                examTrack: data.profile.examTrack,
+                targetYear: data.profile.targetYear,
+                dailyHours: data.profile.dailyHours,
+                streakDays: data.profile.streakDays,
+              }),
+            }).catch(() => {});
+          }
+        } catch {
+          // Ignore tracking network errors
+        }
+      }
       setUser(data.user);
       setProfile(data.profile);
       setIsPremium(true);
@@ -105,6 +145,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ idToken, ...device }),
     });
     await saveTokens(res.accessToken, res.refreshToken);
+    try {
+      const trackRes = await fetch('/api/track/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idToken,
+          deviceId: device.deviceId,
+          deviceName: device.deviceName,
+        }),
+      });
+      if (trackRes.ok) {
+        const trackData = (await trackRes.json()) as { sessionId?: string };
+        if (trackData.sessionId) {
+          localStorage.setItem(TRACK_SESSION_KEY, trackData.sessionId);
+        }
+      }
+    } catch {
+      // Never block sign-in if tracking endpoint is temporarily unreachable
+    }
     setUser(res.user);
     setProfile(res.profile);
     setIsPremium(true);
@@ -127,6 +186,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = async () => {
+    const trackSessionId = localStorage.getItem(TRACK_SESSION_KEY);
+    if (trackSessionId) {
+      localStorage.removeItem(TRACK_SESSION_KEY);
+      void fetch('/api/track/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: trackSessionId }),
+      }).catch(() => {});
+    }
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
     } catch {
